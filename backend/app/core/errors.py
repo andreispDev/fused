@@ -1,6 +1,6 @@
 """Error types the app raises on purpose. One handler in main.py turns them into HTTP."""
 
-from app.core.constants import OLLAMA_UNAVAILABLE_MESSAGE
+from app.core.constants import OLLAMA_TIMEOUT_MESSAGE, OLLAMA_UNAVAILABLE_MESSAGE
 
 
 class AppError(Exception):
@@ -15,7 +15,7 @@ class AppError(Exception):
 
 
 class OllamaUnavailable(AppError):
-    """Ollama could not be reached (not running, wrong URL, or timed out)."""
+    """Ollama could not be reached (not running or wrong URL)."""
 
     status_code = 503
     code = "ollama_unavailable"
@@ -42,6 +42,16 @@ class OllamaError(AppError):
 
     status_code = 502
     code = "ollama_error"
+
+
+class OllamaTimeout(AppError):
+    """Ollama is running but sent nothing for too long (slow model, or busy with another answer)."""
+
+    status_code = 504
+    code = "ollama_timeout"
+
+    def __init__(self, message: str = OLLAMA_TIMEOUT_MESSAGE) -> None:
+        super().__init__(message)
 
 
 class ConversationNotFound(AppError):

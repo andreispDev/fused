@@ -76,7 +76,7 @@ async def test_settings_choose_the_model_and_temperature() -> None:
 
 
 async def test_llm_error_becomes_an_error_event_and_keeps_the_partial_answer() -> None:
-    llm = FakeLLM(tokens=["Part"], error=ModelNotPulled("qwen3:4b"))
+    llm = FakeLLM(tokens=["Part"], error=ModelNotPulled("qwen3:4b-instruct"))
     container = make_test_container(llm=llm)
     conversation = container.conversations.create("x")
 
@@ -84,7 +84,7 @@ async def test_llm_error_becomes_an_error_event_and_keeps_the_partial_answer() -
 
     assert events[-1].type == StreamEventType.ERROR
     assert events[-1].data["error"] == "model_not_pulled"
-    assert "ollama pull qwen3:4b" in events[-1].data["message"]
+    assert "ollama pull qwen3:4b-instruct" in events[-1].data["message"]
     assert container.conversations.detail(conversation.id).messages[-1].content == "Part"
 
 

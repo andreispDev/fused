@@ -54,7 +54,7 @@ async def test_a_silent_ollama_is_reported_as_slow_not_as_down() -> None:
     client = OllamaHttpClient(BASE_URL)
 
     with pytest.raises(OllamaTimeout, match="took too long"):
-        async for _line in client.stream_json_lines("/api/chat", {"model": "qwen3:4b"}):
+        async for _line in client.stream_json_lines("/api/chat", {"model": "qwen3:4b-instruct"}):
             pass
     await client.aclose()
 
@@ -65,7 +65,7 @@ async def test_a_connect_timeout_means_ollama_is_unavailable() -> None:
     client = OllamaHttpClient(BASE_URL)
 
     with pytest.raises(OllamaUnavailable):
-        await client.post_json("/api/chat", {"model": "qwen3:4b"})
+        await client.post_json("/api/chat", {"model": "qwen3:4b-instruct"})
     await client.aclose()
 
 

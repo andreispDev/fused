@@ -21,8 +21,9 @@ def build_chat_payload(
         "messages": [{"role": turn.role.value, "content": turn.content} for turn in messages],
         "stream": stream,
         "keep_alive": options.keep_alive,
-        # Thinking models (qwen3) would reason silently for a long time before the first
-        # visible word; answers follow ANSWER_STYLE instead. Models without thinking ignore it.
+        # Hybrid thinking models would reason silently for a long time before the first visible
+        # word; answers follow ANSWER_STYLE instead. Models without thinking ignore it.
+        # Thinking-only builds (the plain `qwen3:4b` tag) can't turn it off: use an -instruct tag.
         "think": False,
         "options": model_options,
     }

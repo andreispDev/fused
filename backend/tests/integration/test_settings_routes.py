@@ -1,4 +1,4 @@
-﻿"""GET/PUT /api/settings with fakes."""
+"""GET/PUT /api/settings with fakes."""
 
 from collections.abc import Callable
 
@@ -11,10 +11,10 @@ def test_changing_the_model_preloads_it(make_client: Callable[..., TestClient]) 
     llm = FakeLLM()
     client = make_client(llm=llm)
 
-    response = client.put("/api/settings", json={"model": {"chat_model": "qwen3:4b"}})
+    response = client.put("/api/settings", json={"model": {"chat_model": "qwen3:4b-instruct"}})
 
     assert response.status_code == 200
-    assert [options.model for options in llm.loaded] == ["qwen3:4b"]
+    assert [options.model for options in llm.loaded] == ["qwen3:4b-instruct"]
 
 
 def test_invalid_settings_are_rejected(make_client: Callable[..., TestClient]) -> None:

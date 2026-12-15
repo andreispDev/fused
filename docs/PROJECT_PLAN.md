@@ -262,7 +262,7 @@ Every setting has a default, so the app works with no setup. Changes apply right
 ### 🤖 Model & Performance
 | Setting | Options | Default |
 |---|---|---|
-| Chat model | from `ollama list` | `qwen3:4b` |
+| Chat model | from `ollama list` | `qwen3:4b-instruct` |
 | Grammar model | from `ollama list` (a small model is fine) | same as chat |
 | Embedding model | from `ollama list` | `nomic-embed-text` |
 | Creativity (temperature), general | 0.0–1.0 | 0.6 |

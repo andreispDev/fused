@@ -32,7 +32,7 @@ class ModelSettings(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    chat_model: str = Field(default="qwen3:4b", min_length=1)
+    chat_model: str = Field(default="qwen3:4b-instruct", min_length=1)
     general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
     memory_messages: int = Field(default=12, ge=4, le=30)
     num_ctx: ContextWindow = 8192

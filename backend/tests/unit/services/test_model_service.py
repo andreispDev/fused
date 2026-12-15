@@ -11,10 +11,10 @@ async def test_warm_up_loads_the_chosen_model_with_its_keep_alive() -> None:
     llm = FakeLLM()
 
     await ModelService(FakeModelCatalog(), llm).warm_up(
-        ModelSettings(chat_model="qwen3:4b", keep_alive="always")
+        ModelSettings(chat_model="qwen3:4b-instruct", keep_alive="always")
     )
 
-    assert [(o.model, o.keep_alive) for o in llm.loaded] == [("qwen3:4b", -1)]
+    assert [(o.model, o.keep_alive) for o in llm.loaded] == [("qwen3:4b-instruct", -1)]
 
 
 async def test_warm_up_failure_is_ignored() -> None:

@@ -64,7 +64,7 @@ def test_empty_message_is_rejected(make_client: ClientFactory) -> None:
 def test_settings_get_and_partial_put(make_client: ClientFactory) -> None:
     client = make_client()
 
-    assert client.get("/api/settings").json()["model"]["chat_model"] == "qwen3:4b"
+    assert client.get("/api/settings").json()["model"]["chat_model"] == "qwen3:4b-instruct"
     updated = client.put("/api/settings", json={"model": {"chat_model": "phi3:3.8b"}}).json()
     assert updated["model"]["chat_model"] == "phi3:3.8b"
     assert updated["learning"]["level"] == "simple"
@@ -78,4 +78,4 @@ def test_invalid_settings_return_422_with_a_clear_message(make_client: ClientFac
 
 
 def test_models_lists_installed_models(make_client: ClientFactory) -> None:
-    assert make_client().get("/api/models").json() == {"models": ["qwen3:4b", "phi3:3.8b"]}
+    assert make_client().get("/api/models").json() == {"models": ["qwen3:4b-instruct", "phi3:3.8b"]}

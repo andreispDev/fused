@@ -1,0 +1,17 @@
+# Runtime (Phase 0). Later phases add their own libraries when they need them.
+fastapi>=0.115
+uvicorn[standard]>=0.32
+httpx>=0.28
+pydantic>=2.9
+pydantic-settings>=2.6
+
+# Tests
+pytest>=8.3
+pytest-asyncio>=0.24
+respx>=0.21
+
+# Quality
+ruff>=0.8
+black>=24.10
+mypy>=1.13
+import-linter>=2.1

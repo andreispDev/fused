@@ -1,0 +1,27 @@
+# Secrets and local config
+.env
+*.env.local
+
+# Backend runtime data (uploads, Chroma, SQLite)
+backend/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+*.egg-info/
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

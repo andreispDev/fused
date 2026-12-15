@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* System fonts only: everything works offline (CLAUDE.md hard rule 7). */
+html,
+body,
+#root {
+  height: 100%;
+}

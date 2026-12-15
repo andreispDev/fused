@@ -1,0 +1,79 @@
+[project]
+name = "train-of-thoughts-backend"
+version = "0.1.0"
+description = "Local, Ollama-only AI tutor: chat, document Q&A and grammar checking."
+requires-python = ">=3.11"
+
+# ---------- Formatting ----------
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+# ---------- Linting ----------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: bugbear, UP: modern syntax, N: naming,
+# SIM: simplifications, C90: complexity (KISS), PLR: too many args/branches.
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "C90", "PLR0913", "PLR0912"]
+# N818: error names come from the docs (OllamaUnavailable, FileTooLarge), no "Error" suffix.
+ignore = ["N818"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5  # self + 4 parameters (CODING_STANDARDS.md section 4)
+
+# ---------- Types ----------
+[tool.mypy]
+strict = true
+python_version = "3.11"
+packages = ["app"]
+plugins = ["pydantic.mypy"]
+
+# ---------- Tests ----------
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["live: needs a running Ollama (run with `pytest -m live`)"]
+addopts = "-m 'not live'"
+
+# ---------- Dependency direction (CLAUDE.md) ----------
+# Run with: lint-imports
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "domain is pure Python: no app layers, no frameworks"
+type = "forbidden"
+source_modules = ["app.domain"]
+forbidden_modules = [
+    "app.api", "app.core", "app.services", "app.schemas", "app.providers", "app.main",
+    "fastapi", "httpx", "pydantic", "pydantic_settings",
+]
+
+[[tool.importlinter.contracts]]
+name = "services depend on interfaces, never on providers, routes or FastAPI"
+type = "forbidden"
+source_modules = ["app.services"]
+forbidden_modules = ["app.api", "app.providers", "app.core.container", "app.main", "fastapi", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "routes call services, never providers"
+type = "forbidden"
+source_modules = ["app.api"]
+forbidden_modules = ["app.providers"]
+# Routes may reach providers through core.container (the wiring point), but never directly.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "providers never import services, routes or the container"
+type = "forbidden"
+source_modules = ["app.providers"]
+forbidden_modules = ["app.services", "app.api", "app.core.container", "app.main"]

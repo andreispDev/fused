@@ -1,4 +1,4 @@
-"""Shared test setup: an in-memory database and fake providers, so no Ollama is needed."""
+﻿"""Shared test setup: an in-memory database and fake providers, so no Ollama is needed."""
 
 from collections.abc import Callable, Iterator
 
@@ -28,8 +28,10 @@ def make_sessions() -> SessionFactory:
 
 def make_test_container(llm: FakeLLM | None = None, ollama_up: bool = True) -> Container:
     """Real services and repositories, fake providers."""
+    fake_llm = llm or FakeLLM()
     providers = Providers(
-        llm=llm or FakeLLM(),
+        llm=fake_llm,
+        loader=fake_llm,
         models=FakeModelCatalog(),
         ollama_probe=FakeHealthProbe(reachable=ollama_up),
     )

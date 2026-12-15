@@ -37,6 +37,7 @@ class GenerationOptions:
     num_ctx: int
     keep_alive: str | int
     json_mode: bool = False
+    max_tokens: int | None = None
 
 
 @dataclass(frozen=True)

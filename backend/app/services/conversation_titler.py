@@ -2,8 +2,9 @@
 
 import logging
 import re
+from dataclasses import replace
 
-from app.core.constants import MAX_TITLE_LENGTH, TITLE_TEMPERATURE
+from app.core.constants import MAX_TITLE_LENGTH, TITLE_MAX_TOKENS, TITLE_TEMPERATURE
 from app.core.errors import AppError
 from app.domain.interfaces import LLM
 from app.prompts.builder import PromptBuilder
@@ -33,7 +34,9 @@ class ConversationTitler:
 
     async def title_for(self, first_message: str, settings: ModelSettings) -> str | None:
         """A 2-6 word title, or None if the model could not make one."""
-        options = settings.generation_options(TITLE_TEMPERATURE)
+        options = replace(
+            settings.generation_options(TITLE_TEMPERATURE), max_tokens=TITLE_MAX_TOKENS
+        )
         try:
             raw = await self._llm.complete(self._prompts.title(first_message), options)
         except AppError as exc:

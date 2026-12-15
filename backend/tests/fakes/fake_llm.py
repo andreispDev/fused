@@ -20,6 +20,7 @@ class FakeLLM:
         self.error = error
         self.stream_calls: list[tuple[list[ChatTurn], GenerationOptions]] = []
         self.complete_calls: list[tuple[list[ChatTurn], GenerationOptions]] = []
+        self.loaded: list[GenerationOptions] = []
 
     async def stream(
         self, messages: list[ChatTurn], options: GenerationOptions
@@ -35,3 +36,9 @@ class FakeLLM:
         """Return the scripted completion."""
         self.complete_calls.append((messages, options))
         return self.completion
+
+    async def load(self, options: GenerationOptions) -> None:
+        """Record the preload (also implements ModelLoader); fails like the LLM if `error`."""
+        self.loaded.append(options)
+        if self.error:
+            raise self.error

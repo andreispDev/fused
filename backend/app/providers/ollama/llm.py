@@ -13,12 +13,18 @@ def build_chat_payload(
     messages: list[ChatTurn], options: GenerationOptions, *, stream: bool
 ) -> dict[str, Any]:
     """The JSON body Ollama's /api/chat expects."""
+    model_options: dict[str, Any] = {"temperature": options.temperature, "num_ctx": options.num_ctx}
+    if options.max_tokens is not None:
+        model_options["num_predict"] = options.max_tokens
     payload: dict[str, Any] = {
         "model": options.model,
         "messages": [{"role": turn.role.value, "content": turn.content} for turn in messages],
         "stream": stream,
         "keep_alive": options.keep_alive,
-        "options": {"temperature": options.temperature, "num_ctx": options.num_ctx},
+        # Thinking models (qwen3) would reason silently for a long time before the first
+        # visible word; answers follow ANSWER_STYLE instead. Models without thinking ignore it.
+        "think": False,
+        "options": model_options,
     }
     if options.json_mode:
         payload["format"] = "json"
@@ -53,3 +59,12 @@ class OllamaLLM:
         """Return the whole answer at once."""
         payload = build_chat_payload(messages, options, stream=False)
         return _content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))
+
+    async def load(self, options: GenerationOptions) -> None:
+        """Ollama loads the model and keeps it for `keep_alive` when it gets no messages."""
+        payload: dict[str, Any] = {
+            "model": options.model,
+            "messages": [],
+            "keep_alive": options.keep_alive,
+        }
+        _content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))

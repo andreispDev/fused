@@ -1,5 +1,6 @@
 """create_app(): routers, middleware and error handlers. Nothing else."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -18,9 +19,12 @@ from app.core.logging import configure_logging
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Build the container (creates the database) at startup; close resources at shutdown."""
-    get_container()
+    container = get_container()
+    # Load the chat model in the background so startup is not blocked but the first answer is fast.
+    warm_up = asyncio.create_task(container.models.warm_up(container.settings.get().model))
     yield
-    await get_container().aclose()
+    warm_up.cancel()
+    await container.aclose()
 
 
 def register_error_handlers(app: FastAPI) -> None:

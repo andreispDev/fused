@@ -36,7 +36,8 @@ class ModelSettings(BaseModel):
     general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
     memory_messages: int = Field(default=12, ge=4, le=30)
     num_ctx: ContextWindow = 8192
-    keep_alive: KeepAlive = "5m"
+    # Long enough that the model is still loaded between questions (reloading takes seconds).
+    keep_alive: KeepAlive = "30m"
 
     def generation_options(self, temperature: float) -> GenerationOptions:
         """Options for one LLM call with this model."""

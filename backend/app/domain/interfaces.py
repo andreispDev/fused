@@ -33,6 +33,12 @@ class LLM(Protocol):
     async def complete(self, messages: list[ChatTurn], options: GenerationOptions) -> str: ...
 
 
+class ModelLoader(Protocol):
+    """Loads a model into memory ahead of time, so the first answer starts fast."""
+
+    async def load(self, options: GenerationOptions) -> None: ...
+
+
 class ModelCatalog(Protocol):
     """Lists the models installed locally."""
 

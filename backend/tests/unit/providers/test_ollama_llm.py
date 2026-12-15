@@ -44,6 +44,29 @@ async def test_stream_yields_tokens_and_sends_model_options() -> None:
     assert sent["stream"] is True
     assert sent["options"] == {"temperature": 0.6, "num_ctx": 8192}
     assert sent["messages"] == [{"role": "user", "content": "Hi"}]
+    assert sent["think"] is False
+
+
+@respx.mock
+async def test_max_tokens_is_sent_as_num_predict() -> None:
+    route = respx.post(CHAT_URL).mock(return_value=httpx.Response(200, json=stream_chunk("T")))
+    options = GenerationOptions("phi3:3.8b", 0.2, 8192, "30m", max_tokens=24)
+
+    await OllamaLLM(OllamaHttpClient(BASE_URL)).complete(MESSAGES, options)
+
+    assert json.loads(route.calls[0].request.content)["options"]["num_predict"] == 24
+
+
+@respx.mock
+async def test_load_sends_no_messages_and_keeps_the_model() -> None:
+    route = respx.post(CHAT_URL).mock(
+        return_value=httpx.Response(200, json={"done": True, "done_reason": "load"})
+    )
+
+    await OllamaLLM(OllamaHttpClient(BASE_URL)).load(OPTIONS)
+
+    sent = json.loads(route.calls[0].request.content)
+    assert sent == {"model": "phi3:3.8b", "messages": [], "keep_alive": "5m"}
 
 
 @respx.mock

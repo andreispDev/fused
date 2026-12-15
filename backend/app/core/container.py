@@ -1,4 +1,4 @@
-"""The single wiring point: the only place that creates concrete classes."""
+﻿"""The single wiring point: the only place that creates concrete classes."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
@@ -9,7 +9,7 @@ from fastapi import Depends
 
 from app.core.config import EnvConfig, get_config
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
-from app.domain.interfaces import LLM, HealthProbe, ModelCatalog
+from app.domain.interfaces import LLM, HealthProbe, ModelCatalog, ModelLoader
 from app.prompts.builder import PromptBuilder
 from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.llm import OllamaLLM
@@ -51,6 +51,7 @@ class Providers:
     """The external tools services need. Tests pass fakes here."""
 
     llm: LLM
+    loader: ModelLoader
     models: ModelCatalog
     ollama_probe: HealthProbe
 
@@ -71,14 +72,15 @@ def wire_services(sessions: SessionFactory, providers: Providers) -> Container:
         conversations=ConversationService(conversations, messages),
         chat=chat,
         settings=settings,
-        models=ModelService(providers.models),
+        models=ModelService(providers.models, providers.loader),
     )
 
 
 def build_container(cfg: EnvConfig) -> Container:
     """Real providers (Ollama, SQLite file)."""
     http = OllamaHttpClient(cfg.ollama_base_url)
-    providers = Providers(llm=OllamaLLM(http), models=OllamaModelCatalog(http), ollama_probe=http)
+    llm = OllamaLLM(http)
+    providers = Providers(llm=llm, loader=llm, models=OllamaModelCatalog(http), ollama_probe=http)
     sessions = make_session_factory(create_db_engine(sqlite_url(cfg.data_dir)))
     return replace(wire_services(sessions, providers), closers=(http.aclose,))
 

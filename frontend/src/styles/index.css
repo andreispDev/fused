@@ -1,97 +1,72 @@
 @import "tailwindcss";
+/* Fonts are bundled by Vite from node_modules: no CDN, works offline (CLAUDE.md hard rule 7). */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./markdown.css";
 
-/* System fonts only: everything works offline (CLAUDE.md hard rule 7). */
+/* Design tokens. Every color has a light and a dark value; `color-scheme` picks one. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --color-bg: light-dark(#ffffff, #0a0a0a);
+  --color-surface: light-dark(#fafafa, #111111);
+  --color-elevated: light-dark(#ffffff, #171717);
+  --color-muted: light-dark(#f4f4f5, #1f1f1f);
+  --color-border: light-dark(#e4e4e7, #262626);
+  --color-border-strong: light-dark(#d4d4d8, #3a3a3a);
+  --color-fg: light-dark(#09090b, #fafafa);
+  --color-fg-muted: light-dark(#52525b, #a1a1aa);
+  --color-fg-subtle: light-dark(#71717a, #8a8a93);
+  --color-primary: light-dark(#18181b, #fafafa);
+  --color-primary-fg: light-dark(#fafafa, #0a0a0a);
+  --color-ring: light-dark(#71717a, #a1a1aa);
+  --color-danger: light-dark(#dc2626, #f87171);
+  --color-danger-soft: light-dark(#fef2f2, #2a1313);
+  --color-warning: light-dark(#b45309, #fbbf24);
+  --color-warning-soft: light-dark(#fffbeb, #2a2110);
+  --color-info: light-dark(#0369a1, #7dd3fc);
+  --color-info-soft: light-dark(#f0f9ff, #0f2230);
+}
+
+:root {
+  /* Follow the system by default; Settings → Appearance can pin light or dark
+     by changing <meta name="color-scheme"> (see index.html). */
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  accent-color: var(--color-primary);
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
 html,
 body,
 #root {
   height: 100%;
 }
 
-/* ---------- Answers (shared/components/Markdown.tsx) ---------- */
-.markdown {
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  /* Keeps text the same size if the system font shows before Geist loads. */
+  font-size-adjust: from-font;
+  -webkit-font-smoothing: antialiased;
 }
-.markdown > * + * {
-  margin-top: 0.75rem;
+
+::selection {
+  background: light-dark(#e4e4e7, #3f3f46);
 }
-/* Teaching-outline sections: ## 🧭 Quick Answer, ## 📋 Outline, ... */
-.markdown h2 {
-  margin-top: 1.5rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--color-indigo-100);
-  color: var(--color-indigo-900);
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-.markdown h2:first-child {
-  margin-top: 0;
-}
-.markdown h3 {
-  margin-top: 1rem;
-  color: var(--color-slate-800);
-  font-weight: 600;
-}
-.markdown ul {
-  padding-left: 1.25rem;
-  list-style: disc;
-}
-.markdown ol {
-  padding-left: 1.25rem;
-  list-style: decimal;
-}
-.markdown li + li {
-  margin-top: 0.25rem;
-}
-.markdown a {
-  color: var(--color-indigo-700);
-  text-decoration: underline;
-}
-.markdown blockquote {
-  border-left: 3px solid var(--color-slate-300);
-  padding-left: 0.75rem;
-  color: var(--color-slate-600);
-}
-.markdown table {
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.markdown th,
-.markdown td {
-  border: 1px solid var(--color-slate-200);
-  padding: 0.35rem 0.6rem;
-  text-align: left;
-}
-.markdown th {
-  background: var(--color-slate-50);
-}
-.markdown :not(pre) > code {
-  border-radius: 0.25rem;
-  background: var(--color-slate-100);
-  padding: 0.1rem 0.3rem;
-  font-size: 0.875em;
-}
-.markdown pre {
-  overflow-x: auto;
-  border: 1px solid var(--color-slate-200);
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-}
-.markdown pre code.hljs {
-  padding: 0.75rem 1rem;
-}
-/* Quiz answer: click to reveal */
-.markdown details {
-  border: 1px solid var(--color-indigo-200);
-  border-radius: 0.5rem;
-  background: var(--color-indigo-50);
-  padding: 0.5rem 0.75rem;
-}
-.markdown summary {
-  cursor: pointer;
-  color: var(--color-indigo-700);
-  font-weight: 500;
-}
-.markdown details[open] summary {
-  margin-bottom: 0.5rem;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

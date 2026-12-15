@@ -6,14 +6,15 @@ export function ModelPicker() {
   const { chatModel, installed, isLoading, isInstalled, loadError, saveError, setChatModel } =
     useChatModelSetting();
 
-  if (isLoading) return <p className="text-sm text-slate-500">Loading models…</p>;
-  if (loadError) return <p className="text-sm text-red-700">{loadError}</p>;
+  if (isLoading) return <p className="text-sm text-fg-subtle">Loading models…</p>;
+  if (loadError) return <p className="text-sm text-danger">{loadError}</p>;
 
   const hint = isInstalled ? (
     "Models come from `ollama list` on this computer."
   ) : (
-    <span className="text-amber-700">
-      Not installed. Run <code>ollama pull {chatModel}</code> or pick another model.
+    <span className="text-warning">
+      Not installed. Run <code className="font-mono">ollama pull {chatModel}</code> in a terminal,
+      or pick another model.
     </span>
   );
 
@@ -26,7 +27,7 @@ export function ModelPicker() {
         onChange={setChatModel}
         hint={hint}
       />
-      {saveError && <p className="text-sm text-red-700">{saveError}</p>}
+      {saveError && <p className="text-sm text-danger">{saveError}</p>}
     </div>
   );
 }

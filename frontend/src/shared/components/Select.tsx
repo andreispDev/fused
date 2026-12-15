@@ -14,15 +14,15 @@ export function Select({ label, value, options, onChange, hint }: Props) {
   const choices = options.includes(value) ? options : [value, ...options];
 
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        className="h-9 rounded-lg border border-border bg-elevated px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
       >
         {choices.map((choice) => (
           <option key={choice} value={choice}>
@@ -30,7 +30,7 @@ export function Select({ label, value, options, onChange, hint }: Props) {
           </option>
         ))}
       </select>
-      {hint && <div className="text-xs text-slate-500">{hint}</div>}
+      {hint && <div className="text-xs leading-relaxed text-fg-subtle">{hint}</div>}
     </div>
   );
 }

@@ -1,20 +1,21 @@
 import type { ReactNode } from "react";
+import { cn } from "../lib/cn";
 
 type Tone = "info" | "warning" | "error";
-type Props = { tone: Tone; children: ReactNode };
+type Props = { tone: Tone; children: ReactNode; className?: string };
 
 const TONE_CLASSES: Record<Tone, string> = {
-  info: "bg-sky-50 text-sky-900 border-sky-200",
-  warning: "bg-amber-50 text-amber-900 border-amber-200",
-  error: "bg-red-50 text-red-900 border-red-200",
+  info: "bg-info-soft text-info",
+  warning: "bg-warning-soft text-warning",
+  error: "bg-danger-soft text-danger",
 };
 
-/** A full-width message strip. */
-export function Banner({ tone, children }: Props) {
+/** A message strip (Ollama status, chat errors). */
+export function Banner({ tone, children, className }: Props) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`border-b px-4 py-2 text-sm ${TONE_CLASSES[tone]}`}
+      className={cn("px-4 py-2.5 text-sm [&_code]:font-mono", TONE_CLASSES[tone], className)}
     >
       {children}
     </div>

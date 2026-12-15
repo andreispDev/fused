@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -10,25 +11,25 @@ export function Dialog({ title, isOpen, onClose, children }: Props) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
       <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+        className="relative w-full max-w-md rounded-2xl border border-border bg-elevated p-6 shadow-2xl"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 id={titleId} className="text-base font-semibold tracking-tight">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded px-2 text-xl leading-none text-slate-500 hover:bg-slate-100"
+            className="-mr-2 rounded-md p-1.5 text-fg-subtle hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
           >
-            ×
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
         {children}

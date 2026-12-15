@@ -6,12 +6,9 @@ import { MessageList } from "./MessageList";
 
 function EmptyChat() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-      <p className="text-4xl" aria-hidden="true">
-        🚂
-      </p>
-      <h2 className="text-lg font-semibold text-slate-800">What do you want to learn today?</h2>
-      <p className="max-w-md text-sm text-slate-500">
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <h2 className="text-2xl font-semibold tracking-tight">What do you want to learn today?</h2>
+      <p className="max-w-md text-[15px] leading-relaxed text-fg-muted">
         Ask anything. You'll get a quick answer, a step-by-step explanation and a real-life example.
       </p>
     </div>
@@ -39,7 +36,11 @@ export function ChatWindow() {
           isStreaming={chat.isStreaming && chat.isActiveChat}
         />
       )}
-      {chat.error && chat.isActiveChat && <Banner tone="error">{chat.error}</Banner>}
+      {chat.error && chat.isActiveChat && (
+        <Banner tone="error" className="mx-auto w-full max-w-3xl rounded-xl">
+          {chat.error}
+        </Banner>
+      )}
       <ChatInput isStreaming={chat.isStreaming} onSend={chat.send} onStop={chat.stop} />
     </div>
   );

@@ -1,8 +1,13 @@
+import { SpellCheck } from "lucide-react";
+
 /** Window 2: grammar corrector. Placeholder until Phase 5. */
 export function GrammarPane() {
   return (
-    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-slate-500">
-      <p>Grammar suggestions for English text will appear here. (Phase 5)</p>
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <SpellCheck className="size-5 text-fg-subtle" aria-hidden="true" />
+      <p className="max-w-56 text-sm leading-relaxed text-fg-muted">
+        Grammar suggestions for English text will appear here.
+      </p>
     </div>
   );
 }

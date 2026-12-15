@@ -33,10 +33,12 @@ from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.settings_repo import SqlSettingsRepository
+from app.services.answer_router import AnswerRouter
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
 from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
+from app.services.document_answerer import DocumentAnswerer
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService
 from app.services.general_answerer import GeneralAnswerer
@@ -96,7 +98,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     chat = ChatService(
         ChatHistory(conversations, messages),
         settings,
-        GeneralAnswerer(providers.llm, prompts),
+        AnswerRouter(
+            files,
+            GeneralAnswerer(providers.llm, prompts),
+            DocumentAnswerer(providers.embedder, providers.store, providers.llm, prompts),
+        ),
         ConversationTitler(providers.llm, prompts),
     )
     return Container(

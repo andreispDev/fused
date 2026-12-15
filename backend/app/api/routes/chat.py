@@ -1,4 +1,4 @@
-"""POST /api/chat (server-sent events: token, done, error)."""
+"""POST /api/chat (server-sent events: token, sources, done, error)."""
 
 from typing import Annotated
 

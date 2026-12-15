@@ -1,8 +1,12 @@
 """ChatService: one chat turn from question to saved answer."""
 
+from collections.abc import AsyncIterator
+from pathlib import Path
+
 import pytest
 
-from app.core.errors import ConversationNotFound, ModelNotPulled
+from app.core.constants import FILE_STILL_INDEXING_MESSAGE
+from app.core.errors import ConversationNotFound, FileNotReady, ModelNotPulled
 from app.domain.enums import MessageRole, StreamEventType
 from app.domain.models import StreamEvent
 from tests.conftest import make_test_container
@@ -106,3 +110,18 @@ async def test_unknown_conversation_fails_before_streaming() -> None:
 
     with pytest.raises(ConversationNotFound):
         await container.chat.reply("missing", "Hello")
+
+
+async def test_a_file_still_indexing_is_refused_with_a_clear_message(tmp_path: Path) -> None:
+    container = make_test_container(tmp_path)
+    conversation = container.conversations.create()
+    await container.files.upload(conversation.id, "a.txt", "text/plain", pieces(b"Text."))
+
+    with pytest.raises(FileNotReady) as raised:  # indexing has not run yet
+        await container.chat.reply(conversation.id, "What is in the file?")
+
+    assert raised.value.message == FILE_STILL_INDEXING_MESSAGE
+
+
+async def pieces(data: bytes) -> AsyncIterator[bytes]:
+    yield data

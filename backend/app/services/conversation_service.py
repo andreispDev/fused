@@ -41,7 +41,7 @@ class ConversationService:
         messages = self._messages.list_for_conversation(conversation_id)
         return ConversationDetail(
             **ConversationOut.model_validate(conversation).model_dump(),
-            messages=[MessageOut.model_validate(m) for m in messages],
+            messages=[MessageOut.of(m) for m in messages],
             active_file=self._files.info_or_none(conversation.active_file_id),
         )
 

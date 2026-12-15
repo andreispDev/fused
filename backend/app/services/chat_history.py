@@ -23,7 +23,12 @@ class ChatHistory:
         return conversation
 
     def save_message(
-        self, conversation_id: str, role: MessageRole, content: str, mode: ChatMode
+        self,
+        conversation_id: str,
+        role: MessageRole,
+        content: str,
+        mode: ChatMode,
+        sources_json: str | None = None,
     ) -> Message:
         """Save a message and mark the conversation as just used."""
         conversation = self.require(conversation_id)  # never save into a deleted chat
@@ -34,6 +39,7 @@ class ChatHistory:
             content=content,
             mode=mode,
             created_at=utc_now(),
+            sources_json=sources_json,
         )
         saved = self._messages.save(message)
         self._conversations.save(replace(conversation, updated_at=utc_now()))

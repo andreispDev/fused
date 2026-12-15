@@ -2,10 +2,12 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from app.core.constants import MAX_TITLE_LENGTH
 from app.domain.enums import ChatMode, MessageRole
+from app.domain.models import Message
+from app.schemas.chat import SourceOut
 from app.schemas.files import FileInfo
 
 
@@ -37,6 +39,16 @@ class MessageOut(BaseModel):
     content: str
     mode: ChatMode
     created_at: datetime
+    sources: list[SourceOut] = Field(default_factory=list)
+
+    @classmethod
+    def of(cls, message: Message) -> "MessageOut":
+        """A saved message, with its sources read back from JSON."""
+        sources = _SOURCES.validate_json(message.sources_json) if message.sources_json else []
+        return cls.model_validate(message).model_copy(update={"sources": sources})
+
+
+_SOURCES = TypeAdapter(list[SourceOut])
 
 
 class ConversationDetail(ConversationOut):

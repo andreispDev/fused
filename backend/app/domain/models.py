@@ -82,6 +82,11 @@ class StreamEvent:
         return cls(StreamEventType.ERROR, {"error": code, "message": message})
 
     @classmethod
+    def sources(cls, items: list[dict[str, Any]]) -> "StreamEvent":
+        """The file passages the answer came from (Document mode)."""
+        return cls(StreamEventType.SOURCES, {"sources": items})
+
+    @classmethod
     def done(cls, message_id: str | None, title: str | None) -> "StreamEvent":
         """The answer is complete and saved."""
         return cls(StreamEventType.DONE, {"message_id": message_id, "title": title})

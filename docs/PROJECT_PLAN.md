@@ -346,13 +346,13 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 **Acceptance:** uploading a 30-page PDF reaches `ready`; the chunk count is shown; a scanned PDF shows a clear error.
 
 ### Phase 3: Grounded document Q&A (day 12–16)
-- [ ] `services/document_answerer.py`: embed the query, `VectorStore.search(file_id, ...)`, relevance gate, strict prompt (see the example in CODING_STANDARDS.md)
-- [ ] Chat router: if the conversation has a ready `active_file_id`, use Document mode
-- [ ] Gate failure → stream `NOT_IN_DOCUMENT` and save it, without calling the LLM
-- [ ] Strict prompt with context blocks labeled `[p. X]`; `DOC_TEMPERATURE`
-- [ ] SSE `sources` event; `SourceList` component (expandable snippets with page and score)
-- [ ] Detach file → back to General mode
-- [ ] Threshold slider in settings (0.2–0.8)
+- [x] `services/document_answerer.py`: embed the query, `VectorStore.search(file_id, ...)`, relevance gate, strict prompt (see the example in CODING_STANDARDS.md)
+- [x] Chat router: if the conversation has a ready `active_file_id`, use Document mode
+- [x] Gate failure → stream `NOT_IN_DOCUMENT` and save it, without calling the LLM
+- [x] Strict prompt with context blocks labeled `[p. X]`; `DOC_TEMPERATURE`
+- [x] SSE `sources` event; `SourceList` component (expandable snippets with page and score)
+- [x] Detach file → back to General mode
+- [x] Threshold slider in settings (0.2–0.8)
 
 **Acceptance:**
 - 10 known in-file questions → correct, cited answers

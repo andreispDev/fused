@@ -336,12 +336,12 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 **Acceptance:** a user can chat, the answers stream and render as Markdown with the teaching outline and a real-life scenario, and history survives a restart.
 
 ### Phase 2: File ingestion (day 7–11)
-- [ ] `parsers/` with `FileParser` protocol + `ParserRegistry`; one class per type: PDF (pymupdf, per page), DOCX (paragraphs, page = section index), TXT/MD, CSV/XLSX (rows rendered as Markdown table text in batches of 50 rows)
-- [ ] Validation: extension and MIME allow-list, size ≤ `MAX_UPLOAD_MB`; store as `data/uploads/{file_id}{ext}`
-- [ ] `services/text_chunker.py`: token-approximate splitter (characters/4), `CHUNK_SIZE` with `CHUNK_OVERLAP`, keeps page numbers
-- [ ] `providers/ollama/embedder.py` (`Embedder`) and `providers/vectorstore/chroma_store.py` (`VectorStore`); `services/ingestion_service.py` runs parse → chunk → embed → store
-- [ ] Background task updates the `File.status` lifecycle; detect empty text → status `error` with "This PDF has no selectable text (scanned?)"
-- [ ] Frontend: `FileDropzone` (button and drag-drop on the chat window), `FileChip` with status and a progress spinner, `ModeBadge` ("General" / "📄 file.pdf")
+- [x] `parsers/` with `FileParser` protocol + `ParserRegistry`; one class per type: PDF (pymupdf, per page), DOCX (paragraphs, page = section index), TXT/MD, CSV/XLSX (rows rendered as Markdown table text in batches of 50 rows)
+- [x] Validation: extension and MIME allow-list, size ≤ `MAX_UPLOAD_MB`; store as `data/uploads/{file_id}{ext}`
+- [x] `services/text_chunker.py`: token-approximate splitter (characters/4), `CHUNK_SIZE` with `CHUNK_OVERLAP`, keeps page numbers
+- [x] `providers/ollama/embedder.py` (`Embedder`) and `providers/vectorstore/chroma_store.py` (`VectorStore`); `services/ingestion_service.py` runs parse → chunk → embed → store
+- [x] Background task updates the `File.status` lifecycle; detect empty text → status `error` with "This PDF has no selectable text (scanned?)"
+- [x] Frontend: `FileDropzone` (button and drag-drop on the chat window), `FileChip` with status and a progress spinner, `ModeBadge` ("General" / "📄 file.pdf")
 
 **Acceptance:** uploading a 30-page PDF reaches `ready`; the chunk count is shown; a scanned PDF shows a clear error.
 

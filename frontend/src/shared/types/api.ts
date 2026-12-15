@@ -85,6 +85,7 @@ export type LearningSettings = {
 export type ModelSettings = {
   chat_model: string;
   general_temperature: number;
+  doc_temperature: number;
   memory_messages: number;
   num_ctx: 2048 | 4096 | 8192 | 16384;
   keep_alive: "1m" | "5m" | "30m" | "always";
@@ -92,6 +93,10 @@ export type ModelSettings = {
 
 /** schemas/settings.py DocumentSettings */
 export type DocumentSettings = {
+  /** Relevance threshold 0.2–0.8: below it Document mode refuses without asking the model. */
+  threshold: number;
+  /** Passages read per question, 3–10. */
+  top_k: number;
   chunk_size: 500 | 800 | 1200;
 };
 

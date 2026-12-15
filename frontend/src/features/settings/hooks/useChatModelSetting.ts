@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSettings, listModels, updateSettings } from "../api";
-
-const settingsKey = ["settings"] as const;
-const modelsKey = ["models"] as const;
+import { settingsKeys } from "../queryKeys";
 
 /** Embedding models (nomic-embed-text, mxbai-embed-large, ...) can't chat, so hide them here. */
 function canChat(modelName: string): boolean {
@@ -12,11 +10,11 @@ function canChat(modelName: string): boolean {
 /** The chosen chat model, the installed models, and a way to change the choice. */
 export function useChatModelSetting() {
   const queryClient = useQueryClient();
-  const settings = useQuery({ queryKey: settingsKey, queryFn: getSettings });
-  const models = useQuery({ queryKey: modelsKey, queryFn: listModels, retry: false });
+  const settings = useQuery({ queryKey: settingsKeys.settings, queryFn: getSettings });
+  const models = useQuery({ queryKey: settingsKeys.models, queryFn: listModels, retry: false });
   const update = useMutation({
     mutationFn: (chatModel: string) => updateSettings({ model: { chat_model: chatModel } }),
-    onSuccess: (saved) => queryClient.setQueryData(settingsKey, saved),
+    onSuccess: (saved) => queryClient.setQueryData(settingsKeys.settings, saved),
   });
 
   const chatModel = settings.data?.model.chat_model ?? "";

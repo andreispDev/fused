@@ -1,4 +1,4 @@
-﻿# Train of Thoughts — Full Project Plan
+# Train of Thoughts — Full Project Plan
 
 A local, Ollama-only AI assistant with:
 - **Window 1:** AI chat (General mode, or Document mode when a file is imported)
@@ -262,14 +262,14 @@ Every setting has a default, so the app works with no setup. Changes apply right
 ### 🤖 Model & Performance
 | Setting | Options | Default |
 |---|---|---|
-| Chat model | from `ollama list` | `llama3.1:8b` |
+| Chat model | from `ollama list` | `qwen3:4b` |
 | Grammar model | from `ollama list` (a small model is fine) | same as chat |
 | Embedding model | from `ollama list` | `nomic-embed-text` |
 | Creativity (temperature), general | 0.0–1.0 | 0.6 |
 | Creativity, document | 0.0–0.5 | 0.1 |
 | Memory (messages remembered) | 4–30 | 12 |
 | Context window (`num_ctx`) | 2048 / 4096 / 8192 / 16384 | 8192 |
-| Keep model loaded (`keep_alive`) | 1 min / 5 min / 30 min / Always | 5 min |
+| Keep model loaded (`keep_alive`) | 1 min / 5 min / 30 min / Always | 30 min |
 | Stream answers | on / off | on |
 
 ### 🎨 Appearance & Accessibility

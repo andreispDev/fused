@@ -82,7 +82,7 @@ api/routes  →  services  →  domain (interfaces, models)  ←  providers / re
 | Layer                | Choice                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | LLM runtime          | Ollama at `http://localhost:11434`                                                    |
-| Chat model (default) | `llama3.1:8b` (configurable)                                                          |
+| Chat model (default) | `qwen3:4b` (configurable; thinking is turned off for speed)                          |
 | Embedding model      | `nomic-embed-text`                                                                    |
 | Backend              | Python 3.11+, FastAPI, Uvicorn, `httpx` (async)                                       |
 | Vector store         | ChromaDB (persistent, embedded)                                                       |
@@ -206,7 +206,7 @@ train-of-thoughts/
 
 ```bash
 # Ollama (once)
-ollama pull llama3.1:8b
+ollama pull qwen3:4b
 ollama pull nomic-embed-text
 
 # Backend

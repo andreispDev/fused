@@ -15,7 +15,7 @@ def make_service(sessions: SessionFactory) -> SettingsService:
 def test_returns_defaults_when_nothing_is_stored(sessions: SessionFactory) -> None:
     settings = make_service(sessions).get()
 
-    assert settings.model.chat_model == "llama3.1:8b"
+    assert settings.model.chat_model == "qwen3:4b"
     assert settings.model.memory_messages == 12
     assert settings.learning.level == "simple"
 

@@ -4,12 +4,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.core.container import get_conversation_service
+from app.core.container import get_conversation_service, get_file_service
 from app.schemas.conversations import ConversationCreate, ConversationDetail, ConversationOut
 from app.services.conversation_service import ConversationService
+from app.services.file_service import FileService
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 Service = Annotated[ConversationService, Depends(get_conversation_service)]
+Files = Annotated[FileService, Depends(get_file_service)]
 
 
 @router.get("")
@@ -31,7 +33,14 @@ def get_conversation(conversation_id: str, service: Service) -> ConversationDeta
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_conversation(conversation_id: str, service: Service) -> Response:
-    """Delete a conversation and its messages."""
-    service.delete(conversation_id)
+async def delete_conversation(conversation_id: str, service: Service) -> Response:
+    """Delete a conversation, its messages and its file."""
+    await service.delete(conversation_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/{conversation_id}/file", status_code=status.HTTP_204_NO_CONTENT)
+async def detach_file(conversation_id: str, files: Files) -> Response:
+    """Remove the conversation's file and go back to General mode."""
+    await files.detach(conversation_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

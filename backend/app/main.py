@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import chat, conversations, health, models, settings
+from app.api.routes import chat, conversations, files, health, models, settings
 from app.core.config import get_config
 from app.core.constants import API_PREFIX
 from app.core.container import get_container
@@ -20,6 +20,7 @@ from app.core.logging import configure_logging
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Build the container (creates the database) at startup; close resources at shutdown."""
     container = get_container()
+    container.ingestion.fail_interrupted()
     # Load the chat model in the background so startup is not blocked but the first answer is fast.
     warm_up = asyncio.create_task(container.models.warm_up(container.settings.get().model))
     yield
@@ -49,7 +50,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (health, conversations, chat, settings, models):
+    for module in (health, conversations, chat, settings, models, files):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 

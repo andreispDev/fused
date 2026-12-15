@@ -8,6 +8,7 @@ from app.domain.models import (
     Chunk,
     Conversation,
     DetectedLanguage,
+    FileRecord,
     GenerationOptions,
     GrammarOptions,
     GrammarResult,
@@ -109,3 +110,15 @@ class SettingsRepository(Protocol):
     def get_all(self) -> dict[str, str]: ...
 
     def set_many(self, values: dict[str, str]) -> None: ...
+
+
+class FileRepository(Protocol):
+    """Stores uploaded-file records (the bytes live on disk, the vectors in the VectorStore)."""
+
+    def get(self, file_id: str) -> FileRecord | None: ...
+
+    def save(self, record: FileRecord) -> FileRecord: ...
+
+    def delete(self, file_id: str) -> None: ...
+
+    def list_unfinished(self) -> list[FileRecord]: ...

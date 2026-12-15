@@ -1,4 +1,4 @@
-﻿"""The single wiring point: the only place that creates concrete classes."""
+"""The single wiring point: the only place that creates concrete classes."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
@@ -8,21 +8,40 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.core.config import EnvConfig, get_config
+from app.core.constants import CHROMA_DIRNAME, UPLOADS_DIRNAME
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
-from app.domain.interfaces import LLM, HealthProbe, ModelCatalog, ModelLoader
+from app.domain.interfaces import (
+    LLM,
+    Embedder,
+    HealthProbe,
+    ModelCatalog,
+    ModelLoader,
+    VectorStore,
+)
+from app.parsers.docx_parser import DocxParser
+from app.parsers.pdf_parser import PdfParser
+from app.parsers.registry import ParserRegistry
+from app.parsers.table_parser import TableParser
+from app.parsers.text_parser import TextParser
 from app.prompts.builder import PromptBuilder
+from app.providers.ollama.embedder import OllamaEmbedder
 from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
+from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
+from app.repositories.file_repo import SqlFileRepository
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
 from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
+from app.services.file_reader import UploadedFileReader
+from app.services.file_service import FileService
 from app.services.general_answerer import GeneralAnswerer
 from app.services.health_service import HealthService
+from app.services.ingestion_service import IngestionService
 from app.services.model_service import ModelService
 from app.services.settings_service import SettingsService
 
@@ -38,6 +57,8 @@ class Container:
     chat: ChatService
     settings: SettingsService
     models: ModelService
+    files: FileService
+    ingestion: IngestionService
     closers: tuple[Closer, ...] = ()
 
     async def aclose(self) -> None:
@@ -54,12 +75,23 @@ class Providers:
     loader: ModelLoader
     models: ModelCatalog
     ollama_probe: HealthProbe
+    embedder: Embedder
+    store: VectorStore
 
 
-def wire_services(sessions: SessionFactory, providers: Providers) -> Container:
+def _parser_registry() -> ParserRegistry:
+    """Every file type the app reads. A new type = a new parser here (Open/Closed)."""
+    return ParserRegistry([PdfParser(), DocxParser(), TextParser(), TableParser()])
+
+
+def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig) -> Container:
     """Inject repositories and providers into services."""
     conversations, messages = SqlConversationRepository(sessions), SqlMessageRepository(sessions)
     settings = SettingsService(SqlSettingsRepository(sessions))
+    uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
+    files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
+    reader = UploadedFileReader(_parser_registry(), uploads_dir)
+    ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
     prompts = PromptBuilder()
     chat = ChatService(
         ChatHistory(conversations, messages),
@@ -69,10 +101,12 @@ def wire_services(sessions: SessionFactory, providers: Providers) -> Container:
     )
     return Container(
         health=HealthService(providers.ollama_probe),
-        conversations=ConversationService(conversations, messages),
+        conversations=ConversationService(conversations, messages, files),
         chat=chat,
         settings=settings,
         models=ModelService(providers.models, providers.loader),
+        files=files,
+        ingestion=ingestion,
     )
 
 
@@ -80,9 +114,16 @@ def build_container(cfg: EnvConfig) -> Container:
     """Real providers (Ollama, SQLite file)."""
     http = OllamaHttpClient(cfg.ollama_base_url)
     llm = OllamaLLM(http)
-    providers = Providers(llm=llm, loader=llm, models=OllamaModelCatalog(http), ollama_probe=http)
+    providers = Providers(
+        llm=llm,
+        loader=llm,
+        models=OllamaModelCatalog(http),
+        ollama_probe=http,
+        embedder=OllamaEmbedder(http),
+        store=ChromaVectorStore(cfg.data_dir / CHROMA_DIRNAME),
+    )
     sessions = make_session_factory(create_db_engine(sqlite_url(cfg.data_dir)))
-    return replace(wire_services(sessions, providers), closers=(http.aclose,))
+    return replace(wire_services(sessions, providers, cfg), closers=(http.aclose,))
 
 
 @lru_cache
@@ -117,3 +158,13 @@ def get_settings_service(container: ContainerDep) -> SettingsService:
 def get_model_service(container: ContainerDep) -> ModelService:
     """FastAPI dependency for ModelService."""
     return container.models
+
+
+def get_file_service(container: ContainerDep) -> FileService:
+    """FastAPI dependency for FileService."""
+    return container.files
+
+
+def get_ingestion_service(container: ContainerDep) -> IngestionService:
+    """FastAPI dependency for IngestionService."""
+    return container.ingestion

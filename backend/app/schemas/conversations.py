@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.constants import MAX_TITLE_LENGTH
 from app.domain.enums import ChatMode, MessageRole
+from app.schemas.files import FileInfo
 
 
 class ConversationCreate(BaseModel):
@@ -39,6 +40,7 @@ class MessageOut(BaseModel):
 
 
 class ConversationDetail(ConversationOut):
-    """A conversation with all its messages."""
+    """A conversation with all its messages and the file it answers from (if any)."""
 
     messages: list[MessageOut]
+    active_file: FileInfo | None = None

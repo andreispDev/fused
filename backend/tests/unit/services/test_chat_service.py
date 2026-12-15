@@ -94,7 +94,7 @@ async def test_deleting_the_chat_while_answering_ends_the_stream_cleanly() -> No
     stream = await container.chat.reply(conversation.id, "Hello")
 
     first = await anext(stream)
-    container.conversations.delete(conversation.id)
+    await container.conversations.delete(conversation.id)
     rest = await collect(stream)
 
     assert first.type == StreamEventType.TOKEN

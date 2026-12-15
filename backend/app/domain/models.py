@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from app.domain.enums import ChatMode, MessageRole, StreamEventType
+from app.domain.enums import ChatMode, FileStatus, MessageRole, StreamEventType
 
 ENGLISH_CODE = "en"
 
@@ -150,3 +150,19 @@ class GrammarResult:
 
     corrected: str
     issues: list[GrammarIssue] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class FileRecord:
+    """An uploaded file and how far its indexing got."""
+
+    id: str
+    original_name: str
+    extension: str
+    mime: str
+    size_bytes: int
+    status: FileStatus
+    created_at: datetime
+    page_count: int = 0
+    chunk_count: int = 0
+    error_msg: str | None = None

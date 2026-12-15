@@ -38,3 +38,20 @@ class SettingRow(SQLModel, table=True):
 
     key: str = Field(primary_key=True)
     value: str
+
+
+class FileRow(SQLModel, table=True):
+    """An uploaded file and its indexing status."""
+
+    __tablename__ = "file"
+
+    id: str = Field(primary_key=True)
+    original_name: str
+    extension: str
+    mime: str
+    size_bytes: int
+    status: str = Field(index=True)
+    page_count: int = 0
+    chunk_count: int = 0
+    error_msg: str | None = Field(default=None)
+    created_at: datetime

@@ -1,4 +1,5 @@
 import { ArrowUp, Square } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "../../../shared/components/Button";
 import { useChatInput } from "../hooks/useChatInput";
 
@@ -6,14 +7,19 @@ type Props = {
   isStreaming: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
+  /** Buttons at the bottom-left of the box (e.g. Attach). */
+  tools?: ReactNode;
+  /** Shown above the box (e.g. the attached file). */
+  above?: ReactNode;
 };
 
 /** Message box with a round Send / Stop button. */
-export function ChatInput({ isStreaming, onSend, onStop }: Props) {
+export function ChatInput({ isStreaming, onSend, onStop, tools, above }: Props) {
   const { draft, setDraft, submit, onKeyDown } = useChatInput({ isStreaming, onSend, onStop });
 
   return (
     <form onSubmit={submit} className="px-4 pt-2 pb-4">
+      {above && <div className="mx-auto mb-2 max-w-3xl empty:hidden">{above}</div>}
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-colors focus-within:border-border-strong">
         <textarea
           aria-label="Message"
@@ -24,11 +30,14 @@ export function ChatInput({ isStreaming, onSend, onStop }: Props) {
           placeholder="Ask anything…"
           className="block max-h-60 min-h-13 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-relaxed [field-sizing:content] placeholder:text-fg-subtle focus:outline-none"
         />
-        <div className="flex items-center justify-between gap-3 px-3 pb-3 pl-4">
-          <p className="text-xs text-fg-subtle">
-            <kbd className="font-sans">Enter</kbd> to send ·{" "}
-            <kbd className="font-sans">Shift + Enter</kbd> for a new line
-          </p>
+        <div className="flex items-center justify-between gap-3 px-3 pb-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {tools}
+            <p className="hidden text-xs text-fg-subtle sm:block">
+              <kbd className="font-sans">Enter</kbd> to send ·{" "}
+              <kbd className="font-sans">Shift + Enter</kbd> for a new line
+            </p>
+          </div>
           {isStreaming ? (
             <Button
               size="icon"

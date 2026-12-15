@@ -1,5 +1,6 @@
 import { Banner } from "../../../shared/components/Banner";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
+import { ActiveFileChip, AttachButton, FileDropzone, useFileUpload } from "../../files";
 import { useChatStream } from "../hooks/useChatStream";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
@@ -20,12 +21,13 @@ export function ChatWindow() {
   const { activeId } = useActiveConversation();
   const { data } = useConversationDetail(activeId);
   const chat = useChatStream();
+  const upload = useFileUpload();
   const messages = data?.messages ?? [];
   const pendingQuestion = chat.isActiveChat ? chat.pendingQuestion : null;
   const isEmpty = messages.length === 0 && !pendingQuestion;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <FileDropzone onFile={upload.upload}>
       {isEmpty ? (
         <EmptyChat />
       ) : (
@@ -41,7 +43,18 @@ export function ChatWindow() {
           {chat.error}
         </Banner>
       )}
-      <ChatInput isStreaming={chat.isStreaming} onSend={chat.send} onStop={chat.stop} />
-    </div>
+      {upload.error && (
+        <Banner tone="error" className="mx-auto w-full max-w-3xl rounded-xl">
+          {upload.error}
+        </Banner>
+      )}
+      <ChatInput
+        isStreaming={chat.isStreaming}
+        onSend={chat.send}
+        onStop={chat.stop}
+        above={<ActiveFileChip uploadingName={upload.uploadingName} />}
+        tools={<AttachButton onFile={upload.upload} disabled={upload.uploadingName !== null} />}
+      />
+    </FileDropzone>
   );
 }

@@ -55,6 +55,12 @@ export async function sendJson<T>(method: "POST" | "PUT", path: string, body: un
   return (await response.json()) as T;
 }
 
+/** POST a multipart form (file uploads); the browser sets the boundary header. */
+export async function postForm<T>(path: string, form: FormData): Promise<T> {
+  const response = await send(path, { method: "POST", body: form });
+  return (await response.json()) as T;
+}
+
 /** DELETE a resource. */
 export async function deleteResource(path: string): Promise<void> {
   await send(path, { method: "DELETE" });

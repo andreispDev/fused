@@ -1,5 +1,6 @@
 import { ChatWindow } from "../features/chat";
 import { Sidebar } from "../features/conversations";
+import { ModeBadge } from "../features/files";
 import { GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
 import { ModelBadge, SettingsButton, SettingsDialog } from "../features/settings";
@@ -8,8 +9,9 @@ import { SplitPane } from "./SplitPane";
 function ChatColumn() {
   return (
     <>
-      <div className="flex h-14 shrink-0 items-center px-3">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-3">
         <ModelBadge />
+        <ModeBadge />
       </div>
       <ChatWindow />
     </>

@@ -27,8 +27,30 @@ export type Message = {
   created_at: string;
 };
 
+/** Lifecycle of an uploaded file (domain/enums.py FileStatus). */
+export type FileStatus = "uploaded" | "parsing" | "indexing" | "ready" | "error";
+
+/** GET /api/files/{id} (schemas/files.py FileInfo) */
+export type FileInfo = {
+  id: string;
+  original_name: string;
+  mime: string;
+  size_bytes: number;
+  page_count: number;
+  chunk_count: number;
+  status: FileStatus;
+  error_msg: string | null;
+  created_at: string;
+};
+
+/** POST /api/files/upload */
+export type UploadResponse = { file_id: string; status: FileStatus };
+
 /** GET /api/conversations/{id} */
-export type ConversationDetail = Conversation & { messages: Message[] };
+export type ConversationDetail = Conversation & {
+  messages: Message[];
+  active_file: FileInfo | null;
+};
 
 /** Events of POST /api/chat (server-sent events). */
 export type ChatStreamEvent =
@@ -57,10 +79,16 @@ export type ModelSettings = {
   keep_alive: "1m" | "5m" | "30m" | "always";
 };
 
+/** schemas/settings.py DocumentSettings */
+export type DocumentSettings = {
+  chunk_size: 500 | 800 | 1200;
+};
+
 /** GET /api/settings (defaults come from the backend, never from the frontend). */
 export type UserSettings = {
   learning: LearningSettings;
   model: ModelSettings;
+  document: DocumentSettings;
 };
 
 /** PUT /api/settings body: any subset of any group. */

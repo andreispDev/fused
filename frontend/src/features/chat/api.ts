@@ -2,7 +2,7 @@ import { postForStream } from "../../shared/lib/http";
 import { readSseMessages } from "../../shared/lib/sse";
 import type { ChatStreamEvent } from "../../shared/types/api";
 
-/** POST /api/chat and yield token / done / error events as they arrive. */
+/** POST /api/chat and yield token / sources / done / error events as they arrive. */
 export async function* streamChat(
   conversationId: string,
   message: string,

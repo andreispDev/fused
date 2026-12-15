@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { isAbortError } from "../../../shared/lib/http";
+import type { Source } from "../../../shared/types/api";
 import {
   conversationKeys,
   isConversationMissing,
@@ -15,6 +16,8 @@ export type ChatStreamState = {
   /** The question being answered (shown until the saved history is reloaded). */
   pendingQuestion: string | null;
   answerSoFar: string;
+  /** Passages of the file the answer came from (Document mode). */
+  sources: Source[];
   isStreaming: boolean;
   error: string | null;
 };
@@ -23,6 +26,7 @@ const IDLE: ChatStreamState = {
   conversationId: null,
   pendingQuestion: null,
   answerSoFar: "",
+  sources: [],
   isStreaming: false,
   error: null,
 };
@@ -43,6 +47,8 @@ async function readAnswer(
   for await (const event of streamChat(conversationId, question, signal)) {
     if (event.type === "token") {
       setState((s) => ({ ...s, answerSoFar: s.answerSoFar + event.text }));
+    } else if (event.type === "sources") {
+      setState((s) => ({ ...s, sources: event.sources }));
     } else if (event.type === "error") {
       setState((s) => ({ ...s, error: event.message }));
     }

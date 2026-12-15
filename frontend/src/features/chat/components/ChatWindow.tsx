@@ -35,6 +35,7 @@ export function ChatWindow() {
           messages={messages}
           pendingQuestion={pendingQuestion}
           answerSoFar={chat.answerSoFar}
+          sources={chat.sources}
           isStreaming={chat.isStreaming && chat.isActiveChat}
         />
       )}

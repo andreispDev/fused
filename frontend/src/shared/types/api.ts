@@ -18,6 +18,15 @@ export type Conversation = {
   updated_at: string;
 };
 
+/** A file passage an answer came from (schemas/chat.py SourceOut). */
+export type Source = {
+  page: number;
+  chunk_index: number;
+  /** Similarity to the question, 0..1. */
+  score: number;
+  snippet: string;
+};
+
 /** One saved message (MessageOut). */
 export type Message = {
   id: string;
@@ -25,6 +34,7 @@ export type Message = {
   content: string;
   mode: ChatMode;
   created_at: string;
+  sources: Source[];
 };
 
 /** Lifecycle of an uploaded file (domain/enums.py FileStatus). */
@@ -55,6 +65,7 @@ export type ConversationDetail = Conversation & {
 /** Events of POST /api/chat (server-sent events). */
 export type ChatStreamEvent =
   | { type: "token"; text: string }
+  | { type: "sources"; sources: Source[] }
   | { type: "done"; message_id: string | null; title: string | null }
   | { type: "error"; error: string; message: string };
 

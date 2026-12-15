@@ -258,7 +258,8 @@ CORS_ORIGINS=http://localhost:5173
 - **Comments:** explain _why_, not _what_. Every public class and function has a one-line docstring.
 - Write or update tests in the same change. Services are tested with fakes from `tests/fakes/`.
 - **Commits:** commit every feature as soon as it is done and its checks pass: one commit per
-  feature, never one bulk commit for a whole phase. Brief messages, no co-author/attribution lines.
+  feature, never one bulk commit for a whole phase, and push it right away. Brief messages,
+  no co-author/attribution lines.
 
 ## Definition of done (for every task)
 

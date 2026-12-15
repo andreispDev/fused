@@ -30,5 +30,35 @@ OLLAMA_TIMEOUT_MESSAGE = (
     "for this computer. Try again, or pick a smaller model in Settings."
 )
 
+# Files: extension -> MIME types browsers send for it. The only allow-list.
+# Empty / octet-stream are accepted for plain-text types because Windows often sends those.
+_ANY_TEXT = ("text/plain", "application/octet-stream", "")
+ALLOWED_FILE_TYPES: dict[str, tuple[str, ...]] = {
+    ".pdf": ("application/pdf",),
+    ".docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document",),
+    ".txt": _ANY_TEXT,
+    ".md": ("text/markdown", "text/x-markdown", *_ANY_TEXT),
+    ".csv": ("text/csv", "application/vnd.ms-excel", *_ANY_TEXT),
+    ".xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",),
+}
+UPLOADS_DIRNAME = "uploads"
+UPLOAD_READ_BYTES = 1024 * 1024  # read uploads 1 MB at a time to enforce the size limit early
+TABLE_ROWS_PER_PAGE = 50  # CSV/XLSX rows per "page" (rendered as one Markdown table)
+NO_TEXT_PDF_MESSAGE = "This PDF has no selectable text (scanned?)"
+NO_TEXT_MESSAGE = "This file has no text to read."
+UNREADABLE_FILE_MESSAGE = "Couldn't read this file. It may be damaged or password-protected."
+INTERRUPTED_INDEXING_MESSAGE = "Indexing was interrupted (the app was closed). Upload it again."
+
+# Chunking (sizes in tokens, estimated as characters / 4)
+CHARS_PER_TOKEN = 4
+CHUNK_OVERLAP_TOKENS = 100
+
+# Embeddings and vector store
+EMBEDDING_MODEL = "nomic-embed-text"
+OLLAMA_EMBED_PATH = "/api/embed"
+EMBED_BATCH_SIZE = 32
+CHROMA_DIRNAME = "chroma"
+CHROMA_COLLECTION = "documents"
+
 # Streaming
 INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."

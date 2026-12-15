@@ -65,7 +65,7 @@ type = "forbidden"
 source_modules = ["app.services"]
 forbidden_modules = [
     "app.api", "app.providers", "app.repositories", "app.db", "app.core.container", "app.main",
-    "fastapi", "httpx", "sqlmodel", "sqlalchemy",
+    "fastapi", "httpx", "sqlmodel", "sqlalchemy", "chromadb",
 ]
 
 [[tool.importlinter.contracts]]
@@ -77,9 +77,9 @@ forbidden_modules = ["app.providers", "app.repositories", "app.db"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "providers and repositories never import services, routes or the container"
+name = "providers, repositories and parsers never import services, routes or the container"
 type = "forbidden"
-source_modules = ["app.providers", "app.repositories", "app.db"]
+source_modules = ["app.providers", "app.repositories", "app.db", "app.parsers"]
 forbidden_modules = ["app.services", "app.api", "app.core.container", "app.main"]
 
 [[tool.importlinter.contracts]]

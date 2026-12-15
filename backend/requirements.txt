@@ -5,11 +5,20 @@ httpx>=0.28
 pydantic>=2.9
 pydantic-settings>=2.6
 sqlmodel>=0.0.22
+python-multipart>=0.0.20
+
+# Files (Phase 2)
+pymupdf>=1.25
+python-docx>=1.1
+pandas>=2.2
+openpyxl>=3.1
+chromadb>=1.0
 
 # Tests
 pytest>=8.3
 pytest-asyncio>=0.24
 respx>=0.21
+pandas-stubs
 
 # Quality
 ruff>=0.8

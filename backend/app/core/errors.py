@@ -69,3 +69,40 @@ class InvalidSettings(AppError):
 
     status_code = 422
     code = "invalid_settings"
+
+
+class FileNotFound(AppError):
+    """No uploaded file has this id."""
+
+    status_code = 404
+    code = "file_not_found"
+
+    def __init__(self, file_id: str) -> None:
+        super().__init__(f"File {file_id} was not found.")
+
+
+class UnsupportedFileType(AppError):
+    """The upload is not a file type the app can read."""
+
+    status_code = 415
+    code = "unsupported_file_type"
+
+    def __init__(self, filename: str, allowed: list[str]) -> None:
+        super().__init__(f"Can't read “{filename}”. Supported files: {', '.join(allowed)}.")
+
+
+class FileTooLarge(AppError):
+    """The upload is bigger than MAX_UPLOAD_MB."""
+
+    status_code = 413
+    code = "file_too_large"
+
+    def __init__(self, max_mb: int) -> None:
+        super().__init__(f"The file is larger than {max_mb} MB. Pick a smaller file.")
+
+
+class FileUnreadable(AppError):
+    """The file has the right type but its content can't be read (damaged, locked, empty)."""
+
+    status_code = 422
+    code = "file_unreadable"

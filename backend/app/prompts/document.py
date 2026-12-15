@@ -10,6 +10,7 @@ STRICT RULES (more important than anything else):
 2. If the passages do not contain the answer, reply with exactly this sentence and nothing else:
 {NOT_IN_DOCUMENT}
 3. After every fact, cite its page like this: [p. 3]. Use only page numbers shown in the passages.
+   Example Quick Answer: "The museum opens at 9 a.m. on weekdays [p. 4]."
 4. If the passages only answer part of the question, answer that part and say what is missing.
 
 """
@@ -17,6 +18,7 @@ STRICT RULES (more important than anything else):
 # Replaces "Real-Life Scenario": an analogy is the one part that is not from the document.
 DOCUMENT_SCENARIO_HEADING = "Analogy (not from the document)"
 DOCUMENT_SCENARIO_RULE = """
+Write this exact heading line: ## 🏀 Analogy (not from the document)
 This section is ONLY an analogy to make the document's facts easier to picture.
 It must not add any new facts, numbers or claims. Do not cite pages in it."""
 
@@ -27,4 +29,7 @@ DOCUMENT_USER = """PASSAGES FROM THE DOCUMENT:
 
 {passages}
 
-QUESTION: {question}"""
+QUESTION: {question}
+
+REMEMBER: put the page tag, like [p. 2], right after every fact, also in the Quick Answer.
+Write the tag in square brackets, never as words ("page 2")."""

@@ -84,4 +84,5 @@ def test_document_messages_hold_page_labeled_passages_and_the_question_only() ->
     user = messages[1].content
     assert "[p. 3]\nChlorophyll absorbs light." in user
     assert "[p. 7]\nPlants release oxygen." in user
-    assert user.endswith("QUESTION: What does chlorophyll do?")
+    assert "QUESTION: What does chlorophyll do?" in user
+    assert "[p. 2], right after every fact" in user  # reminder comes last, next to the question

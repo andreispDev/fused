@@ -13,6 +13,7 @@ from app.domain.models import GenerationOptions
 
 KeepAlive = Literal["1m", "5m", "30m", "always"]
 ContextWindow = Literal[2048, 4096, 8192, 16384]
+ChunkSize = Literal[500, 800, 1200]
 
 
 class LearningSettings(BaseModel):
@@ -50,6 +51,15 @@ class ModelSettings(BaseModel):
         )
 
 
+class DocumentSettings(BaseModel):
+    """How imported files are indexed. Phase 3 adds strictness, top-k and sources."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Tokens per chunk. A change applies to files uploaded afterwards.
+    chunk_size: ChunkSize = 800
+
+
 class UserSettings(BaseModel):
     """All user settings. Every field has a default, so the app works with no setup."""
 
@@ -57,3 +67,4 @@ class UserSettings(BaseModel):
 
     learning: LearningSettings = Field(default_factory=LearningSettings)
     model: ModelSettings = Field(default_factory=ModelSettings)
+    document: DocumentSettings = Field(default_factory=DocumentSettings)

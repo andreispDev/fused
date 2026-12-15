@@ -1,8 +1,46 @@
-/** Window 1: AI chat. Placeholder until Phase 1. */
-export function ChatWindow() {
+import { Banner } from "../../../shared/components/Banner";
+import { useActiveConversation, useConversationDetail } from "../../conversations";
+import { useChatStream } from "../hooks/useChatStream";
+import { ChatInput } from "./ChatInput";
+import { MessageList } from "./MessageList";
+
+function EmptyChat() {
   return (
-    <div className="flex flex-1 items-center justify-center p-6 text-center text-slate-500">
-      <p>Chat will appear here. (Phase 1)</p>
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+      <p className="text-4xl" aria-hidden="true">
+        🚂
+      </p>
+      <h2 className="text-lg font-semibold text-slate-800">What do you want to learn today?</h2>
+      <p className="max-w-md text-sm text-slate-500">
+        Ask anything. You'll get a quick answer, a step-by-step explanation and a real-life example.
+      </p>
+    </div>
+  );
+}
+
+/** Window 1: AI chat. */
+export function ChatWindow() {
+  const { activeId } = useActiveConversation();
+  const { data } = useConversationDetail(activeId);
+  const chat = useChatStream();
+  const messages = data?.messages ?? [];
+  const pendingQuestion = chat.isActiveChat ? chat.pendingQuestion : null;
+  const isEmpty = messages.length === 0 && !pendingQuestion;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {isEmpty ? (
+        <EmptyChat />
+      ) : (
+        <MessageList
+          messages={messages}
+          pendingQuestion={pendingQuestion}
+          answerSoFar={chat.answerSoFar}
+          isStreaming={chat.isStreaming && chat.isActiveChat}
+        />
+      )}
+      {chat.error && chat.isActiveChat && <Banner tone="error">{chat.error}</Banner>}
+      <ChatInput isStreaming={chat.isStreaming} onSend={chat.send} onStop={chat.stop} />
     </div>
   );
 }

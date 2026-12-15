@@ -1,0 +1,49 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ChatInput } from "./ChatInput";
+
+function setup(isStreaming = false) {
+  const onSend = vi.fn();
+  const onStop = vi.fn();
+  render(<ChatInput isStreaming={isStreaming} onSend={onSend} onStop={onStop} />);
+  return { onSend, onStop, box: screen.getByRole("textbox", { name: "Message" }) };
+}
+
+describe("ChatInput", () => {
+  it("sends the trimmed text on Enter and clears the box", () => {
+    const { onSend, box } = setup();
+
+    fireEvent.change(box, { target: { value: "  What is an API?  " } });
+    fireEvent.keyDown(box, { key: "Enter" });
+
+    expect(onSend).toHaveBeenCalledWith("What is an API?");
+    expect(box).toHaveValue("");
+  });
+
+  it("does not send on Shift+Enter", () => {
+    const { onSend, box } = setup();
+
+    fireEvent.change(box, { target: { value: "line one" } });
+    fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it("does not send an empty message", () => {
+    const { onSend, box } = setup();
+
+    fireEvent.keyDown(box, { key: "Enter" });
+
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+  });
+
+  it("shows Stop while streaming, and Esc stops too", () => {
+    const { onStop, box } = setup(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    fireEvent.keyDown(box, { key: "Escape" });
+
+    expect(onStop).toHaveBeenCalledTimes(2);
+  });
+});

@@ -1,5 +1,7 @@
 """Shared HTTP client for Ollama. The only place that knows about httpx errors."""
 
+import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -9,7 +11,26 @@ from app.core.constants import (
     OLLAMA_TAGS_PATH,
     OLLAMA_TIMEOUT_SECONDS,
 )
-from app.core.errors import OllamaUnavailable
+from app.core.errors import ModelNotPulled, OllamaError, OllamaUnavailable
+
+HTTP_NOT_FOUND = 404
+
+
+def _error_text(response: httpx.Response) -> str:
+    try:
+        return str(response.json().get("error", response.text))
+    except ValueError:
+        return response.text
+
+
+def raise_for_ollama_error(response: httpx.Response, payload: dict[str, Any]) -> None:
+    """Turn an Ollama error response into a domain error."""
+    if not response.is_error:
+        return
+    text = _error_text(response)
+    if response.status_code == HTTP_NOT_FOUND and "not found" in text:
+        raise ModelNotPulled(str(payload.get("model", "")))
+    raise OllamaError(f"Ollama returned an error: {text}")
 
 
 class OllamaHttpClient:
@@ -28,6 +49,31 @@ class OllamaHttpClient:
             raise OllamaUnavailable() from exc
         body: dict[str, Any] = response.json()
         return body
+
+    async def post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """POST JSON and return the JSON body."""
+        try:
+            response = await self._client.post(path, json=payload)
+        except httpx.HTTPError as exc:
+            raise OllamaUnavailable() from exc
+        raise_for_ollama_error(response, payload)
+        body: dict[str, Any] = response.json()
+        return body
+
+    async def stream_json_lines(
+        self, path: str, payload: dict[str, Any]
+    ) -> AsyncIterator[dict[str, Any]]:
+        """POST JSON and yield each line of the NDJSON response as it arrives."""
+        try:
+            async with self._client.stream("POST", path, json=payload) as response:
+                if response.is_error:
+                    await response.aread()
+                    raise_for_ollama_error(response, payload)
+                async for line in response.aiter_lines():
+                    if line.strip():
+                        yield json.loads(line)
+        except httpx.HTTPError as exc:
+            raise OllamaUnavailable() from exc
 
     async def is_reachable(self) -> bool:
         """True when Ollama answers the model-list endpoint quickly."""

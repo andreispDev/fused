@@ -36,6 +36,24 @@ class ExplanationLevel(StrEnum):
     EXPERT = "expert"
 
 
+class AnswerLength(StrEnum):
+    """How long explanations are."""
+
+    SHORT = "short"
+    MEDIUM = "medium"
+    DETAILED = "detailed"
+
+
+class StreamEventType(StrEnum):
+    """Server-sent event names used by streaming endpoints."""
+
+    TOKEN = "token"
+    SOURCES = "sources"
+    PROGRESS = "progress"
+    DONE = "done"
+    ERROR = "error"
+
+
 class ScenarioTheme(StrEnum):
     """Where the real-life analogies come from."""
 

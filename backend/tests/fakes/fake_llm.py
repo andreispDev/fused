@@ -1,0 +1,37 @@
+"""Fake LLM: replays scripted tokens and records every call (implements the LLM protocol)."""
+
+from collections.abc import AsyncIterator
+
+from app.core.errors import AppError
+from app.domain.models import ChatTurn, GenerationOptions
+
+
+class FakeLLM:
+    """Streams `tokens`, then raises `error` if one is given."""
+
+    def __init__(
+        self,
+        tokens: list[str] | None = None,
+        completion: str = "Fake Title",
+        error: AppError | None = None,
+    ) -> None:
+        self.tokens = tokens if tokens is not None else ["Hello", " there"]
+        self.completion = completion
+        self.error = error
+        self.stream_calls: list[tuple[list[ChatTurn], GenerationOptions]] = []
+        self.complete_calls: list[tuple[list[ChatTurn], GenerationOptions]] = []
+
+    async def stream(
+        self, messages: list[ChatTurn], options: GenerationOptions
+    ) -> AsyncIterator[str]:
+        """Yield the scripted tokens."""
+        self.stream_calls.append((messages, options))
+        for token in self.tokens:
+            yield token
+        if self.error:
+            raise self.error
+
+    async def complete(self, messages: list[ChatTurn], options: GenerationOptions) -> str:
+        """Return the scripted completion."""
+        self.complete_calls.append((messages, options))
+        return self.completion

@@ -1,0 +1,44 @@
+"""Request/response shapes for /api/conversations."""
+
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.core.constants import MAX_TITLE_LENGTH
+from app.domain.enums import ChatMode, MessageRole
+
+
+class ConversationCreate(BaseModel):
+    """POST /api/conversations body."""
+
+    title: str | None = Field(default=None, max_length=MAX_TITLE_LENGTH)
+
+
+class ConversationOut(BaseModel):
+    """A conversation without its messages."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    active_file_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class MessageOut(BaseModel):
+    """One saved message."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    role: MessageRole
+    content: str
+    mode: ChatMode
+    created_at: datetime
+
+
+class ConversationDetail(ConversationOut):
+    """A conversation with all its messages."""
+
+    messages: list[MessageOut]

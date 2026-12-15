@@ -1,0 +1,94 @@
+"""OllamaLLM and OllamaModelCatalog against a mocked Ollama (respx)."""
+
+import json
+
+import httpx
+import pytest
+import respx
+
+from app.core.errors import ModelNotPulled, OllamaError, OllamaUnavailable
+from app.domain.enums import MessageRole
+from app.domain.models import ChatTurn, GenerationOptions
+from app.providers.ollama.http_client import OllamaHttpClient
+from app.providers.ollama.llm import OllamaLLM
+from app.providers.ollama.models import OllamaModelCatalog
+
+BASE_URL = "http://ollama.test"
+CHAT_URL = f"{BASE_URL}/api/chat"
+OPTIONS = GenerationOptions(model="phi3:3.8b", temperature=0.6, num_ctx=8192, keep_alive="5m")
+MESSAGES = [ChatTurn(MessageRole.USER, "Hi")]
+
+
+def ndjson(*chunks: dict[str, object]) -> str:
+    return "\n".join(json.dumps(chunk) for chunk in chunks) + "\n"
+
+
+def stream_chunk(text: str, done: bool = False) -> dict[str, object]:
+    return {"message": {"role": "assistant", "content": text}, "done": done}
+
+
+async def collect(llm: OllamaLLM) -> list[str]:
+    return [token async for token in llm.stream(MESSAGES, OPTIONS)]
+
+
+@respx.mock
+async def test_stream_yields_tokens_and_sends_model_options() -> None:
+    body = ndjson(stream_chunk("Hel"), stream_chunk("lo"), stream_chunk("", done=True))
+    route = respx.post(CHAT_URL).mock(return_value=httpx.Response(200, text=body))
+
+    tokens = await collect(OllamaLLM(OllamaHttpClient(BASE_URL)))
+
+    assert tokens == ["Hel", "lo"]
+    sent = json.loads(route.calls[0].request.content)
+    assert sent["model"] == "phi3:3.8b"
+    assert sent["stream"] is True
+    assert sent["options"] == {"temperature": 0.6, "num_ctx": 8192}
+    assert sent["messages"] == [{"role": "user", "content": "Hi"}]
+
+
+@respx.mock
+async def test_missing_model_raises_model_not_pulled() -> None:
+    error = {"error": 'model "phi3:3.8b" not found, try pulling it first'}
+    respx.post(CHAT_URL).mock(return_value=httpx.Response(404, json=error))
+
+    with pytest.raises(ModelNotPulled, match="ollama pull phi3:3.8b"):
+        await collect(OllamaLLM(OllamaHttpClient(BASE_URL)))
+
+
+@respx.mock
+async def test_connection_failure_raises_ollama_unavailable() -> None:
+    respx.post(CHAT_URL).mock(side_effect=httpx.ConnectError("refused"))
+
+    with pytest.raises(OllamaUnavailable):
+        await collect(OllamaLLM(OllamaHttpClient(BASE_URL)))
+
+
+@respx.mock
+async def test_error_line_in_the_middle_of_a_stream_raises_ollama_error() -> None:
+    body = ndjson(stream_chunk("Hel"), {"error": "out of memory"})
+    respx.post(CHAT_URL).mock(return_value=httpx.Response(200, text=body))
+
+    with pytest.raises(OllamaError, match="out of memory"):
+        await collect(OllamaLLM(OllamaHttpClient(BASE_URL)))
+
+
+@respx.mock
+async def test_complete_returns_the_whole_answer() -> None:
+    route = respx.post(CHAT_URL).mock(
+        return_value=httpx.Response(200, json=stream_chunk("Done!", done=True))
+    )
+
+    text = await OllamaLLM(OllamaHttpClient(BASE_URL)).complete(MESSAGES, OPTIONS)
+
+    assert text == "Done!"
+    assert json.loads(route.calls[0].request.content)["stream"] is False
+
+
+@respx.mock
+async def test_model_catalog_lists_installed_models_sorted() -> None:
+    tags = {"models": [{"name": "phi3:3.8b"}, {"name": "gemma3:1b"}]}
+    respx.get(f"{BASE_URL}/api/tags").mock(return_value=httpx.Response(200, json=tags))
+
+    models = await OllamaModelCatalog(OllamaHttpClient(BASE_URL)).list_models()
+
+    assert models == ["gemma3:1b", "phi3:3.8b"]

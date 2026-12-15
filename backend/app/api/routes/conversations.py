@@ -1,0 +1,37 @@
+"""/api/conversations CRUD."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Response, status
+
+from app.core.container import get_conversation_service
+from app.schemas.conversations import ConversationCreate, ConversationDetail, ConversationOut
+from app.services.conversation_service import ConversationService
+
+router = APIRouter(prefix="/conversations", tags=["conversations"])
+Service = Annotated[ConversationService, Depends(get_conversation_service)]
+
+
+@router.get("")
+def list_conversations(service: Service) -> list[ConversationOut]:
+    """All conversations, most recent first."""
+    return service.list()
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_conversation(body: ConversationCreate, service: Service) -> ConversationOut:
+    """Start a new conversation."""
+    return service.create(body.title)
+
+
+@router.get("/{conversation_id}")
+def get_conversation(conversation_id: str, service: Service) -> ConversationDetail:
+    """One conversation with its messages."""
+    return service.detail(conversation_id)
+
+
+@router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_conversation(conversation_id: str, service: Service) -> Response:
+    """Delete a conversation and its messages."""
+    service.delete(conversation_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

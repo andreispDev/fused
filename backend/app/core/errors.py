@@ -22,3 +22,40 @@ class OllamaUnavailable(AppError):
 
     def __init__(self, message: str = OLLAMA_UNAVAILABLE_MESSAGE) -> None:
         super().__init__(message)
+
+
+class ModelNotPulled(AppError):
+    """The chosen model is not installed in Ollama."""
+
+    status_code = 400
+    code = "model_not_pulled"
+
+    def __init__(self, model: str) -> None:
+        super().__init__(
+            f"The model '{model}' is not installed. Run `ollama pull {model}` "
+            "or pick another model in Settings."
+        )
+
+
+class OllamaError(AppError):
+    """Ollama answered, but with an error."""
+
+    status_code = 502
+    code = "ollama_error"
+
+
+class ConversationNotFound(AppError):
+    """No conversation has this id."""
+
+    status_code = 404
+    code = "conversation_not_found"
+
+    def __init__(self, conversation_id: str) -> None:
+        super().__init__(f"Conversation '{conversation_id}' was not found.")
+
+
+class InvalidSettings(AppError):
+    """A settings update did not pass validation."""
+
+    status_code = 422
+    code = "invalid_settings"

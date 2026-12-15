@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import health
+from app.api.routes import chat, conversations, health, models, settings
 from app.core.config import get_config
 from app.core.constants import API_PREFIX
 from app.core.container import get_container
@@ -17,7 +17,8 @@ from app.core.logging import configure_logging
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Close shared resources when the server stops."""
+    """Build the container (creates the database) at startup; close resources at shutdown."""
+    get_container()
     yield
     await get_container().aclose()
 
@@ -44,7 +45,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    app.include_router(health.router, prefix=API_PREFIX)
+    for module in (health, conversations, chat, settings, models):
+        app.include_router(module.router, prefix=API_PREFIX)
     return app
 
 

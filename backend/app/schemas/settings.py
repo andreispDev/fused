@@ -1,0 +1,58 @@
+"""User settings with defaults (PROJECT_PLAN.md section 5b). The single source of defaults.
+
+Phase 1 holds the groups that chat needs; later phases add groups here.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.core.constants import OLLAMA_KEEP_ALIVE_FOREVER
+from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme
+from app.domain.models import GenerationOptions
+
+KeepAlive = Literal["1m", "5m", "30m", "always"]
+ContextWindow = Literal[2048, 4096, 8192, 16384]
+
+
+class LearningSettings(BaseModel):
+    """How answers are explained."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    level: ExplanationLevel = ExplanationLevel.SIMPLE
+    theme: ScenarioTheme = ScenarioTheme.AUTO
+    custom_theme: str = Field(default="", max_length=80)
+    length: AnswerLength = AnswerLength.MEDIUM
+    quiz: bool = True
+
+
+class ModelSettings(BaseModel):
+    """Which Ollama model is used and how."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    chat_model: str = Field(default="llama3.1:8b", min_length=1)
+    general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
+    memory_messages: int = Field(default=12, ge=4, le=30)
+    num_ctx: ContextWindow = 8192
+    keep_alive: KeepAlive = "5m"
+
+    def generation_options(self, temperature: float) -> GenerationOptions:
+        """Options for one LLM call with this model."""
+        keep_alive = OLLAMA_KEEP_ALIVE_FOREVER if self.keep_alive == "always" else self.keep_alive
+        return GenerationOptions(
+            model=self.chat_model,
+            temperature=temperature,
+            num_ctx=self.num_ctx,
+            keep_alive=keep_alive,
+        )
+
+
+class UserSettings(BaseModel):
+    """All user settings. Every field has a default, so the app works with no setup."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    learning: LearningSettings = Field(default_factory=LearningSettings)
+    model: ModelSettings = Field(default_factory=ModelSettings)

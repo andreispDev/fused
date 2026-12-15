@@ -1,10 +1,23 @@
 """Plain data shapes shared by services and providers. No framework imports."""
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+from uuid import uuid4
 
-from app.domain.enums import MessageRole
+from app.domain.enums import ChatMode, MessageRole, StreamEventType
 
 ENGLISH_CODE = "en"
+
+
+def new_id() -> str:
+    """A new random id for a stored record."""
+    return uuid4().hex
+
+
+def utc_now() -> datetime:
+    """The current time in UTC (timezone-aware)."""
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)
@@ -13,6 +26,64 @@ class ChatTurn:
 
     role: MessageRole
     content: str
+
+
+@dataclass(frozen=True)
+class GenerationOptions:
+    """How the LLM should generate: which model, how creative, how much context."""
+
+    model: str
+    temperature: float
+    num_ctx: int
+    keep_alive: str | int
+    json_mode: bool = False
+
+
+@dataclass(frozen=True)
+class Conversation:
+    """A saved chat."""
+
+    id: str
+    title: str
+    created_at: datetime
+    updated_at: datetime
+    active_file_id: str | None = None
+
+
+@dataclass(frozen=True)
+class Message:
+    """One saved message inside a conversation."""
+
+    id: str
+    conversation_id: str
+    role: MessageRole
+    content: str
+    mode: ChatMode
+    created_at: datetime
+    sources_json: str | None = None
+
+
+@dataclass(frozen=True)
+class StreamEvent:
+    """One server-sent event: a type and a JSON-ready payload."""
+
+    type: StreamEventType
+    data: dict[str, Any]
+
+    @classmethod
+    def token(cls, text: str) -> "StreamEvent":
+        """A piece of the answer text."""
+        return cls(StreamEventType.TOKEN, {"text": text})
+
+    @classmethod
+    def error(cls, code: str, message: str) -> "StreamEvent":
+        """Something went wrong; the message is safe to show the user."""
+        return cls(StreamEventType.ERROR, {"error": code, "message": message})
+
+    @classmethod
+    def done(cls, message_id: str | None, title: str | None) -> "StreamEvent":
+        """The answer is complete and saved."""
+        return cls(StreamEventType.DONE, {"message_id": message_id, "title": title})
 
 
 @dataclass(frozen=True)

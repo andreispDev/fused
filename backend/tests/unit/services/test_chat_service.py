@@ -1,0 +1,108 @@
+"""ChatService: one chat turn from question to saved answer."""
+
+import pytest
+
+from app.core.errors import ConversationNotFound, ModelNotPulled
+from app.domain.enums import MessageRole, StreamEventType
+from app.domain.models import StreamEvent
+from tests.conftest import make_test_container
+from tests.fakes.fake_llm import FakeLLM
+
+
+async def collect(events: object) -> list[StreamEvent]:
+    return [event async for event in events]  # type: ignore[attr-defined]
+
+
+async def test_streams_tokens_then_saves_both_messages() -> None:
+    container = make_test_container(llm=FakeLLM(tokens=["Hi", "!"]))
+    conversation = container.conversations.create()
+
+    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+
+    assert [e.data["text"] for e in events if e.type == StreamEventType.TOKEN] == ["Hi", "!"]
+    assert events[-1].type == StreamEventType.DONE
+    saved = container.conversations.detail(conversation.id).messages
+    assert [(m.role, m.content) for m in saved] == [
+        (MessageRole.USER, "Hello"),
+        (MessageRole.ASSISTANT, "Hi!"),
+    ]
+
+
+async def test_first_message_gives_the_conversation_a_title() -> None:
+    container = make_test_container(llm=FakeLLM(completion='Title: "Greeting Chat."'))
+    conversation = container.conversations.create()
+
+    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+
+    assert events[-1].data["title"] == "Greeting Chat"
+    assert container.conversations.detail(conversation.id).title == "Greeting Chat"
+
+
+async def test_conversation_with_a_title_is_not_retitled() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    conversation = container.conversations.create("My notes")
+
+    await collect(await container.chat.reply(conversation.id, "Hello"))
+
+    assert llm.complete_calls == []
+
+
+async def test_only_the_last_n_messages_are_sent_as_memory() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    container.settings.update({"model": {"memory_messages": 4}})
+    conversation = container.conversations.create("Long chat")
+
+    for question in ["q1", "q2", "q3"]:
+        await collect(await container.chat.reply(conversation.id, question))
+
+    messages, _options = llm.stream_calls[-1]
+    assert messages[0].role == MessageRole.SYSTEM
+    # 5 messages exist (q1, answer, q2, answer, q3); only the last 4 are remembered.
+    assert [m.content for m in messages[1:]] == ["Hello there", "q2", "Hello there", "q3"]
+
+
+async def test_settings_choose_the_model_and_temperature() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    container.settings.update({"model": {"chat_model": "phi3:3.8b", "general_temperature": 0.3}})
+    conversation = container.conversations.create("x")
+
+    await collect(await container.chat.reply(conversation.id, "Hello"))
+
+    _messages, options = llm.stream_calls[0]
+    assert (options.model, options.temperature) == ("phi3:3.8b", 0.3)
+
+
+async def test_llm_error_becomes_an_error_event_and_keeps_the_partial_answer() -> None:
+    llm = FakeLLM(tokens=["Part"], error=ModelNotPulled("llama3.1:8b"))
+    container = make_test_container(llm=llm)
+    conversation = container.conversations.create("x")
+
+    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+
+    assert events[-1].type == StreamEventType.ERROR
+    assert events[-1].data["error"] == "model_not_pulled"
+    assert "ollama pull llama3.1:8b" in events[-1].data["message"]
+    assert container.conversations.detail(conversation.id).messages[-1].content == "Part"
+
+
+async def test_deleting_the_chat_while_answering_ends_the_stream_cleanly() -> None:
+    container = make_test_container(llm=FakeLLM(tokens=["a", "b"]))
+    conversation = container.conversations.create()
+    stream = await container.chat.reply(conversation.id, "Hello")
+
+    first = await anext(stream)
+    container.conversations.delete(conversation.id)
+    rest = await collect(stream)
+
+    assert first.type == StreamEventType.TOKEN
+    assert rest[-1] == StreamEvent.done(message_id=None, title=None)
+
+
+async def test_unknown_conversation_fails_before_streaming() -> None:
+    container = make_test_container()
+
+    with pytest.raises(ConversationNotFound):
+        await container.chat.reply("missing", "Hello")

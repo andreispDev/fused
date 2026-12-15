@@ -320,18 +320,18 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 **Acceptance:** `uvicorn` and `npm run dev` both start; the UI shows two panes; health shows `ollama: true` while Ollama is running.
 
 ### Phase 1: General chat (day 3–6)
-- [ ] `providers/ollama/http_client.py` (shared httpx client + error mapping) and `providers/ollama/llm.py` `OllamaLLM` implementing the `LLM` protocol (`stream`, `complete`)
-- [ ] `services/general_answerer.py` and `services/chat_service.py` (picks the mode); `tests/fakes/fake_llm.py`
-- [ ] SQLite models and session; conversation CRUD endpoints
-- [ ] `POST /api/chat` with SSE; saves the user and assistant messages
-- [ ] Conversation memory: send the last N messages (N=12, configurable)
-- [ ] Frontend: `useChatStream` (fetch + ReadableStream SSE parser), MessageList with `react-markdown`, code highlighting, copy button, stop-generation button
-- [ ] Sidebar with conversation list, new chat and delete
-- [ ] Auto-title the conversation from the first message (short Ollama call)
-- [ ] `GET /api/models` and a model picker in settings
+- [x] `providers/ollama/http_client.py` (shared httpx client + error mapping) and `providers/ollama/llm.py` `OllamaLLM` implementing the `LLM` protocol (`stream`, `complete`)
+- [x] `services/general_answerer.py` and `services/chat_service.py` (picks the mode); `tests/fakes/fake_llm.py`
+- [x] SQLite models and session; conversation CRUD endpoints
+- [x] `POST /api/chat` with SSE; saves the user and assistant messages
+- [x] Conversation memory: send the last N messages (N=12, configurable)
+- [x] Frontend: `useChatStream` (fetch + ReadableStream SSE parser), MessageList with `react-markdown`, code highlighting, copy button, stop-generation button
+- [x] Sidebar with conversation list, new chat and delete
+- [x] Auto-title the conversation from the first message (short Ollama call)
+- [x] `GET /api/models` and a model picker in settings
 
-- [ ] Use `build_system_prompt()` with the default settings, so answers follow the teaching outline (Quick Answer → Outline → Explanation → Scenario → Takeaways) from day one
-- [ ] Style the section headers in the UI; render the `<details>` quiz answer as a click-to-reveal
+- [x] Use `build_system_prompt()` with the default settings, so answers follow the teaching outline (Quick Answer → Outline → Explanation → Scenario → Takeaways) from day one
+- [x] Style the section headers in the UI; render the `<details>` quiz answer as a click-to-reveal
 
 **Acceptance:** a user can chat, the answers stream and render as Markdown with the teaching outline and a real-life scenario, and history survives a restart.
 

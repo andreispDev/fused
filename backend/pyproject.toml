@@ -55,25 +55,37 @@ type = "forbidden"
 source_modules = ["app.domain"]
 forbidden_modules = [
     "app.api", "app.core", "app.services", "app.schemas", "app.providers", "app.main",
-    "fastapi", "httpx", "pydantic", "pydantic_settings",
+    "app.db", "app.repositories", "app.prompts",
+    "fastapi", "httpx", "pydantic", "pydantic_settings", "sqlmodel", "sqlalchemy",
 ]
 
 [[tool.importlinter.contracts]]
-name = "services depend on interfaces, never on providers, routes or FastAPI"
+name = "services depend on interfaces, never on providers, repositories, routes or FastAPI"
 type = "forbidden"
 source_modules = ["app.services"]
-forbidden_modules = ["app.api", "app.providers", "app.core.container", "app.main", "fastapi", "httpx"]
+forbidden_modules = [
+    "app.api", "app.providers", "app.repositories", "app.db", "app.core.container", "app.main",
+    "fastapi", "httpx", "sqlmodel", "sqlalchemy",
+]
 
 [[tool.importlinter.contracts]]
-name = "routes call services, never providers"
+name = "routes call services, never providers or the database"
 type = "forbidden"
 source_modules = ["app.api"]
-forbidden_modules = ["app.providers"]
+forbidden_modules = ["app.providers", "app.repositories", "app.db"]
 # Routes may reach providers through core.container (the wiring point), but never directly.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "providers never import services, routes or the container"
+name = "providers and repositories never import services, routes or the container"
 type = "forbidden"
-source_modules = ["app.providers"]
+source_modules = ["app.providers", "app.repositories", "app.db"]
 forbidden_modules = ["app.services", "app.api", "app.core.container", "app.main"]
+
+[[tool.importlinter.contracts]]
+name = "prompts are text + builder only"
+type = "forbidden"
+source_modules = ["app.prompts"]
+forbidden_modules = [
+    "app.services", "app.api", "app.providers", "app.repositories", "app.db", "app.core.container",
+]

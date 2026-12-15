@@ -1,4 +1,4 @@
-"""Small interfaces (Protocols) that services depend on. Providers implement them."""
+"""Small interfaces (Protocols) that services depend on. Providers and repos implement them."""
 
 from collections.abc import AsyncIterator
 from typing import Protocol
@@ -6,9 +6,12 @@ from typing import Protocol
 from app.domain.models import (
     ChatTurn,
     Chunk,
+    Conversation,
     DetectedLanguage,
+    GenerationOptions,
     GrammarOptions,
     GrammarResult,
+    Message,
     Page,
     ScoredChunk,
 )
@@ -24,12 +27,16 @@ class LLM(Protocol):
     """Generates text from chat messages."""
 
     def stream(
-        self, messages: list[ChatTurn], *, model: str, temperature: float
+        self, messages: list[ChatTurn], options: GenerationOptions
     ) -> AsyncIterator[str]: ...
 
-    async def complete(
-        self, messages: list[ChatTurn], *, model: str, temperature: float, json_mode: bool = False
-    ) -> str: ...
+    async def complete(self, messages: list[ChatTurn], options: GenerationOptions) -> str: ...
+
+
+class ModelCatalog(Protocol):
+    """Lists the models installed locally."""
+
+    async def list_models(self) -> list[str]: ...
 
 
 class Embedder(Protocol):
@@ -66,3 +73,33 @@ class GrammarChecker(Protocol):
     """Finds and fixes grammar mistakes in English text."""
 
     async def check(self, text: str, options: GrammarOptions) -> GrammarResult: ...
+
+
+class ConversationRepository(Protocol):
+    """Stores conversations."""
+
+    def list_recent(self) -> list[Conversation]: ...
+
+    def get(self, conversation_id: str) -> Conversation | None: ...
+
+    def save(self, conversation: Conversation) -> Conversation: ...
+
+    def delete(self, conversation_id: str) -> bool: ...
+
+
+class MessageRepository(Protocol):
+    """Stores the messages of conversations."""
+
+    def save(self, message: Message) -> Message: ...
+
+    def list_for_conversation(self, conversation_id: str) -> list[Message]: ...
+
+    def recent(self, conversation_id: str, limit: int) -> list[Message]: ...
+
+
+class SettingsRepository(Protocol):
+    """Stores user settings as key -> JSON text."""
+
+    def get_all(self) -> dict[str, str]: ...
+
+    def set_many(self, values: dict[str, str]) -> None: ...

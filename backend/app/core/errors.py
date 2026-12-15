@@ -106,3 +106,10 @@ class FileUnreadable(AppError):
 
     status_code = 422
     code = "file_unreadable"
+
+
+class FileNotReady(AppError):
+    """The chat has a file, but it can't be used for answers (still indexing, or failed)."""
+
+    status_code = 409
+    code = "file_not_ready"

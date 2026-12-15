@@ -35,6 +35,8 @@ class ModelSettings(BaseModel):
 
     chat_model: str = Field(default="qwen3:4b-instruct", min_length=1)
     general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
+    # Low: in Document mode the model should copy facts from the file, not get creative.
+    doc_temperature: float = Field(default=0.1, ge=0.0, le=1.0)
     memory_messages: int = Field(default=12, ge=4, le=30)
     num_ctx: ContextWindow = 8192
     # Long enough that the model is still loaded between questions (reloading takes seconds).
@@ -52,10 +54,15 @@ class ModelSettings(BaseModel):
 
 
 class DocumentSettings(BaseModel):
-    """How imported files are indexed. Phase 3 adds strictness, top-k and sources."""
+    """How imported files are indexed and how strictly answers stick to them."""
 
     model_config = ConfigDict(extra="forbid")
 
+    # Relevance threshold (cosine similarity). Below it the app refuses without asking the LLM.
+    # Relaxed 0.35 / Normal 0.45 / Strict 0.6. Off-topic questions score about 0.4.
+    threshold: float = Field(default=0.45, ge=0.2, le=0.8)
+    # How many passages of the file the model reads per question.
+    top_k: int = Field(default=5, ge=3, le=10)
     # Tokens per chunk. A change applies to files uploaded afterwards.
     chunk_size: ChunkSize = 800
 

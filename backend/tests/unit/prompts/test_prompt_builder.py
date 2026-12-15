@@ -1,7 +1,8 @@
 """PromptBuilder fills the teaching style from settings."""
 
+from app.core.constants import NOT_IN_DOCUMENT
 from app.domain.enums import ChatMode, ExplanationLevel, MessageRole, ScenarioTheme
-from app.domain.models import ChatTurn
+from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import LearningSettings
 
@@ -58,3 +59,29 @@ def test_general_messages_start_with_the_system_prompt_then_history() -> None:
 
     assert messages[0].role == MessageRole.SYSTEM
     assert messages[1:] == history
+
+
+def passage(page: int, text: str, score: float = 0.8) -> ScoredChunk:
+    return ScoredChunk(Chunk("f1", page, page, text), score)
+
+
+def test_document_prompt_is_strict_and_labels_the_analogy() -> None:
+    prompt = PromptBuilder().system(ChatMode.DOCUMENT, LearningSettings())
+
+    assert NOT_IN_DOCUMENT in prompt
+    assert "Never add facts from your own knowledge" in prompt
+    assert "Analogy (not from the document)" in prompt
+    assert "Real-Life Scenario" not in prompt
+    assert "{" not in prompt
+
+
+def test_document_messages_hold_page_labeled_passages_and_the_question_only() -> None:
+    passages = [passage(3, "Chlorophyll absorbs light."), passage(7, "Plants release oxygen.")]
+
+    messages = PromptBuilder().document("What does chlorophyll do?", passages, LearningSettings())
+
+    assert [m.role for m in messages] == [MessageRole.SYSTEM, MessageRole.USER]
+    user = messages[1].content
+    assert "[p. 3]\nChlorophyll absorbs light." in user
+    assert "[p. 7]\nPlants release oxygen." in user
+    assert user.endswith("QUESTION: What does chlorophyll do?")

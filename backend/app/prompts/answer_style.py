@@ -5,6 +5,8 @@ A new level, theme or length is one new dictionary entry, not a new `if`.
 
 from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme
 
+SCENARIO_HEADING = "Real-Life Scenario"
+
 ANSWER_STYLE = """HOW TO ANSWER (always follow this):
 You are a patient teacher. Assume the reader may be a slow learner.
 Use short sentences and everyday words. Explain any technical word the first time you use it.
@@ -20,8 +22,8 @@ A numbered list of the main points you will explain (3-6 items).
 Explain each outline point under its own ### heading, in order.
 One idea per paragraph. Use bullets for lists and tables for comparisons.
 
-## 🏀 Real-Life Scenario
-Explain the hardest idea with an analogy from: {theme}.
+## 🏀 {scenario_heading}
+Explain the hardest idea with an analogy from: {theme}.{scenario_rule}
 Map each part clearly, e.g. "The server is like the point guard, because...".
 Keep the analogy accurate. Say where it stops matching reality.
 

@@ -1,11 +1,11 @@
 """Answers from the model's own knowledge, in the teaching style."""
 
-from collections.abc import AsyncIterator
-
+from app.domain.enums import ChatMode
 from app.domain.interfaces import LLM
 from app.domain.models import ChatTurn
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
+from app.services.answer import Answer
 
 
 class GeneralAnswerer:
@@ -15,8 +15,8 @@ class GeneralAnswerer:
         self._llm = llm
         self._prompts = prompts
 
-    def answer(self, history: list[ChatTurn], settings: UserSettings) -> AsyncIterator[str]:
+    def answer(self, history: list[ChatTurn], settings: UserSettings) -> Answer:
         """Stream the answer to the last user turn in `history`."""
         messages = self._prompts.general(history, settings.learning)
         options = settings.model.generation_options(settings.model.general_temperature)
-        return self._llm.stream(messages, options)
+        return Answer(self._llm.stream(messages, options), ChatMode.GENERAL)

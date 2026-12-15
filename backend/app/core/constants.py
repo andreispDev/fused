@@ -4,6 +4,11 @@ API_PREFIX = "/api"
 
 # Document mode refusal (CLAUDE.md hard rule 2). Never write this string anywhere else.
 NOT_IN_DOCUMENT = "This information is not in the document."
+FILE_STILL_INDEXING_MESSAGE = "The file is still being read. Ask again in a moment."
+FILE_FAILED_MESSAGE = (
+    "This file couldn't be read. Remove it to chat normally, or attach another file."
+)
+SOURCE_SNIPPET_CHARS = 600  # enough of a passage to check the answer against it
 
 # Storage
 SQLITE_FILENAME = "app.db"

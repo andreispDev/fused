@@ -42,7 +42,7 @@ class ChatService:
     ) -> AsyncIterator[StreamEvent]:
         answer_parts: list[str] = []
         try:
-            async for token in self._general.answer(turns, settings):
+            async for token in self._general.answer(turns, settings).tokens:
                 answer_parts.append(token)
                 yield StreamEvent.token(token)
         except AppError as exc:

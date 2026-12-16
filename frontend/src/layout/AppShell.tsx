@@ -1,7 +1,7 @@
 import { Menu } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { ChatWindow } from "../features/chat";
-import { Sidebar, useActiveConversation } from "../features/conversations";
+import { ExportButtons, Sidebar, useActiveConversation } from "../features/conversations";
 import { ModeBadge } from "../features/files";
 import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
@@ -29,6 +29,7 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
         {menu}
         <ModelBadge />
         <ModeBadge />
+        <ExportButtons />
       </div>
       <ChatWindow answerExtra={(answer) => <CheckAnswerButton answer={answer} />} />
     </>

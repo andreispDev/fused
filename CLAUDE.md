@@ -96,7 +96,7 @@ api/routes  →  services  →  domain (interfaces, models)  ←  providers / re
 | DB                   | SQLite via SQLModel                                                                   |
 | Parsing              | `pymupdf` (PDF), `python-docx` (DOCX), `pandas` + `openpyxl` (CSV/XLSX), plain TXT/MD |
 | Language detection   | `lingua-language-detector`                                                            |
-| Frontend             | React 18 + Vite + TypeScript + Saas UI (Chakra UI v3) components + Tailwind CSS layout |
+| Frontend             | React 18 + Vite + TypeScript + shadcn/ui components (Radix + Tailwind CSS)            |
 | Frontend state       | React Query (server state) + Zustand (UI state)                                       |
 | Markdown             | `react-markdown` + `remark-gfm` + `rehype-highlight`                                  |
 | Quality              | `ruff`, `black`, `mypy --strict` · `eslint`, `prettier`, `tsc --noEmit`               |
@@ -206,10 +206,12 @@ train-of-thoughts/
 - A feature may import from `shared/` and from another feature's `index.ts` only, never its internals.
 - `shared/` never imports from `features/`.
 - Components only render. Data fetching and logic go in hooks; HTTP calls go in `api.ts`.
-- UI controls (buttons, dialogs, switches, tabs, menus, inputs) are Saas UI / Chakra components,
-  wrapped once in `shared/components/`. Their grayscale theme is `shared/components/setup/system.ts`
-  (black, white and gray, plus red / green / amber for delete, done and warning states only).
-  Icons are plain: no colored or gray squares behind them. Tailwind is for layout and small touches.
+- UI controls (buttons, dialogs, switches, tabs, menus, inputs) are shadcn/ui-style components
+  (Radix primitives + Tailwind), written once in `shared/components/`. Colors are the tokens in
+  `styles/index.css` (black, white and gray, plus red / green / amber for delete, done and warning
+  states only). One scale: controls 32px high (small actions 28px), corners 8px (cards and windows
+  12px), control text 13px. Pane toolbars and sidebar rows use `shared/lib/ui.ts`.
+  Icons are plain: no colored or gray squares behind them.
 
 ---
 

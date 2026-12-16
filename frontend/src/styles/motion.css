@@ -215,13 +215,41 @@ article.message-flash {
   }
 }
 
-/* A closed window's layers never take clicks. Saas UI removes them when their fade-out ends;
-   if that end is missed (e.g. animations paused in a background window), an invisible layer
-   would otherwise cover the whole app. */
-[data-scope="dialog"]:is(
-    [data-part="backdrop"],
-    [data-part="positioner"],
-    [data-part="content"]
-  )[data-state="closed"] {
+/* Windows and menus: the overlay fades, the window and menus scale in and out (fade only with
+   reduced motion). A closed layer never takes clicks, even if its exit animation is paused
+   (e.g. in a background window), so it can't cover the app. */
+.dialog-overlay[data-state="open"] {
+  animation: fade var(--duration-base) var(--ease-out);
+}
+.dialog-overlay[data-state="closed"] {
+  animation: fade-out var(--duration-fast) var(--ease-out) forwards;
+}
+.dialog-content[data-state="open"],
+.popover[data-state="open"] {
+  animation: window-in var(--duration-base) var(--ease-out);
+}
+.dialog-content[data-state="closed"],
+.popover[data-state="closed"] {
+  animation: fade-out var(--duration-fast) var(--ease-out) forwards;
+}
+:is(.dialog-overlay, .dialog-content, .popover)[data-state="closed"] {
   pointer-events: none;
+}
+@keyframes window-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes window-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }

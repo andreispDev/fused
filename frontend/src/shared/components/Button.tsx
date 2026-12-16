@@ -1,36 +1,38 @@
-import { Button as UiButton } from "@chakra-ui/react";
-import type { ButtonHTMLAttributes } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { cn } from "../lib/cn";
 
-type Variant = "primary" | "secondary" | "danger" | "ghost";
-type Size = "md" | "sm" | "icon";
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size };
+/** shadcn/ui-style button classes: one height (32px), one corner (8px), one text size. */
+const buttonVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-chip font-medium select-none transition-[color,background-color,border-color,box-shadow,scale] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        primary: "bg-primary text-primary-fg shadow-xs hover:bg-primary/85",
+        secondary:
+          "border border-border bg-elevated text-fg shadow-xs hover:border-border-strong hover:bg-muted",
+        danger: "bg-danger text-danger-fg shadow-xs hover:bg-danger/90",
+        ghost: "text-fg-muted hover:bg-muted hover:text-fg",
+      },
+      size: { md: "h-8 px-3", sm: "h-8 px-2.5", icon: "size-8" },
+    },
+    defaultVariants: { variant: "primary", size: "md" },
+  },
+);
 
-/** Our names for Saas UI's button variants (all gray: see setup/system.ts). */
-const VARIANTS = {
-  primary: "solid",
-  secondary: "surface",
-  danger: "solid",
-  ghost: "ghost",
-} as const;
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants>;
 
-// One height for every labelled button (32px), the same as text boxes and dropdowns.
-const SIZES = { md: "sm", sm: "sm", icon: "sm" } as const;
-
-/** The one button of the app: a Saas UI button with the app's variant names. */
-export function Button({ variant = "primary", size = "md", type = "button", ...props }: Props) {
-  // Outlined buttons use the same border gray as fields and cards.
-  const outline =
-    variant === "secondary"
-      ? { borderColor: "border", _hover: { borderColor: "border.emphasized" } }
-      : {};
+/** The one labelled button of the app. */
+export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
+  { variant, size, type = "button", className, ...props },
+  ref,
+) {
   return (
-    <UiButton
+    <button
+      ref={ref}
       type={type}
-      variant={VARIANTS[variant]}
-      size={SIZES[size]}
-      colorPalette={variant === "danger" ? "error" : undefined}
-      {...outline}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );
-}
+});

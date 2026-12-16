@@ -1,7 +1,6 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { lockKeys } from "../features/lock";
-import { UiProvider } from "../shared/components/setup/provider/provider";
 import { ApiError } from "../shared/lib/http";
 
 type Props = { children: ReactNode };
@@ -29,12 +28,8 @@ function createQueryClient() {
   return client;
 }
 
-/** App-wide context providers (UI theme, server-state cache). */
+/** App-wide context providers (server-state cache). */
 export function AppProviders({ children }: Props) {
   const [queryClient] = useState(createQueryClient);
-  return (
-    <UiProvider>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    </UiProvider>
-  );
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

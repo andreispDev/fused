@@ -37,10 +37,7 @@ export function CloudModels({ cloudError }: Props) {
               value={draft}
               placeholder={cloud.keyEnding ? `Saved: …${cloud.keyEnding}` : "sk-ant-…"}
               onChange={(event) => setDraft(event.target.value)}
-              flex="1"
-              minW={0}
-              fontFamily="mono"
-              _placeholder={{ fontFamily: "body" }}
+              className="flex-1 font-mono placeholder:font-sans"
             />
             <Button type="submit" size="sm" disabled={!draft.trim() || cloud.isSaving}>
               Save

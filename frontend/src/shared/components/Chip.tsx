@@ -1,7 +1,8 @@
-import { Button, type ButtonProps } from "@chakra-ui/react";
 import type { LucideIcon } from "lucide-react";
+import type { ButtonHTMLAttributes } from "react";
+import { cn } from "../lib/cn";
 
-type Props = Omit<ButtonProps, "variant"> & {
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: LucideIcon;
   /** "solid" for the one main action on screen (e.g. Explain), else outlined. */
   tone?: "outline" | "solid";
@@ -9,48 +10,32 @@ type Props = Omit<ButtonProps, "variant"> & {
   multiline?: boolean;
 };
 
-/** A small rounded choice: starter questions, file actions, Attach, "Ask next". */
+/** A small choice: starter questions, file actions, Attach, "Ask next". */
 export function Chip({
   icon: Icon,
   tone = "outline",
   multiline = false,
+  className,
   children,
   ...props
 }: Props) {
-  const outline = tone === "outline";
   return (
-    <Button
+    <button
       type="button"
-      size="sm"
-      variant={outline ? "outline" : "solid"}
-      fontWeight={outline ? "normal" : "medium"}
-      color={outline ? "fg.muted" : undefined}
-      bg={outline ? "bg.panel" : undefined}
-      borderColor={outline ? "border" : undefined}
-      _hover={
-        outline ? { color: "fg", bg: "bg.muted", borderColor: "border.emphasized" } : undefined
-      }
-      gap={1.5}
-      px={3}
-      {...(multiline
-        ? {
-            h: "auto",
-            minH: 8,
-            py: 1.5,
-            whiteSpace: "normal",
-            textAlign: "left",
-            alignItems: "flex-start",
-          }
-        : {})}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-chip transition-[color,background-color,border-color,scale] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+        tone === "outline"
+          ? "border border-border bg-elevated text-fg-muted shadow-xs hover:border-border-strong hover:bg-muted hover:text-fg"
+          : "bg-primary font-medium text-primary-fg shadow-xs hover:bg-primary/85",
+        multiline && "h-auto min-h-8 items-start py-1.5 text-left whitespace-normal",
+        className,
+      )}
       {...props}
     >
       {Icon && (
-        <Icon
-          className={multiline ? "mt-0.5 size-3.5 shrink-0" : "size-3.5 shrink-0"}
-          aria-hidden="true"
-        />
+        <Icon className={cn("size-3.5 shrink-0", multiline && "mt-0.5")} aria-hidden="true" />
       )}
       {children}
-    </Button>
+    </button>
   );
 }

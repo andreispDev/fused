@@ -26,7 +26,7 @@ export function PinField({ label, value, onChange, autoFocus }: Props) {
         maxLength={PIN_MAX}
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-        letterSpacing="0.3em"
+        className="tracking-[0.3em]"
       />
     </div>
   );

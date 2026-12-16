@@ -1,5 +1,5 @@
-import { Input } from "@chakra-ui/react";
 import { useState } from "react";
+import { TextInput } from "./TextInput";
 
 type Props = {
   initial: string;
@@ -18,9 +18,8 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
     else onCancel();
   };
   return (
-    <Input
+    <TextInput
       autoFocus
-      size="sm"
       aria-label={label}
       value={value}
       maxLength={maxLength}
@@ -34,7 +33,6 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
           onCancel();
         }
       }}
-      fontSize="sm"
     />
   );
 }

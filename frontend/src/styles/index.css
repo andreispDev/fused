@@ -1,5 +1,3 @@
-/* Layer order: Chakra / Saas UI first, Tailwind after, so utility classes can adjust components. */
-@layer reset, base, tokens, recipes, theme, components, utilities;
 @import "tailwindcss";
 /* Fonts are bundled by Vite from node_modules: no CDN, works offline (CLAUDE.md hard rule 7). */
 @import "@fontsource-variable/inter/opsz.css"; /* SF-like, with optical sizes */
@@ -56,13 +54,12 @@
   --color-warning-soft: light-dark(#fdf3e2, #382b12);
   --color-info: light-dark(#3d3d3d, #d0d0d0);
   --color-info-soft: light-dark(#f2f2f2, #2e2e2e);
-  /* Icon tiles (sidebar, settings): shades of gray, like a monochrome System Settings. */
 
   /* One corner scale: small marks 6px, controls 8px, cards and windows 12px. */
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
-  /* Text in chips and small controls, as in Saas UI's control sizes. */
+  /* Text in chips, buttons, fields and menus (13px, a desktop UI size). */
   --text-chip: 0.8125rem;
   /* Reading text (messages, grammar): a little larger than UI text. */
   --text-body: 0.9375rem;

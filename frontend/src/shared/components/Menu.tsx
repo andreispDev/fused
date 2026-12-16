@@ -1,5 +1,6 @@
-import { Menu as UiMenu, Portal } from "@chakra-ui/react";
 import { Ellipsis, type LucideIcon } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
+import { cn } from "../lib/cn";
 import { IconButton } from "./IconButton";
 
 export type MenuItem = {
@@ -16,30 +17,35 @@ type Props = {
   className?: string;
 };
 
-/** A "⋯" button that opens a small Saas UI action menu (keyboard, typeahead, Esc). */
+/** A "⋯" button that opens a small action menu (keyboard, typeahead, Esc). */
 export function Menu({ label, items, className }: Props) {
   return (
-    <UiMenu.Root positioning={{ placement: "bottom-end" }}>
-      <UiMenu.Trigger asChild>
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger asChild>
         <IconButton icon={Ellipsis} label={label} size="sm" className={className} />
-      </UiMenu.Trigger>
-      <Portal>
-        <UiMenu.Positioner>
-          <UiMenu.Content aria-label={label} minW="11rem">
-            {items.map((item) => (
-              <UiMenu.Item
-                key={item.label}
-                value={item.label}
-                onSelect={item.onSelect}
-                fontWeight={item.tone === "danger" ? "semibold" : undefined}
-              >
-                <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                {item.label}
-              </UiMenu.Item>
-            ))}
-          </UiMenu.Content>
-        </UiMenu.Positioner>
-      </Portal>
-    </UiMenu.Root>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          aria-label={label}
+          align="end"
+          sideOffset={4}
+          className="popover z-50 min-w-44 rounded-lg border border-border bg-elevated p-1 shadow-window"
+        >
+          {items.map((item) => (
+            <DropdownMenu.Item
+              key={item.label}
+              onSelect={item.onSelect}
+              className={cn(
+                "flex h-8 cursor-default items-center gap-2 rounded-md px-2 text-chip text-fg outline-none select-none data-highlighted:bg-muted",
+                item.tone === "danger" && "text-danger data-highlighted:bg-danger-soft",
+              )}
+            >
+              <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
+              {item.label}
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }

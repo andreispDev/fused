@@ -1,5 +1,5 @@
-import { Button } from "@chakra-ui/react";
 import type { LucideIcon } from "lucide-react";
+import { cn } from "../lib/cn";
 
 type Props = {
   icon: LucideIcon;
@@ -13,25 +13,22 @@ type Props = {
 
 /** A small text button under an answer (Copy, Explain simpler, Listen, Check grammar). */
 export function ActionButton({ icon: Icon, label, onClick, pressed, highlight }: Props) {
-  const strong = pressed || highlight;
   return (
-    <Button
-      variant="ghost"
-      size="xs"
-      px={2}
-      gap={1.5}
-      fontWeight="normal"
-      color={strong ? "fg" : "fg.subtle"}
-      _hover={{ color: "fg", bg: "bg.muted" }}
+    <button
+      type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      className={cn(
+        "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-subtle transition-colors hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+        (pressed || highlight) && "text-fg",
+      )}
     >
       <Icon
         key={label}
-        className={highlight ? "size-3.5 animate-enter text-success" : "size-3.5"}
+        className={cn("size-3.5", highlight && "animate-enter text-success")}
         aria-hidden
       />
       {label}
-    </Button>
+    </button>
   );
 }

@@ -26,7 +26,7 @@ export function DashboardDialog() {
 
   return (
     <Dialog title="Dashboard" isOpen={isOpen} onClose={close} size="wide">
-      <div className="-mx-6 min-h-0 overflow-y-auto px-6 pb-6">
+      <div>
         <Section title="Usage">
           {usage.data ? (
             <>

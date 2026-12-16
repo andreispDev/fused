@@ -1,6 +1,7 @@
-import { Tabs as UiTabs } from "@chakra-ui/react";
 import type { LucideIcon } from "lucide-react";
+import { Tabs as RadixTabs } from "radix-ui";
 import { useState, type ReactNode } from "react";
+import { cn } from "../lib/cn";
 
 export type Tab = {
   id: string;
@@ -11,83 +12,67 @@ export type Tab = {
 };
 type Props = { label: string; tabs: Tab[]; orientation?: "horizontal" | "vertical" };
 
-function TabLabel({ tab }: { tab: Tab }) {
-  const Icon = tab.icon;
-  return (
-    <>
-      {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
-      {tab.label}
-    </>
-  );
-}
+const TRIGGER = {
+  vertical:
+    "h-8 justify-start gap-2.5 rounded-lg px-2.5 hover:bg-muted data-[state=active]:bg-muted data-[state=active]:font-medium",
+  horizontal:
+    "relative h-9 gap-2 px-3 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full data-[state=active]:font-medium data-[state=active]:after:bg-primary",
+};
 
-/** Saas UI tabs: arrow keys move and select (wrapping), Home/End jump. */
+/** Tabs: arrow keys move and select (wrapping), Home/End jump. Hidden panels are unmounted. */
 export function Tabs({ label, tabs, orientation = "horizontal" }: Props) {
   const [selected, setSelected] = useState(tabs[0]?.id ?? "");
   const isVertical = orientation === "vertical";
-  const current = tabs.find((tab) => tab.id === selected);
 
   return (
-    <UiTabs.Root
+    <RadixTabs.Root
       value={selected}
-      onValueChange={(event) => setSelected(event.value)}
+      onValueChange={setSelected}
       orientation={orientation}
-      variant={isVertical ? "subtle" : "line"}
-      // Panels mount when shown, so sliding thumbs measure real sizes (not a hidden panel's 0).
-      lazyMount
-      unmountOnExit
-      size="sm"
-      flex={isVertical ? "1" : undefined}
-      minH={0}
-      display="flex"
-      flexDirection={isVertical ? "row" : "column"}
+      className={cn("flex min-h-0", isVertical ? "flex-1 flex-row" : "flex-col")}
     >
-      <UiTabs.List
+      <RadixTabs.List
         aria-label={label}
-        w={isVertical ? "13rem" : undefined}
-        p={isVertical ? 3 : undefined}
-        gap={isVertical ? 0.5 : undefined}
-        borderRightWidth={isVertical ? "1px" : undefined}
-        overflowX={isVertical ? undefined : "auto"}
-        overflowY={isVertical ? "auto" : undefined}
-        flexShrink={0}
+        className={cn(
+          "flex shrink-0",
+          isVertical
+            ? "w-52 flex-col gap-0.5 overflow-y-auto border-r border-border p-3"
+            : "gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]",
+        )}
       >
         {tabs.map((tab) => (
-          <UiTabs.Trigger
+          <RadixTabs.Trigger
             key={tab.id}
             value={tab.id}
-            justifyContent={isVertical ? "flex-start" : undefined}
-            gap={2.5}
-            rounded={isVertical ? "l2" : undefined}
-            _selected={
-              isVertical ? { bg: "colorPalette.solid", color: "colorPalette.contrast" } : undefined
-            }
+            className={cn(
+              "inline-flex shrink-0 items-center text-chip whitespace-nowrap text-fg-muted transition-colors outline-none hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=active]:text-fg",
+              TRIGGER[orientation],
+            )}
           >
-            <TabLabel tab={tab} />
-          </UiTabs.Trigger>
+            {tab.icon && <tab.icon className="size-4 shrink-0" aria-hidden="true" />}
+            {tab.label}
+          </RadixTabs.Trigger>
         ))}
-      </UiTabs.List>
+      </RadixTabs.List>
       {tabs.map((tab) => (
-        <UiTabs.Content
+        <RadixTabs.Content
           key={tab.id}
           value={tab.id}
-          flex="1"
-          minH={0}
-          overflowY="auto"
-          px={isVertical ? 6 : 0}
-          py={isVertical ? 5 : 6}
-          _open={{ animationName: "fade-in", animationDuration: "moderate" }}
+          className={cn(
+            "min-h-0 flex-1 animate-fade overflow-y-auto outline-none",
+            isVertical ? "px-6 py-5" : "py-6",
+          )}
         >
           {isVertical ? (
             <>
-              <h2 className="mb-4 text-lg font-semibold tracking-tight">{current?.label}</h2>
+              <h2 className="mb-4 text-base font-semibold tracking-tight">{tab.label}</h2>
               <div className="settings-groups">{tab.content}</div>
             </>
           ) : (
             <div className="flex flex-col gap-6">{tab.content}</div>
           )}
-        </UiTabs.Content>
+        </RadixTabs.Content>
       ))}
-    </UiTabs.Root>
+    </RadixTabs.Root>
   );
 }

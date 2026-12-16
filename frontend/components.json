@@ -1,18 +1,20 @@
 {
-  "$schema": "https://saas-ui.dev/r/schema/components.json",
-  "system": "chakra",
-  "style": "default",
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
   "rsc": false,
   "tsx": true,
-  "installed": [
-    "provider-no-color-mode"
-  ],
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
   "aliases": {
     "components": "@/shared/components",
-    "utils": "@/shared/lib/utils",
-    "ui": "@/shared/components/ui",
+    "ui": "@/shared/components",
+    "utils": "@/shared/lib/cn",
     "lib": "@/shared/lib",
-    "hooks": "@/shared/hooks",
-    "icons": "@/shared/components/icons"
+    "hooks": "@/shared/hooks"
   }
 }

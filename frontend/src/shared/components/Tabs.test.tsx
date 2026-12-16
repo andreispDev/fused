@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Tabs } from "./Tabs";
 
@@ -19,14 +19,12 @@ describe("Tabs", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Alpha panel");
     expect(beta).toHaveAttribute("tabindex", "-1");
 
-    fireEvent.focus(alpha);
-    await waitFor(() => {
-      fireEvent.keyDown(alpha, { key: "ArrowLeft" });
-      expect(gamma).toHaveAttribute("aria-selected", "true");
-    });
+    act(() => alpha.focus());
+    fireEvent.keyDown(alpha, { key: "ArrowLeft" });
+    await waitFor(() => expect(gamma).toHaveAttribute("aria-selected", "true"));
     expect(screen.getByRole("tabpanel", { name: "Gamma" })).toHaveTextContent("Gamma panel");
 
-    fireEvent.click(beta);
+    fireEvent.mouseDown(beta);
     await waitFor(() => expect(beta).toHaveAttribute("aria-selected", "true"));
     expect(screen.getByRole("tabpanel", { name: "Beta" })).toHaveTextContent("Beta panel");
   });

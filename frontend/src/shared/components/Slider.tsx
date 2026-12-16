@@ -1,5 +1,6 @@
-import { Slider as UiSlider } from "@chakra-ui/react";
-import { useState, type ReactNode } from "react";
+import { Slider as RadixSlider } from "radix-ui";
+import { useId, useState, type ReactNode } from "react";
+import { Field } from "./Field";
 
 type Props = {
   label: string;
@@ -14,44 +15,34 @@ type Props = {
   onCommit: (value: number) => void;
 };
 
-/** A Saas UI slider that shows its value and reports it when the user is done. */
+/** A slider that shows its value and reports it when the user is done. */
 export function Slider({ label, value, min, max, step, format, hint, onCommit }: Props) {
+  const labelId = useId();
   const [draft, setDraft] = useState(value);
+  const aside = (
+    <span className="font-mono text-sm text-fg-muted tabular-nums">{format(draft)}</span>
+  );
 
   return (
-    <UiSlider.Root
-      size="sm"
-      min={min}
-      max={max}
-      step={step}
-      value={[draft]}
-      onValueChange={(event) => setDraft(event.value[0] ?? draft)}
-      onValueChangeEnd={(event) => {
-        const next = event.value[0];
-        if (next !== undefined && next !== value) onCommit(next);
-      }}
-      getAriaValueText={(details) => format(details.value)}
-      display="flex"
-      flexDirection="column"
-      gap={2}
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <UiSlider.Label fontSize="sm" fontWeight="medium">
-          {label}
-        </UiSlider.Label>
-        <UiSlider.ValueText className="font-mono text-sm text-fg-muted tabular-nums">
-          {format(draft)}
-        </UiSlider.ValueText>
-      </div>
-      <UiSlider.Control>
-        <UiSlider.Track>
-          <UiSlider.Range />
-        </UiSlider.Track>
-        <UiSlider.Thumb index={0}>
-          <UiSlider.HiddenInput />
-        </UiSlider.Thumb>
-      </UiSlider.Control>
-      {hint && <p className="text-xs leading-relaxed text-fg-subtle">{hint}</p>}
-    </UiSlider.Root>
+    <Field label={label} labelId={labelId} hint={hint} aside={aside}>
+      <RadixSlider.Root
+        min={min}
+        max={max}
+        step={step}
+        value={[draft]}
+        onValueChange={([next]) => next !== undefined && setDraft(next)}
+        onValueCommit={([next]) => next !== undefined && next !== value && onCommit(next)}
+        className="relative flex h-5 w-full touch-none items-center select-none"
+      >
+        <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-full bg-border">
+          <RadixSlider.Range className="absolute h-full bg-primary" />
+        </RadixSlider.Track>
+        <RadixSlider.Thumb
+          aria-labelledby={labelId}
+          aria-valuetext={format(draft)}
+          className="block size-4 rounded-full border border-border-strong bg-white shadow-mac transition-[scale] hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+      </RadixSlider.Root>
+    </Field>
   );
 }

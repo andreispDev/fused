@@ -1,5 +1,5 @@
-import { Switch } from "@chakra-ui/react";
-import type { ReactNode } from "react";
+import { Switch } from "radix-ui";
+import { useId, type ReactNode } from "react";
 
 type Props = {
   label: string;
@@ -9,30 +9,26 @@ type Props = {
   disabled?: boolean;
 };
 
-/** An on/off switch (Saas UI), with its label and an optional hint under it. */
+/** An on/off switch with its label and an optional hint under it. */
 export function Toggle({ label, checked, onChange, hint, disabled = false }: Props) {
+  const id = useId();
   return (
-    <Switch.Root
-      checked={checked}
-      disabled={disabled}
-      onCheckedChange={(event) => onChange(event.checked)}
-      display="flex"
-      alignItems="flex-start"
-      justifyContent="space-between"
-      gap={4}
-      w="full"
-    >
-      {/* Announced as a switch (an on/off setting), not a plain checkbox. */}
-      <Switch.HiddenInput role="switch" />
+    <div className="flex w-full items-start justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <Switch.Label fontSize="sm" fontWeight="medium">
+        <label htmlFor={id} className="text-sm font-medium text-fg">
           {label}
-        </Switch.Label>
-        {hint && <p className="text-xs leading-relaxed text-fg-subtle">{hint}</p>}
+        </label>
+        {hint && <div className="text-xs leading-relaxed text-fg-subtle">{hint}</div>}
       </div>
-      <Switch.Control mt={0.5}>
-        <Switch.Thumb />
-      </Switch.Control>
-    </Switch.Root>
+      <Switch.Root
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        className="peer mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-border-strong p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 data-[state=checked]:bg-primary"
+      >
+        <Switch.Thumb className="block size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-(--ease-spring) data-[state=checked]:translate-x-4 data-[state=checked]:bg-primary-fg" />
+      </Switch.Root>
+    </div>
   );
 }

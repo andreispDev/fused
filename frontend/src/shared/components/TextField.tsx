@@ -1,5 +1,6 @@
-import { Field, Input } from "@chakra-ui/react";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { Field } from "./Field";
+import { TextInput } from "./TextInput";
 
 type Props = {
   label: string;
@@ -13,18 +14,16 @@ type Props = {
 
 /** A one-line text input that saves when the user leaves it or presses Enter. */
 export function TextField({ label, value, onCommit, placeholder, maxLength, hint }: Props) {
+  const id = useId();
   const [draft, setDraft] = useState(value);
   const commit = () => {
     if (draft !== value) onCommit(draft);
   };
 
   return (
-    <Field.Root gap={2}>
-      <Field.Label fontSize="sm" fontWeight="medium">
-        {label}
-      </Field.Label>
-      <Input
-        size="sm"
+    <Field label={label} htmlFor={id} hint={hint}>
+      <TextInput
+        id={id}
         value={draft}
         placeholder={placeholder}
         maxLength={maxLength}
@@ -32,7 +31,6 @@ export function TextField({ label, value, onCommit, placeholder, maxLength, hint
         onBlur={commit}
         onKeyDown={(event) => event.key === "Enter" && commit()}
       />
-      {hint && <p className="text-xs leading-relaxed text-fg-subtle">{hint}</p>}
-    </Field.Root>
+    </Field>
   );
 }

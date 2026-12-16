@@ -1,12 +1,10 @@
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { IconButton } from "../shared/components/IconButton";
 import type { ReactNode } from "react";
 import { MAX_LEFT_PERCENT, MIN_LEFT_PERCENT } from "./splitPaneStore";
 import { useSplitPane } from "./useSplitPane";
 
 type Props = { left: ReactNode; right: ReactNode; rightLabel: string };
-
-const ICON_BUTTON =
-  "rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring";
 
 /** Two panes with a draggable divider; the right pane can be hidden. */
 export function SplitPane({ left, right, rightLabel }: Props) {
@@ -21,15 +19,12 @@ export function SplitPane({ left, right, rightLabel }: Props) {
       </section>
 
       {isRightCollapsed ? (
-        <button
-          type="button"
+        <IconButton
+          icon={PanelRightOpen}
+          label={`Show ${rightLabel}`}
           onClick={toggleRight}
-          aria-label={`Show ${rightLabel}`}
-          title={`Show ${rightLabel}`}
-          className={`absolute top-3 right-3 ${ICON_BUTTON}`}
-        >
-          <PanelRightOpen className="size-4" aria-hidden="true" />
-        </button>
+          className="absolute top-3 right-3 animate-fade"
+        />
       ) : (
         <>
           {/* A 1px line with a wider invisible grab area. */}
@@ -45,18 +40,15 @@ export function SplitPane({ left, right, rightLabel }: Props) {
             onKeyDown={onDividerKeyDown}
             className="relative w-px shrink-0 cursor-col-resize bg-border transition-colors before:absolute before:inset-y-0 before:-right-1.5 before:-left-1.5 before:content-[''] hover:bg-border-strong focus-visible:bg-ring focus-visible:outline-none"
           />
-          <section className="flex min-w-0 flex-1 flex-col bg-surface">
+          <section className="flex min-w-0 flex-1 animate-fade flex-col bg-surface">
             <div className="flex h-14 shrink-0 items-center justify-between px-4">
               <h2 className="text-sm font-medium">{rightLabel}</h2>
-              <button
-                type="button"
+              <IconButton
+                icon={PanelRightClose}
+                label={`Hide ${rightLabel}`}
                 onClick={toggleRight}
-                aria-label={`Hide ${rightLabel}`}
-                title={`Hide ${rightLabel}`}
-                className={`-mr-1.5 ${ICON_BUTTON}`}
-              >
-                <PanelRightClose className="size-4" aria-hidden="true" />
-              </button>
+                className="-mr-1.5"
+              />
             </div>
             {right}
           </section>

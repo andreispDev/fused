@@ -1,0 +1,115 @@
+/* Shared motion. Tokens (easing, speeds) live in index.css @theme.
+   Movement (slide, scale) only runs when the user has not asked for reduced motion;
+   with reduced motion, things still fade so state changes stay visible. */
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* `animate-enter`: new messages, chips and banners rise in a little. */
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}
+
+/* Expandable panels (<details class="disclosure">): open and close smoothly.
+   Browsers without ::details-content or interpolate-size just open instantly. */
+:is(.disclosure, .markdown details)::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    content-visibility var(--duration-base);
+  transition-behavior: allow-discrete;
+}
+:is(.disclosure, .markdown details)[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.disclosure, .markdown details)::details-content {
+    transition-property: opacity, content-visibility;
+  }
+}
+
+/* "Thinking" dots while the first token is on its way. */
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.typing-dots > span {
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Native modal <dialog> (shared/components/Dialog.tsx): fade + small scale in and out.
+   [data-closing] runs the exit where display/overlay can't be transitioned (Firefox, Safari). */
+.app-dialog {
+  opacity: 0;
+  transition-property: opacity, scale, display, overlay;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+  @media (prefers-reduced-motion: no-preference) {
+    scale: 0.96;
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+}
+.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+.app-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    scale: 1;
+    @starting-style {
+      scale: 0.96;
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(2px);
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+}

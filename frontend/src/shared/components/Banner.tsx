@@ -15,7 +15,11 @@ export function Banner({ tone, children, className }: Props) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("px-4 py-2.5 text-sm [&_code]:font-mono", TONE_CLASSES[tone], className)}
+      className={cn(
+        "animate-enter px-4 py-2.5 text-sm [&_code]:font-mono",
+        TONE_CLASSES[tone],
+        className,
+      )}
     >
       {children}
     </div>

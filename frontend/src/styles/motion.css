@@ -113,3 +113,18 @@
     }
   }
 }
+
+/* A message found by search flashes briefly (a colour change only, so it suits reduced motion). */
+[id^="message-"] {
+  scroll-margin-block: 1rem;
+  transition:
+    background-color 700ms var(--ease-out),
+    box-shadow 700ms var(--ease-out);
+}
+.message-flash {
+  background-color: var(--color-warning-soft);
+  box-shadow: 0 0 0 8px var(--color-warning-soft);
+}
+article.message-flash {
+  border-radius: 0.5rem;
+}

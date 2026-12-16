@@ -6,6 +6,7 @@ import { DashboardButton, DashboardDialog } from "../features/dashboard";
 import { ModeBadge } from "../features/files";
 import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
+import { SearchButton, SearchDialog } from "../features/search";
 import {
   ModelBadge,
   SettingsButton,
@@ -30,7 +31,10 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
         {menu}
         <ModelBadge />
         <ModeBadge />
-        <ExportButtons />
+        <div className="ml-auto flex items-center gap-1">
+          <SearchButton />
+          <ExportButtons />
+        </div>
       </div>
       <ChatWindow answerExtra={(answer) => <CheckAnswerButton answer={answer} />} />
     </>
@@ -100,6 +104,7 @@ export function AppShell() {
       </main>
       <SettingsDialog />
       <DashboardDialog />
+      <SearchDialog />
     </div>
   );
 }

@@ -269,3 +269,16 @@ export type SystemStatus = {
 
 /** GET /api/lock (schemas/lock.py LockStatusOut). */
 export type LockStatus = { enabled: boolean; locked: boolean };
+
+/** schemas/search.py SearchHit: a message containing every searched word. */
+export type SearchHit = {
+  conversation_id: string;
+  conversation_title: string;
+  message_id: string;
+  role: MessageRole;
+  snippet: string;
+  created_at: string;
+};
+
+/** schemas/search.py SearchResponse */
+export type SearchResponse = { hits: SearchHit[]; has_more: boolean };

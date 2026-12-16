@@ -130,6 +130,8 @@ class MessageRepository(Protocol):
 
     def recent(self, conversation_id: str, limit: int) -> list[Message]: ...
 
+    def list_newest_first(self, conversation_id: str | None) -> list[Message]: ...
+
 
 class SettingsRepository(Protocol):
     """Stores user settings as key -> JSON text."""

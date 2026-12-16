@@ -80,6 +80,7 @@ from app.services.lru_cache import LruCache
 from app.services.model_service import ModelService
 from app.services.picture_reader import PictureReader
 from app.services.rewrite_service import RewriteService
+from app.services.search_service import SearchService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 from app.services.system_status_service import SystemStatusService
@@ -104,6 +105,7 @@ class Container:
     settings: SettingsService
     models: ModelService
     cloud_key: CloudKeyService
+    search: SearchService
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
@@ -184,6 +186,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         settings=settings,
         models=ModelService(providers.models, cloud, providers.loader, settings),
         cloud_key=cloud_key,
+        search=SearchService(messages, conversations),
         files=files,
         ingestion=ingestion,
         grammar=GrammarService(
@@ -266,6 +269,11 @@ def get_model_service(container: ContainerDep) -> ModelService:
 def get_cloud_key_service(container: ContainerDep) -> CloudKeyService:
     """FastAPI dependency for CloudKeyService."""
     return container.cloud_key
+
+
+def get_search_service(container: ContainerDep) -> SearchService:
+    """FastAPI dependency for SearchService."""
+    return container.search
 
 
 def get_file_service(container: ContainerDep) -> FileService:

@@ -24,6 +24,7 @@ from app.api.routes import (
     health,
     lock,
     models,
+    search,
     settings,
 )
 from app.core.config import EnvConfig, get_config
@@ -88,7 +89,10 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     for module in (health, lock):  # reachable while locked
         app.include_router(module.router, prefix=API_PREFIX)
-    locked = (conversations, folders, chat, settings, models, cloud, files, grammar, dashboard)
+    locked = (
+        *(conversations, folders, chat, search, settings),
+        *(models, cloud, files, grammar, dashboard),
+    )
     for module in locked:
         app.include_router(
             module.router, prefix=API_PREFIX, dependencies=[Depends(require_unlocked)]

@@ -111,6 +111,12 @@ API_KEY_HINT_CHARS = 4  # how many last characters of a saved key the screen may
 CLOUD_UNREACHABLE_MESSAGE = "Can't reach Anthropic. Check your internet connection."
 CLOUD_BUSY_MESSAGE = "Claude is busy right now (rate limit). Wait a minute and try again."
 
+# Search in chats
+SEARCH_MIN_CHARS = 2
+SEARCH_MAX_CHARS = 200
+SEARCH_MAX_RESULTS = 50
+SEARCH_SNIPPET_CHARS = 160  # text shown around the first match
+
 # Vision: pictures and scanned PDF pages
 VISION_MODEL = "qwen2.5vl:3b"
 VISION_MAX_PAGES = 30  # scanned PDF pages read per file (each takes several seconds)

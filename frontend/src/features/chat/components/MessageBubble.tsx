@@ -16,6 +16,8 @@ function TypingDots() {
 }
 
 type Props = {
+  /** DOM id, so search can scroll to this message. */
+  anchorId?: string;
   role: MessageRole;
   content: string;
   sources?: Source[];
@@ -34,6 +36,7 @@ function Waiting({ progress }: { progress: Progress | null }) {
 
 /** One chat message: the question in a bubble on the right, the answer as open Markdown. */
 export function MessageBubble({
+  anchorId,
   role,
   content,
   sources = [],
@@ -44,14 +47,17 @@ export function MessageBubble({
 }: Props) {
   if (role === "user") {
     return (
-      <div className="ml-auto max-w-[80%] animate-enter rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap">
+      <div
+        id={anchorId}
+        className="ml-auto max-w-[80%] animate-enter rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap"
+      >
         {content}
       </div>
     );
   }
 
   return (
-    <article className="flex animate-enter flex-col gap-3">
+    <article id={anchorId} className="flex animate-enter flex-col gap-3">
       {content ? <Markdown text={content} /> : <Waiting progress={progress} />}
       {sources.length > 0 && <SourceList sources={sources} />}
       {!isStreaming && content && actions}

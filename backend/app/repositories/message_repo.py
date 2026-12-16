@@ -46,6 +46,14 @@ class SqlMessageRepository(BaseRepository[MessageRow]):
             rows = session.exec(statement).all()
         return [self._to_domain(row) for row in reversed(rows)]
 
+    def list_newest_first(self, conversation_id: str | None) -> list[Message]:
+        """Every message (of one conversation, or of all), newest first, as readable text."""
+        statement = select(MessageRow).order_by(col(MessageRow.created_at).desc())
+        if conversation_id is not None:
+            statement = statement.where(MessageRow.conversation_id == conversation_id)
+        with self._sessions() as session:
+            return [self._to_domain(row) for row in session.exec(statement).all()]
+
     def reseal_all(self) -> int:
         """Rewrite every message with the cipher's current state; returns how many."""
         with self._sessions() as session:

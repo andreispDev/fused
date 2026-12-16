@@ -1,5 +1,7 @@
 import type { Message, Progress, Source } from "../../../shared/types/api";
 import { useAutoScroll } from "../hooks/useAutoScroll";
+import { useJumpToTarget } from "../hooks/useJumpToTarget";
+import { messageAnchorId } from "../jumpStore";
 import { AnswerActions, type AnswerOptions } from "./AnswerActions";
 import { FollowUps } from "./FollowUps";
 import { MessageBubble } from "./MessageBubble";
@@ -33,6 +35,7 @@ export function MessageList(props: Props) {
   const { ref, onScroll } = useAutoScroll<HTMLDivElement>(
     `${messages.length}:${pendingQuestion ?? ""}:${answerSoFar.length}:${progress?.done ?? 0}`,
   );
+  useJumpToTarget(messages);
   const questions = questionsBefore(messages);
   const lastAnswer = messages.at(-1)?.role === "assistant" ? messages.at(-1) : undefined;
   const sourcesOf = (sources: Source[]) => (props.showSources ? sources : []);
@@ -47,6 +50,7 @@ export function MessageList(props: Props) {
         {messages.map((message, index) => (
           <MessageBubble
             key={message.id}
+            anchorId={messageAnchorId(message.id)}
             role={message.role}
             content={message.content}
             sources={sourcesOf(message.sources)}

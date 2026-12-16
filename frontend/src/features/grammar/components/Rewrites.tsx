@@ -46,7 +46,7 @@ export function Rewrites({ draft, onUse }: Props) {
             <span className="font-medium text-fg">{STYLE_LABELS[style].name}</span> ·{" "}
             {STYLE_LABELS[style].hint}
           </p>
-          <p className="text-[0.9375rem] leading-relaxed">{text}</p>
+          <p className="text-body">{text}</p>
           <div className="flex justify-end">
             <Button variant="secondary" size="sm" onClick={() => onUse(text)}>
               <ArrowUpLeft className="size-3.5" aria-hidden="true" />

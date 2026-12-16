@@ -35,7 +35,7 @@ export function Dialog({ title, isOpen, onClose, children, size = "default" }: P
         <UiDialog.Positioner>
           <UiDialog.Content
             ref={contentRef}
-            rounded="2xl"
+            rounded="l3"
             maxW={isWindow ? "4xl" : undefined}
             h={isWindow ? "min(42rem, calc(100dvh - 2rem))" : undefined}
             bg={isWindow ? "bg.surface" : "bg.panel"}

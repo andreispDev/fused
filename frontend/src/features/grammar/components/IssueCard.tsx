@@ -18,9 +18,7 @@ export function IssueCard({ issue, text, canApply, onApply }: Props) {
   return (
     <li className="flex animate-enter flex-col gap-2 rounded-xl border border-border bg-elevated p-3 shadow-xs">
       <DiffText before={sentence.before} after={sentence.after} />
-      {issue.reason && (
-        <p className="text-[0.8125rem] leading-relaxed text-fg-muted">{issue.reason}</p>
-      )}
+      {issue.reason && <p className="text-sm leading-relaxed text-fg-muted">{issue.reason}</p>}
       {onApply && (
         <div className="flex justify-end">
           <Button variant="secondary" size="sm" onClick={onApply} disabled={!canApply}>

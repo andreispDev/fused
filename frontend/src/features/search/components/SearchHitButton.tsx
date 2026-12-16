@@ -24,7 +24,7 @@ export function SearchHitButton({ hit, words, onOpen }: Props) {
       <span className="text-sm leading-relaxed">
         {splitMatches(hit.snippet, words).map((part, index) =>
           part.isMatch ? (
-            <mark key={index} className="rounded-sm bg-warning-soft px-0.5 text-fg">
+            <mark key={index} className="rounded-md bg-warning-soft px-0.5 text-fg">
               {part.text}
             </mark>
           ) : (

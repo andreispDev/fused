@@ -58,7 +58,13 @@
   --color-info-soft: light-dark(#f2f2f2, #2e2e2e);
   /* Icon tiles (sidebar, settings): shades of gray, like a monochrome System Settings. */
 
-  --radius-mac: 10px;
+  /* One corner scale: small marks 6px, controls 8px, cards and windows 12px. */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  /* Reading text (messages, grammar): a little larger than UI text. */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
   --shadow-mac:
     0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08)),
     0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));

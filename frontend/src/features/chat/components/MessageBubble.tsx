@@ -50,7 +50,7 @@ export function MessageBubble({
       <div
         id={anchorId}
         data-explainable
-        className="ml-auto max-w-[80%] animate-enter rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap"
+        className="ml-auto max-w-[80%] animate-enter rounded-xl rounded-br-md bg-muted px-4 py-2.5 text-body leading-relaxed whitespace-pre-wrap"
       >
         {content}
       </div>

@@ -33,7 +33,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           Grammar checked — fix anything you like, then press Enter again to send.
         </p>
       )}
-      <div className="composer mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-mac transition-[border-color,box-shadow,translate] duration-(--duration-slow) focus-within:-translate-y-px focus-within:border-primary/50">
+      <div className="composer mx-auto max-w-3xl rounded-xl border border-border bg-elevated shadow-mac transition-[border-color,box-shadow,translate] duration-(--duration-slow) focus-within:-translate-y-px focus-within:border-primary/50">
         <textarea
           ref={inputRef}
           aria-label="Message"
@@ -42,7 +42,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           onKeyDown={onKeyDown}
           rows={1}
           placeholder="Ask anything…"
-          className="block max-h-60 min-h-13 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[0.9375rem] leading-relaxed [field-sizing:content] placeholder:text-fg-subtle focus:outline-none"
+          className="block max-h-60 min-h-13 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-body [field-sizing:content] placeholder:text-fg-subtle focus:outline-none"
         />
         <div className="flex items-center justify-between gap-3 px-3 pb-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">

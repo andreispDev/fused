@@ -40,7 +40,7 @@ export function SourceList({ sources }: Props) {
                   {matchText(source.score)}
                 </span>
               </summary>
-              <p className="mx-2 mt-1 mb-2 border-l-2 border-border-strong pl-3 text-[0.8125rem] leading-relaxed whitespace-pre-wrap text-fg-muted">
+              <p className="mx-2 mt-1 mb-2 border-l-2 border-border-strong pl-3 text-sm leading-relaxed whitespace-pre-wrap text-fg-muted">
                 {source.snippet}
               </p>
             </details>

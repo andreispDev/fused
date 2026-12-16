@@ -5,15 +5,15 @@ type Props = { before: string; after: string };
 
 const KIND_CLASSES = {
   same: "",
-  removed: "rounded bg-danger-soft px-0.5 text-danger line-through decoration-danger/60",
-  added: "rounded bg-success-soft px-0.5 text-success",
+  removed: "rounded-md bg-danger-soft px-0.5 text-danger line-through decoration-danger/60",
+  added: "rounded-md bg-success-soft px-0.5 text-success",
 };
 
 /** The fix as a word diff: removed words struck through in red, added words in green. */
 export function DiffText({ before, after }: Props) {
   const parts = diffWords(before, after);
   return (
-    <p className="text-[0.9375rem] leading-relaxed">
+    <p className="text-body">
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 && " "}

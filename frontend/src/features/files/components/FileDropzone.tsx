@@ -11,7 +11,7 @@ export function FileDropzone({ onFile, children }: Props) {
     <div className="relative flex min-h-0 flex-1 flex-col" {...handlers}>
       {children}
       {isDragging && (
-        <div className="pointer-events-none absolute inset-3 z-10 flex animate-fade flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong bg-bg/90 text-center backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-3 z-10 flex animate-fade flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border-strong bg-bg/90 text-center backdrop-blur-sm">
           <FileUp className="mb-1 size-7 animate-enter text-fg-muted" aria-hidden="true" />
           <p className="text-sm font-medium">Drop the file to read it</p>
           <p className="text-xs text-fg-subtle">

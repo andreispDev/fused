@@ -44,6 +44,14 @@ const grayscale = defineConfig({
   preflight: false,
   globalCss: { body: { colorPalette: "accent" } },
   theme: {
+    // Saas UI's corners use the app's scale: l1 small marks, l2 controls, l3 cards and windows.
+    tokens: {
+      radii: {
+        l1: { value: "var(--radius-md)" },
+        l2: { value: "var(--radius-lg)" },
+        l3: { value: "var(--radius-xl)" },
+      },
+    },
     semanticTokens: {
       colors: {
         bg: {

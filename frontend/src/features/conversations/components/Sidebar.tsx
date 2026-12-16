@@ -34,7 +34,7 @@ export function Sidebar({ footer }: Props) {
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
         <TrainFront className="size-5 shrink-0" aria-hidden="true" />
-        <span className="text-[0.9375rem] font-semibold tracking-tight">Train of Thoughts</span>
+        <span className="text-body font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="px-3 pb-4">
         <Button variant="secondary" className="w-full justify-center" onClick={sidebar.newChat}>
@@ -119,7 +119,7 @@ function Section({ title, action, children }: SectionProps) {
   return (
     <section className="mb-4">
       <div className="flex h-7 items-center justify-between pr-1 pl-3">
-        <h2 className="text-[0.6875rem] font-semibold tracking-wide text-fg-subtle">{title}</h2>
+        <h2 className="text-xs font-semibold tracking-wide text-fg-subtle">{title}</h2>
         {action}
       </div>
       {children}

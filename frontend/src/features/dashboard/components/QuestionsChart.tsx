@@ -45,7 +45,7 @@ export function QuestionsChart({ days }: Props) {
           </div>
         ))}
       </div>
-      <div aria-hidden="true" className="flex justify-between text-[0.6875rem] text-fg-subtle">
+      <div aria-hidden="true" className="flex justify-between text-xs text-fg-subtle">
         <span>{days[0] && formatDay(days[0].day)}</span>
         <span>Today</span>
       </div>

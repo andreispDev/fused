@@ -58,7 +58,7 @@ export function Tabs({ label, tabs, orientation = "horizontal" }: Props) {
             value={tab.id}
             justifyContent={isVertical ? "flex-start" : undefined}
             gap={2.5}
-            rounded={isVertical ? "md" : undefined}
+            rounded={isVertical ? "l2" : undefined}
             _selected={
               isVertical ? { bg: "colorPalette.solid", color: "colorPalette.contrast" } : undefined
             }

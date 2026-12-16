@@ -392,11 +392,11 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 - [x] Export a conversation to Markdown
 
 ### Phase 7: Testing & packaging (day 29–32)
-- [ ] Backend unit tests: parser, chunker, gate logic, grammar JSON parsing, intent
-- [ ] Integration tests with a **mocked Ollama** (respx) and an optional live-Ollama test marker
-- [ ] Grounding eval script `backend/tests/eval/eval_grounding.py` (`@pytest.mark.live`): runs in-scope and out-of-scope question sets against a fixture PDF and reports accuracy and refusal rate
-- [ ] Frontend tests: SSE parser, debounce hook, DiffText
-- [ ] README with setup, screenshots and troubleshooting
+- [x] Backend unit tests: parser, chunker, gate logic, grammar JSON parsing, intent
+- [x] Integration tests with a **mocked Ollama** (respx) and an optional live-Ollama test marker
+- [x] Grounding eval script `backend/tests/eval/eval_grounding.py` (`@pytest.mark.live`): runs in-scope and out-of-scope question sets against a fixture PDF and reports accuracy and refusal rate
+- [x] Frontend tests: SSE parser, debounce hook, DiffText
+- [x] README with setup, screenshots and troubleshooting
 - [ ] Optional: a Tauri desktop build that bundles the backend (PyInstaller)
 
 ---

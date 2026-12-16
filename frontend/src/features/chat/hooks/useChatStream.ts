@@ -8,7 +8,8 @@ import {
   useActiveConversation,
   useCreateConversation,
 } from "../../conversations";
-import { streamChat } from "../api";
+import { streamChat, type ChatAsk } from "../api";
+import { choiceFor, useChatChoices } from "../chatChoicesStore";
 
 export type ChatStreamState = {
   /** The chat this question belongs to (null until a new chat is created). */
@@ -43,11 +44,11 @@ function errorText(error: unknown): string {
 
 async function readAnswer(
   conversationId: string,
-  question: string,
+  ask: ChatAsk,
   signal: AbortSignal,
   setState: Dispatch<SetStateAction<ChatStreamState>>,
 ) {
-  for await (const event of streamChat(conversationId, question, signal)) {
+  for await (const event of streamChat(conversationId, ask, signal)) {
     if (event.type === "token") {
       setState((s) => ({ ...s, answerSoFar: s.answerSoFar + event.text }));
     } else if (event.type === "progress") {
@@ -68,18 +69,22 @@ export function useChatStream() {
   const { mutateAsync: createConversation } = useCreateConversation();
   const controllerRef = useRef<AbortController | null>(null);
   const [state, setState] = useState<ChatStreamState>(IDLE);
+  const { choices, adopt } = useChatChoices();
 
+  /** Ask a question; `simpler` re-asks it one level easier with a new example. */
   const send = useCallback(
-    async (question: string) => {
+    async (question: string, { simpler = false }: { simpler?: boolean } = {}) => {
       if (controllerRef.current) return;
       const controller = new AbortController();
       controllerRef.current = controller;
       setState({ ...IDLE, conversationId: activeId, pendingQuestion: question, isStreaming: true });
       try {
+        const ask = { message: question, choice: choiceFor(choices, activeId), simpler };
         const conversationId = activeId ?? (await createConversation()).id;
+        if (!activeId) adopt(conversationId);
         setState((s) => ({ ...s, conversationId }));
         setActiveId(conversationId);
-        await readAnswer(conversationId, question, controller.signal, setState);
+        await readAnswer(conversationId, ask, controller.signal, setState);
       } catch (error) {
         if (isConversationMissing(error)) setActiveId(null);
         if (!isAbortError(error)) setState((s) => ({ ...s, error: errorText(error) }));
@@ -89,7 +94,7 @@ export function useChatStream() {
         setState((s) => ({ ...IDLE, conversationId: s.conversationId, error: s.error }));
       }
     },
-    [activeId, createConversation, queryClient, setActiveId],
+    [activeId, adopt, choices, createConversation, queryClient, setActiveId],
   );
 
   const stop = useCallback(() => controllerRef.current?.abort(), []);

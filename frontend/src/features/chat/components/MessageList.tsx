@@ -1,38 +1,70 @@
 import type { Message, Progress, Source } from "../../../shared/types/api";
 import { useAutoScroll } from "../hooks/useAutoScroll";
+import { AnswerActions, type AnswerOptions } from "./AnswerActions";
+import { FollowUps } from "./FollowUps";
 import { MessageBubble } from "./MessageBubble";
 
 type Props = {
+  conversationId: string | null;
   messages: Message[];
   pendingQuestion: string | null;
   answerSoFar: string;
   sources: Source[];
   progress: Progress | null;
   isStreaming: boolean;
+  answerOptions: AnswerOptions;
+  showSources: boolean;
+  showFollowUps: boolean;
+  onAsk: (question: string) => void;
 };
 
+/** The question each answer replied to (for "Explain simpler"). */
+function questionsBefore(messages: Message[]): (string | null)[] {
+  let last: string | null = null;
+  return messages.map((message) => {
+    if (message.role === "user") last = message.content;
+    return message.role === "assistant" ? last : null;
+  });
+}
+
 /** Saved messages, then the question and answer currently streaming. */
-export function MessageList({
-  messages,
-  pendingQuestion,
-  answerSoFar,
-  sources,
-  progress,
-  isStreaming,
-}: Props) {
+export function MessageList(props: Props) {
+  const { conversationId, messages, pendingQuestion, answerSoFar, progress, isStreaming } = props;
   const { ref, onScroll } = useAutoScroll<HTMLDivElement>(
     `${messages.length}:${pendingQuestion ?? ""}:${answerSoFar.length}:${progress?.done ?? 0}`,
   );
+  const questions = questionsBefore(messages);
+  const lastAnswer = messages.at(-1)?.role === "assistant" ? messages.at(-1) : undefined;
+  const sourcesOf = (sources: Source[]) => (props.showSources ? sources : []);
 
   return (
     <div ref={ref} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <MessageBubble
             key={message.id}
             role={message.role}
             content={message.content}
-            sources={message.sources}
+            sources={sourcesOf(message.sources)}
+            actions={
+              <AnswerActions
+                answer={message.content}
+                question={questions[index] ?? null}
+                options={props.answerOptions}
+              />
+            }
+            footer={
+              props.showFollowUps &&
+              conversationId &&
+              message === lastAnswer &&
+              !pendingQuestion && (
+                <FollowUps
+                  conversationId={conversationId}
+                  answerId={message.id}
+                  onAsk={props.onAsk}
+                />
+              )
+            }
           />
         ))}
         {pendingQuestion && <MessageBubble role="user" content={pendingQuestion} />}
@@ -40,7 +72,7 @@ export function MessageList({
           <MessageBubble
             role="assistant"
             content={answerSoFar}
-            sources={sources}
+            sources={sourcesOf(props.sources)}
             progress={progress}
             isStreaming
           />

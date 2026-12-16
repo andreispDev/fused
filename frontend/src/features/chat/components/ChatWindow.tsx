@@ -9,7 +9,10 @@ import {
   QuickActions,
   useFileUpload,
 } from "../../files";
+import { useAnswerSettings } from "../hooks/useAnswerSettings";
 import { useChatStream } from "../hooks/useChatStream";
+import { useStopOnEscape } from "../hooks/useStopOnEscape";
+import { ChatChoicePicker } from "./ChatChoicePicker";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
 
@@ -54,7 +57,9 @@ export function ChatWindow() {
   const { activeId } = useActiveConversation();
   const { data } = useConversationDetail(activeId);
   const chat = useChatStream();
+  const view = useAnswerSettings();
   const upload = useFileUpload();
+  useStopOnEscape(chat.isStreaming, chat.stop);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = data?.messages ?? [];
   const pendingQuestion = chat.isActiveChat ? chat.pendingQuestion : null;
@@ -66,12 +71,22 @@ export function ChatWindow() {
         <EmptyChat onPick={chat.send} />
       ) : (
         <MessageList
+          conversationId={activeId}
           messages={messages}
           pendingQuestion={pendingQuestion}
-          answerSoFar={chat.answerSoFar}
+          // Streaming off: the dots stay until the whole answer is saved and shown.
+          answerSoFar={view.isLive ? chat.answerSoFar : ""}
           sources={chat.sources}
           progress={chat.progress}
           isStreaming={chat.isStreaming && chat.isActiveChat}
+          answerOptions={{
+            canSimplify: view.canSimplify && !chat.isStreaming,
+            canListen: view.canListen,
+            onSimpler: (question) => void chat.send(question, { simpler: true }),
+          }}
+          showSources={view.showSources}
+          showFollowUps={view.showFollowUps}
+          onAsk={(question) => void chat.send(question)}
         />
       )}
       {chat.error && chat.isActiveChat && (
@@ -99,7 +114,12 @@ export function ChatWindow() {
             />
           </>
         }
-        tools={<AttachButton onFile={upload.upload} disabled={upload.uploadingName !== null} />}
+        tools={
+          <>
+            <AttachButton onFile={upload.upload} disabled={upload.uploadingName !== null} />
+            <ChatChoicePicker />
+          </>
+        }
       />
     </FileDropzone>
   );

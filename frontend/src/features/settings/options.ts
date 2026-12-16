@@ -8,7 +8,7 @@ export const LEVEL_OPTIONS: { value: ExplanationLevel; label: string }[] = [
 ];
 
 export const THEME_OPTIONS: { value: ScenarioTheme; label: string }[] = [
-  { value: "auto", label: "Auto (best fit)" },
+  { value: "auto", label: "Auto" },
   { value: "basketball", label: "Basketball" },
   { value: "gaming", label: "Gaming" },
   { value: "cooking", label: "Cooking" },

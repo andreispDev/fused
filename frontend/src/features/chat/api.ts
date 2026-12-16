@@ -1,17 +1,32 @@
-import { postForStream } from "../../shared/lib/http";
+import { postForStream, sendJson } from "../../shared/lib/http";
 import { readSseMessages } from "../../shared/lib/sse";
-import type { ChatStreamEvent } from "../../shared/types/api";
+import type { ChatStreamEvent, FollowUps } from "../../shared/types/api";
+import type { ChatChoice } from "./chatChoicesStore";
 
-/** POST /api/chat and yield token / sources / done / error events as they arrive. */
+/** What to ask: the text, this chat's level/theme, and whether it is "Explain simpler". */
+export type ChatAsk = { message: string; choice: ChatChoice; simpler: boolean };
+
+/** POST /api/chat and yield token / sources / progress / done / error events as they arrive. */
 export async function* streamChat(
   conversationId: string,
-  message: string,
+  ask: ChatAsk,
   signal: AbortSignal,
 ): AsyncGenerator<ChatStreamEvent> {
-  const body = { conversation_id: conversationId, message };
+  const body = {
+    conversation_id: conversationId,
+    message: ask.message,
+    level: ask.choice.level ?? null,
+    theme: ask.choice.theme ?? null,
+    simpler: ask.simpler,
+  };
   const stream = await postForStream("/chat", body, signal);
   for await (const sse of readSseMessages(stream)) {
     const data = JSON.parse(sse.data) as object;
     yield { type: sse.event, ...data } as ChatStreamEvent;
   }
+}
+
+/** POST /api/chat/follow-ups: three "Ask next" questions for the latest answer. */
+export function getFollowUps(conversationId: string): Promise<FollowUps> {
+  return sendJson<FollowUps>("POST", "/chat/follow-ups", { conversation_id: conversationId });
 }

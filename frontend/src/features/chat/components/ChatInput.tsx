@@ -38,7 +38,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
         <div className="flex items-center justify-between gap-3 px-3 pb-3">
           <div className="flex min-w-0 items-center gap-3">
             {tools}
-            <p className="hidden text-xs text-fg-subtle sm:block">
+            <p className="hidden text-xs whitespace-nowrap text-fg-subtle 2xl:block">
               <kbd className="font-sans">Enter</kbd> to send ·{" "}
               <kbd className="font-sans">Shift + Enter</kbd> for a new line
             </p>

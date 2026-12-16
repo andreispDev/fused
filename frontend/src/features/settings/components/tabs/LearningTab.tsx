@@ -36,7 +36,7 @@ export function LearningTab({ learning, save }: Props) {
         value={learning.theme}
         options={THEME_OPTIONS}
         onChange={(theme) => save({ theme: theme as LearningSettings["theme"] })}
-        hint="Where the real-life examples come from."
+        hint="Where the real-life examples come from. Auto picks what fits best."
       />
       {learning.theme === "custom" && (
         <TextField

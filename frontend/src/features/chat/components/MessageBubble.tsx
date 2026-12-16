@@ -1,6 +1,6 @@
 import { Markdown } from "../../../shared/components/Markdown";
 import type { MessageRole, Progress, Source } from "../../../shared/types/api";
-import { CopyButton } from "./CopyButton";
+import type { ReactNode } from "react";
 import { ProgressLine } from "./ProgressLine";
 import { SourceList } from "./SourceList";
 
@@ -22,6 +22,10 @@ type Props = {
   /** Steps of a summary still being prepared (shown until the first words arrive). */
   progress?: Progress | null;
   isStreaming?: boolean;
+  /** Buttons under a finished answer. */
+  actions?: ReactNode;
+  /** Below the actions (e.g. "Ask next"). */
+  footer?: ReactNode;
 };
 
 function Waiting({ progress }: { progress: Progress | null }) {
@@ -35,6 +39,8 @@ export function MessageBubble({
   sources = [],
   progress = null,
   isStreaming = false,
+  actions,
+  footer,
 }: Props) {
   if (role === "user") {
     return (
@@ -48,11 +54,8 @@ export function MessageBubble({
     <article className="flex animate-enter flex-col gap-3">
       {content ? <Markdown text={content} /> : <Waiting progress={progress} />}
       {sources.length > 0 && <SourceList sources={sources} />}
-      {!isStreaming && content && (
-        <div className="-ml-2 flex animate-fade">
-          <CopyButton text={content} />
-        </div>
-      )}
+      {!isStreaming && content && actions}
+      {!isStreaming && footer}
     </article>
   );
 }

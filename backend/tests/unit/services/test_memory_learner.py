@@ -10,7 +10,12 @@ from app.prompts.builder import PromptBuilder
 from app.providers.crypto.aes_crypto import AesGcmCrypto
 from app.repositories.secret_repo import SqlSecretRepository
 from app.schemas.settings import ModelSettings
-from app.services.memory_learner import MemoryLearner, is_about_the_user, parse_facts
+from app.services.memory_learner import (
+    MemoryLearner,
+    is_about_the_user,
+    parse_facts,
+    with_stated_name,
+)
 from app.services.user_memory import UserMemory, clean_facts
 from app.services.vault import Vault
 from tests.fakes.fake_llm import FakeLLM
@@ -18,13 +23,35 @@ from tests.fakes.fake_llm import FakeLLM
 
 @pytest.mark.parametrize(
     "message",
-    ["I'm Andrei", "hi, my name is Andrei", "I am a nurse", "I live in Manila", "call me Dre"],
+    [
+        "I'm Andrei",
+        "hi, my name is Andrei",
+        "I am a nurse",
+        "I live in Manila",
+        "call me Dre",
+        "remember that my exam is on Friday",
+        "forget that I live in Manila",
+        "Ako si Andrei",
+        "nag-aaral ako ng nursing",
+        "tandaan mo na mahilig ako sa basketball",
+        "kalimutan mo yung trabaho ko",
+    ],
 )
 def test_messages_about_the_user_are_noticed(message: str) -> None:
     assert is_about_the_user(message)
 
 
-@pytest.mark.parametrize("message", ["How do I bake bread?", "I'm tired of math", "What is 2+2?"])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "How do I bake bread?",
+        "I'm tired of math",
+        "What is 2+2?",
+        "I have a question about fractions",
+        "I don't understand this",
+        "gusto ko malaman ang sagot",
+    ],
+)
 def test_ordinary_questions_are_not(message: str) -> None:
     assert not is_about_the_user(message)
 
@@ -70,3 +97,16 @@ async def test_a_failed_call_keeps_the_old_facts(sessions: SessionFactory) -> No
     await learner.learn("I'm Andrei", ModelSettings())
 
     assert store.facts() == ["The user likes chess."]
+
+
+def test_a_name_said_outright_is_kept_even_if_the_model_misses_it() -> None:
+    assert with_stated_name(["The user studies nursing."], "Ako si Andrei, nurse ako") == [
+        "The user's name is Andrei.",
+        "The user studies nursing.",
+    ]
+    assert with_stated_name(["The user's name is Andrei."], "call me Andrei") == [
+        "The user's name is Andrei."
+    ]
+    assert with_stated_name(["The user's name is Ben."], "my name is Dre") == [
+        "The user's name is Dre."
+    ]

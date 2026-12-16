@@ -108,12 +108,40 @@ export type DocumentSettings = {
   chunk_size: 500 | 800 | 1200;
 };
 
+/** schemas/settings.py GrammarSettings */
+export type GrammarSettings = {
+  enabled: boolean;
+  /** Wait this long after the last keystroke before checking (300–1500). */
+  delay_ms: number;
+  strictness: "basic" | "full";
+  english_variant: "us" | "uk" | "ph";
+};
+
 /** GET /api/settings (defaults come from the backend, never from the frontend). */
 export type UserSettings = {
   learning: LearningSettings;
   model: ModelSettings;
   document: DocumentSettings;
+  grammar: GrammarSettings;
 };
 
 /** PUT /api/settings body: any subset of any group. */
 export type SettingsUpdate = { [Group in keyof UserSettings]?: Partial<UserSettings[Group]> };
+
+/** One fix: replace text.slice(start, end) (=== original) with suggestion. */
+export type GrammarIssue = {
+  original: string;
+  suggestion: string;
+  reason: string;
+  start: number;
+  end: number;
+};
+
+/** POST /api/grammar/check. enabled=false: turned off, or not English (language says which).
+ * corrected=null with enabled=true: too short to check yet. */
+export type GrammarCheck = {
+  enabled: boolean;
+  language: string | null;
+  corrected: string | null;
+  issues: GrammarIssue[];
+};

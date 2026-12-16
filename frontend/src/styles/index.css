@@ -24,6 +24,8 @@
   --color-ring: light-dark(#71717a, #a1a1aa);
   --color-danger: light-dark(#dc2626, #f87171);
   --color-danger-soft: light-dark(#fef2f2, #2a1313);
+  --color-success: light-dark(#15803d, #4ade80);
+  --color-success-soft: light-dark(#f0fdf4, #0f2a18);
   --color-warning: light-dark(#b45309, #fbbf24);
   --color-warning-soft: light-dark(#fffbeb, #2a2110);
   --color-info: light-dark(#0369a1, #7dd3fc);

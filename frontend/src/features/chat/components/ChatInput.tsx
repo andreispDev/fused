@@ -20,7 +20,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above }: Props) 
   return (
     <form onSubmit={submit} className="px-4 pt-2 pb-4">
       {above && <div className="mx-auto mb-2 max-w-3xl empty:hidden">{above}</div>}
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-colors focus-within:border-border-strong">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-[border-color,box-shadow] duration-(--duration-base) focus-within:border-border-strong focus-within:shadow-md">
         <textarea
           aria-label="Message"
           value={draft}
@@ -41,7 +41,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above }: Props) 
           {isStreaming ? (
             <Button
               size="icon"
-              className="size-8 rounded-full"
+              className="size-8 animate-fade justify-center rounded-full"
               onClick={onStop}
               aria-label="Stop"
               title="Stop (Esc)"
@@ -52,7 +52,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above }: Props) 
             <Button
               type="submit"
               size="icon"
-              className="size-8 rounded-full"
+              className="size-8 animate-fade justify-center rounded-full"
               disabled={!draft.trim()}
               aria-label="Send"
               title="Send (Enter)"

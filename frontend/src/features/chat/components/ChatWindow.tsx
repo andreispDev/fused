@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { Banner } from "../../../shared/components/Banner";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
 import { ActiveFileChip, AttachButton, FileDropzone, useFileUpload } from "../../files";
@@ -5,13 +6,38 @@ import { useChatStream } from "../hooks/useChatStream";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
 
-function EmptyChat() {
+const STARTERS = [
+  "How does the internet work?",
+  "Explain photosynthesis simply",
+  "What is compound interest?",
+];
+
+/** First screen of a new chat, with a few questions to start from. */
+function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <h2 className="text-2xl font-semibold tracking-tight">What do you want to learn today?</h2>
-      <p className="max-w-md text-[15px] leading-relaxed text-fg-muted">
+    <div className="flex flex-1 animate-enter flex-col items-center justify-center gap-4 p-6 text-center">
+      <span className="grid size-12 place-items-center rounded-2xl border border-border bg-surface shadow-sm">
+        <Sparkles className="size-5 text-fg-muted" aria-hidden="true" />
+      </span>
+      <h2 className="text-2xl font-semibold tracking-tight text-balance">
+        What do you want to learn today?
+      </h2>
+      <p className="max-w-md text-[15px] leading-relaxed text-pretty text-fg-muted">
         Ask anything. You'll get a quick answer, a step-by-step explanation and a real-life example.
       </p>
+      <ul className="mt-2 flex flex-wrap justify-center gap-2">
+        {STARTERS.map((question) => (
+          <li key={question}>
+            <button
+              type="button"
+              onClick={() => onPick(question)}
+              className="h-8 rounded-full border border-border px-3.5 text-[13px] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
+            >
+              {question}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -29,7 +55,7 @@ export function ChatWindow() {
   return (
     <FileDropzone onFile={upload.upload}>
       {isEmpty ? (
-        <EmptyChat />
+        <EmptyChat onPick={chat.send} />
       ) : (
         <MessageList
           messages={messages}

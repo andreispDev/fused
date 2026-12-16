@@ -17,5 +17,12 @@ const SIZES = { md: "sm", sm: "xs", icon: "sm" } as const;
 
 /** The one button of the app: a Saas UI button with the app's variant names. */
 export function Button({ variant = "primary", size = "md", type = "button", ...props }: Props) {
-  return <UiButton type={type} variant={VARIANTS[variant]} size={SIZES[size]} {...props} />;
+  // Outlined buttons use the same border gray as fields and cards.
+  const outline =
+    variant === "secondary"
+      ? { borderColor: "border", _hover: { borderColor: "border.emphasized" } }
+      : {};
+  return (
+    <UiButton type={type} variant={VARIANTS[variant]} size={SIZES[size]} {...outline} {...props} />
+  );
 }

@@ -10,6 +10,17 @@
 @import "./markdown.css";
 @import "./motion.css";
 
+/* One border gray everywhere. Tailwind's reset makes an uncolored border use the text color
+   (black), so any border without its own color would stand out. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+}
+
 /* Design tokens. Every color has a light and a dark value; `color-scheme` picks one. */
 @theme {
   /* macOS look: San Francisco on a Mac, else Inter (bundled; the closest free match). */

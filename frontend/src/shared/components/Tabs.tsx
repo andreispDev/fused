@@ -74,7 +74,7 @@ export function Tabs({ label, tabs, orientation = "horizontal" }: Props) {
             >
               {Icon && (
                 <span
-                  className="grid size-[1.375rem] shrink-0 place-items-center rounded-[6px] text-white shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.1)]"
+                  className="grid size-[1.375rem] shrink-0 place-items-center rounded-[6px] text-tile-fg shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.1)]"
                   style={{ background: tab.tint ?? "var(--color-tile-gray)" }}
                 >
                   <Icon className="size-3.5" aria-hidden="true" />

@@ -138,40 +138,36 @@
   margin-top: 0.5rem;
 }
 
-/* Syntax colors (rehype-highlight classes), light and dark. */
+/* Code in grays only: comments faded and italic, keywords bold, strings a shade lighter. */
 .hljs-comment,
 .hljs-quote {
-  color: light-dark(#6a737d, #8b949e);
+  color: var(--color-fg-subtle);
   font-style: italic;
 }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal,
-.hljs-type {
-  color: light-dark(#cf222e, #ff7b72);
+.hljs-type,
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title {
+  color: var(--color-fg);
+  font-weight: 600;
 }
 .hljs-string,
 .hljs-regexp,
-.hljs-addition {
-  color: light-dark(#0a3069, #a5d6ff);
-}
+.hljs-addition,
 .hljs-number,
 .hljs-built_in,
 .hljs-attr,
 .hljs-variable,
-.hljs-template-variable {
-  color: light-dark(#0550ae, #79c0ff);
-}
-.hljs-title,
-.hljs-section,
-.hljs-function .hljs-title {
-  color: light-dark(#8250df, #d2a8ff);
-}
+.hljs-template-variable,
 .hljs-meta,
 .hljs-symbol,
 .hljs-bullet {
-  color: light-dark(#953800, #ffa657);
+  color: var(--color-fg-muted);
 }
 .hljs-deletion {
-  color: light-dark(#82071e, #ffa198);
+  color: var(--color-fg-subtle);
+  text-decoration: line-through;
 }

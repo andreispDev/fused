@@ -10,7 +10,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     "bg-primary text-primary-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.15)] hover:brightness-110 disabled:opacity-40",
   secondary: "bg-control text-fg shadow-mac hover:bg-control-hover disabled:opacity-50",
   danger:
-    "bg-danger text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.15)] hover:brightness-110",
+    "bg-danger text-primary-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.15)] hover:brightness-110",
   ghost: "text-fg-muted hover:bg-muted hover:text-fg",
 };
 

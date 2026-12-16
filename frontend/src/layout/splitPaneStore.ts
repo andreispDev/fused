@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
-// The chat gets most of the room; the grammar pane starts at about 38% so its cards breathe.
-export const DEFAULT_LEFT_PERCENT = 62;
+// Window split: sidebar 30%, chat 40%, grammar 30%. The sidebar takes its 30% first, so the
+// chat is 40 / 70 of the remaining room (about 57%) and the grammar pane the rest.
+export const DEFAULT_LEFT_PERCENT = 57;
 export const MIN_LEFT_PERCENT = 45;
 export const MAX_LEFT_PERCENT = 78;
 

@@ -66,6 +66,7 @@ from app.services.cloud_key_service import CloudKeyService
 from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
 from app.services.document_answerer import DocumentAnswerer
+from app.services.explain_service import ExplainService
 from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService
@@ -114,6 +115,7 @@ class Container:
     grammar: GrammarService
     rewrites: RewriteService
     follow_ups: FollowUpService
+    explain: ExplainService
     maintenance: FileMaintenance
     usage: UsageStatsService
     system: SystemStatusService
@@ -202,6 +204,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
             providers.detector, llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
         follow_ups=FollowUpService(llm, history, settings, prompts),
+        explain=ExplainService(llm, settings, prompts),
         maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
         usage=UsageStatsService(
             SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
@@ -280,6 +283,11 @@ def get_cloud_key_service(container: ContainerDep) -> CloudKeyService:
 def get_user_memory(container: ContainerDep) -> UserMemory:
     """FastAPI dependency for UserMemory."""
     return container.memory
+
+
+def get_explain_service(container: ContainerDep) -> ExplainService:
+    """FastAPI dependency for ExplainService."""
+    return container.explain
 
 
 def get_search_service(container: ContainerDep) -> SearchService:

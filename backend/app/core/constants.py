@@ -148,6 +148,12 @@ UNSUPPORTED_NOTE_TITLE = (
 UNSUPPORTED_NUMBER_LINE = "> - Number: **{number}**"
 UNSUPPORTED_CLAIM_LINE = '> - "{sentence}"'
 
+# "Explain this": a word or phrase the user highlighted, explained in a small window
+EXPLAIN_TERM_MAX_CHARS = 120
+EXPLAIN_CONTEXT_MAX_CHARS = 600
+EXPLAIN_TEMPERATURE = 0.3
+EXPLAIN_MAX_TOKENS = 450
+
 # Search in chats
 SEARCH_MIN_CHARS = 2
 SEARCH_MAX_CHARS = 200

@@ -51,6 +51,7 @@ from app.prompts.document import (
     PASSAGE_BLOCK,
     PASSAGE_SEPARATOR,
 )
+from app.prompts.explain import EXPLAIN_SYSTEM, EXPLAIN_USER
 from app.prompts.follow_ups import FOLLOW_UPS_SCOPE, FOLLOW_UPS_SYSTEM, FOLLOW_UPS_USER
 from app.prompts.general import DATE_NOTE, FRESHNESS_NOTE, GENERAL_INTRO
 from app.prompts.grammar import (
@@ -157,6 +158,14 @@ class PromptBuilder:
         if note and history:
             history = [*history[:-1], replace(history[-1], content=history[-1].content + note)]
         return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
+
+    def explain_term(self, term: str, context: str, learning: LearningSettings) -> list[ChatTurn]:
+        """Ask for a short explanation of a highlighted word, in the user's level and language."""
+        system = EXPLAIN_SYSTEM.format(
+            level=LEVEL_TEXT[learning.level], language=LANGUAGE_TEXT[learning.answer_language]
+        )
+        user = EXPLAIN_USER.format(term=term, context=context or term)
+        return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user)]
 
     def memory_update(self, facts: list[str], message: str) -> list[ChatTurn]:
         """Ask for the updated list of facts about the user after their new message."""

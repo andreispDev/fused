@@ -1,4 +1,5 @@
 import type { Message, Progress, Source } from "../../../shared/types/api";
+import { ExplainSelection } from "../../explain";
 import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useJumpToTarget } from "../hooks/useJumpToTarget";
 import { findRepeats } from "../explainedAgain";
@@ -118,6 +119,7 @@ export function MessageList(props: Props) {
           />
         )}
       </div>
+      <ExplainSelection container={ref} />
     </div>
   );
 }

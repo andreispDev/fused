@@ -49,6 +49,7 @@ export function MessageBubble({
     return (
       <div
         id={anchorId}
+        data-explainable
         className="ml-auto max-w-[80%] animate-enter rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-[0.9375rem] leading-relaxed whitespace-pre-wrap"
       >
         {content}
@@ -58,7 +59,13 @@ export function MessageBubble({
 
   return (
     <article id={anchorId} className="flex animate-enter flex-col gap-3">
-      {content ? <Markdown text={content} /> : <Waiting progress={progress} />}
+      {content ? (
+        <div data-explainable>
+          <Markdown text={content} />
+        </div>
+      ) : (
+        <Waiting progress={progress} />
+      )}
       {sources.length > 0 && <SourceList sources={sources} />}
       {!isStreaming && content && actions}
       {!isStreaming && footer}

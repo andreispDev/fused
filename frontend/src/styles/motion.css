@@ -128,3 +128,49 @@
 article.message-flash {
   border-radius: 0.5rem;
 }
+
+/* Loading lines (the "Explain" window): a soft light sweeps across. */
+.skeleton {
+  display: block;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06)) 50%,
+      transparent 100%
+    )
+    var(--color-muted);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* The "Explain" button pops up over a highlight. */
+.explain-pop {
+  animation: pop var(--duration-base) var(--ease-out) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+}

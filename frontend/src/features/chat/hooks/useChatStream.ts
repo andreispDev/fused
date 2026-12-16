@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { isAbortError } from "../../../shared/lib/http";
+import { ApiError, isAbortError } from "../../../shared/lib/http";
 import type { Progress, Source } from "../../../shared/types/api";
 import {
   conversationKeys,
@@ -36,9 +36,15 @@ const IDLE: ChatStreamState = {
 };
 
 const MISSING_CHAT_MESSAGE = "That chat was deleted. Send your message again to start a new chat.";
+const LOST_CONNECTION_MESSAGE =
+  "The connection to the server was lost before the answer finished. " +
+  "What arrived is saved. Ask again to get the rest.";
 
 function errorText(error: unknown): string {
   if (isConversationMissing(error)) return MISSING_CHAT_MESSAGE;
+  if (error instanceof ApiError) return error.message;
+  // fetch's reader throws a plain TypeError when the stream breaks (server stopped, sleep).
+  if (error instanceof TypeError) return LOST_CONNECTION_MESSAGE;
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
@@ -48,7 +54,9 @@ async function readAnswer(
   signal: AbortSignal,
   setState: Dispatch<SetStateAction<ChatStreamState>>,
 ) {
+  let isFinished = false; // a stream that ends without `done` or `error` was cut off
   for await (const event of streamChat(conversationId, ask, signal)) {
+    if (event.type === "done" || event.type === "error") isFinished = true;
     if (event.type === "token") {
       setState((s) => ({ ...s, answerSoFar: s.answerSoFar + event.text }));
     } else if (event.type === "progress") {
@@ -60,6 +68,7 @@ async function readAnswer(
       setState((s) => ({ ...s, error: event.message }));
     }
   }
+  if (!isFinished && !signal.aborted) throw new Error(LOST_CONNECTION_MESSAGE);
 }
 
 /** Send a message, stream the answer, stop it, then reload the saved history. */

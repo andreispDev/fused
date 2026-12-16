@@ -1,5 +1,6 @@
-import { Sparkles } from "lucide-react";
+import { Paperclip, Sparkles } from "lucide-react";
 import { Banner } from "../../../shared/components/Banner";
+import { CodeText } from "../../../shared/components/CodeText";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
 import { useRef, type ReactNode } from "react";
 import {
@@ -48,6 +49,10 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
           </li>
         ))}
       </ul>
+      <p className="mt-6 flex max-w-md items-center justify-center gap-2 text-[0.8125rem] text-fg-subtle">
+        <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
+        Import a file to chat with it (PDF, Word, Excel or text).
+      </p>
     </div>
   );
 }
@@ -97,7 +102,7 @@ export function ChatWindow({ answerExtra }: Props) {
       )}
       {chat.error && chat.isActiveChat && (
         <Banner tone="error" className="mx-auto w-full max-w-3xl rounded-xl">
-          {chat.error}
+          <CodeText text={chat.error} />
         </Banner>
       )}
       {upload.error && (

@@ -39,6 +39,7 @@ plugins = ["pydantic.mypy"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+python_files = ["test_*.py", "eval_*.py"]  # eval_*.py: live evals, run with -m live
 pythonpath = ["."]
 markers = ["live: needs a running Ollama (run with `pytest -m live`)"]
 addopts = "-m 'not live'"

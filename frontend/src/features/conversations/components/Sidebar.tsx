@@ -1,6 +1,7 @@
 import { SquarePen, TrainFront } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../shared/components/Button";
+import { ConfirmDialog } from "../../../shared/components/ConfirmDialog";
 import { useActiveConversation } from "../activeConversationStore";
 import { useConversationList, useDeleteConversation } from "../hooks/useConversations";
 import { ConversationItem } from "./ConversationItem";
@@ -11,7 +12,7 @@ type Props = { footer?: ReactNode };
 export function Sidebar({ footer }: Props) {
   const { data: conversations = [], isPending } = useConversationList();
   const { activeId, setActiveId } = useActiveConversation();
-  const deleteWithConfirm = useDeleteConversation();
+  const deletion = useDeleteConversation();
 
   return (
     <nav
@@ -45,11 +46,18 @@ export function Sidebar({ footer }: Props) {
             title={conversation.title}
             isActive={conversation.id === activeId}
             onSelect={() => setActiveId(conversation.id)}
-            onDelete={() => deleteWithConfirm(conversation)}
+            onDelete={() => deletion.ask(conversation)}
           />
         ))}
       </ul>
       {footer && <div className="border-t border-border p-3">{footer}</div>}
+      <ConfirmDialog
+        title="Delete chat?"
+        message={`"${deletion.target?.title ?? ""}" and its messages and file will be deleted. This can't be undone.`}
+        isOpen={deletion.isOpen}
+        onConfirm={deletion.confirm}
+        onCancel={deletion.cancel}
+      />
     </nav>
   );
 }

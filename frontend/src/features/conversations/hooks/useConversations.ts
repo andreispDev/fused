@@ -1,5 +1,5 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ApiError } from "../../../shared/lib/http";
 import type { Conversation } from "../../../shared/types/api";
 import { useActiveConversation } from "../activeConversationStore";
@@ -43,10 +43,13 @@ export function useCreateConversation() {
   });
 }
 
-/** Ask, then delete a conversation; closes it if it was open. */
+/** Ask in a modal, then delete a conversation; closes it if it was open. */
 export function useDeleteConversation() {
   const queryClient = useQueryClient();
   const { activeId, setActiveId } = useActiveConversation();
+  // The target stays set while the modal fades out, so its text doesn't change mid-animation.
+  const [target, setTarget] = useState<Conversation | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const mutation = useMutation({
     mutationFn: deleteConversation,
     onSuccess: (_result, id) => {
@@ -55,9 +58,17 @@ export function useDeleteConversation() {
       return queryClient.invalidateQueries({ queryKey: conversationKeys.list });
     },
   });
-  return (conversation: Conversation) => {
-    if (window.confirm(`Delete "${conversation.title}"? This cannot be undone.`)) {
-      mutation.mutate(conversation.id);
-    }
+  return {
+    target,
+    isOpen,
+    ask: (conversation: Conversation) => {
+      setTarget(conversation);
+      setIsOpen(true);
+    },
+    cancel: () => setIsOpen(false),
+    confirm: () => {
+      if (target) mutation.mutate(target.id);
+      setIsOpen(false);
+    },
   };
 }

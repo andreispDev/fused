@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../../../shared/components/Button";
+import { ConfirmDialog } from "../../../../shared/components/ConfirmDialog";
 
 type Props = {
   label: string;
@@ -11,7 +12,7 @@ type Props = {
   error: string | null;
 };
 
-/** A destructive button that asks once more, in place, before it acts. */
+/** A destructive button that asks in a modal before it acts. */
 export function ConfirmAction(props: Props) {
   const { label, description, confirmText, onConfirm, isPending, done, error } = props;
   const [isAsking, setIsAsking] = useState(false);
@@ -22,33 +23,21 @@ export function ConfirmAction(props: Props) {
           <p className="text-sm font-medium">{label}</p>
           <p className="text-xs leading-relaxed text-fg-subtle">{description}</p>
         </div>
-        {!isAsking && (
-          <Button variant="secondary" size="sm" onClick={() => setIsAsking(true)}>
-            {label}
-          </Button>
-        )}
+        <Button variant="secondary" size="sm" onClick={() => setIsAsking(true)}>
+          {label}
+        </Button>
       </div>
-      {isAsking && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-danger">{confirmText}</p>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setIsAsking(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              disabled={isPending}
-              onClick={() => {
-                onConfirm();
-                setIsAsking(false);
-              }}
-            >
-              Delete
-            </Button>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        title={`${label}?`}
+        message={confirmText}
+        isOpen={isAsking}
+        isPending={isPending}
+        onCancel={() => setIsAsking(false)}
+        onConfirm={() => {
+          onConfirm();
+          setIsAsking(false);
+        }}
+      />
       {(done || error) && (
         <p role="status" className={error ? "text-sm text-danger" : "text-sm text-fg-muted"}>
           {error ?? done}

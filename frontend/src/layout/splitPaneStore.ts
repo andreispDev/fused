@@ -1,8 +1,9 @@
 import { create } from "zustand";
 
-export const DEFAULT_LEFT_PERCENT = 65;
-export const MIN_LEFT_PERCENT = 40;
-export const MAX_LEFT_PERCENT = 80;
+// The chat gets most of the room; the grammar pane starts at about 38% so its cards breathe.
+export const DEFAULT_LEFT_PERCENT = 62;
+export const MIN_LEFT_PERCENT = 45;
+export const MAX_LEFT_PERCENT = 78;
 
 /** Keep the chat pane between the min and max width. */
 export function clampLeftPercent(percent: number): number {

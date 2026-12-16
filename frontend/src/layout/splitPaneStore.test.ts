@@ -11,8 +11,8 @@ describe("splitPaneStore", () => {
     useSplitPaneStore.setState({ leftPercent: DEFAULT_LEFT_PERCENT, isRightCollapsed: false });
   });
 
-  it("starts with chat at about 65%", () => {
-    expect(useSplitPaneStore.getState().leftPercent).toBe(65);
+  it("starts with chat at about 62%", () => {
+    expect(useSplitPaneStore.getState().leftPercent).toBe(62);
   });
 
   it("never lets the chat pane go below the minimum or above the maximum", () => {

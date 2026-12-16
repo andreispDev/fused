@@ -26,7 +26,7 @@ const PANES_FIT = "(min-width: 60rem)";
 function ChatColumn({ menu }: { menu: ReactNode }) {
   return (
     <>
-      <div className="flex h-14 shrink-0 items-center gap-2 px-3">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-4 lg:px-6">
         {menu}
         <ModelBadge />
         <ModeBadge />

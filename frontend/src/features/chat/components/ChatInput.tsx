@@ -24,7 +24,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
   });
 
   return (
-    <form onSubmit={submit} className="px-4 pt-2 pb-4">
+    <form onSubmit={submit} className="px-5 pt-2 pb-4 lg:px-8">
       {above && (
         <div className="mx-auto mb-2 flex max-w-3xl flex-col gap-2 empty:hidden">{above}</div>
       )}

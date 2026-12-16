@@ -38,7 +38,11 @@ export function MessageList(props: Props) {
   const sourcesOf = (sources: Source[]) => (props.showSources ? sources : []);
 
   return (
-    <div ref={ref} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
+    <div
+      ref={ref}
+      onScroll={onScroll}
+      className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-8 lg:px-8"
+    >
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         {messages.map((message, index) => (
           <MessageBubble

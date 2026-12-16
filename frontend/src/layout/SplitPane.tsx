@@ -41,7 +41,7 @@ export function SplitPane({ left, right, rightLabel }: Props) {
             className="relative w-px shrink-0 cursor-col-resize bg-border transition-colors before:absolute before:inset-y-0 before:-right-1.5 before:-left-1.5 before:content-[''] hover:bg-border-strong focus-visible:bg-ring focus-visible:outline-none"
           />
           <section className="flex min-w-0 flex-1 animate-fade flex-col bg-surface">
-            <div className="flex h-14 shrink-0 items-center justify-between px-4">
+            <div className="flex h-14 shrink-0 items-center justify-between px-5">
               <h2 className="text-sm font-medium">{rightLabel}</h2>
               <IconButton
                 icon={PanelRightClose}

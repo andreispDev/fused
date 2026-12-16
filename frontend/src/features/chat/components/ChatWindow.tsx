@@ -13,6 +13,7 @@ import {
 import { useAnswerSettings } from "../hooks/useAnswerSettings";
 import { useChatStream } from "../hooks/useChatStream";
 import { useStopOnEscape } from "../hooks/useStopOnEscape";
+import { notYetSaved } from "../pendingQuestion";
 import { ChatChoicePicker } from "./ChatChoicePicker";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
@@ -72,7 +73,7 @@ export function ChatWindow({ answerExtra }: Props) {
   useStopOnEscape(chat.isStreaming, chat.stop);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = data?.messages ?? [];
-  const pendingQuestion = chat.isActiveChat ? chat.pendingQuestion : null;
+  const pendingQuestion = notYetSaved(messages, chat.isActiveChat ? chat.pendingQuestion : null);
   const isEmpty = messages.length === 0 && !pendingQuestion;
 
   return (

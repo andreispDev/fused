@@ -23,6 +23,13 @@ export function Button({ variant = "primary", size = "md", type = "button", ...p
       ? { borderColor: "border", _hover: { borderColor: "border.emphasized" } }
       : {};
   return (
-    <UiButton type={type} variant={VARIANTS[variant]} size={SIZES[size]} {...outline} {...props} />
+    <UiButton
+      type={type}
+      variant={VARIANTS[variant]}
+      size={SIZES[size]}
+      colorPalette={variant === "danger" ? "error" : undefined}
+      {...outline}
+      {...props}
+    />
   );
 }

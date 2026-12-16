@@ -16,10 +16,29 @@ const grayPalette = {
   border: token("--color-border-strong"),
 };
 
-const STATES = ["error", "warning", "success", "info", "destructive"] as const;
-const each = <T>(value: T) => Object.fromEntries(STATES.map((state) => [state, value]));
+/** A status palette (red, green or amber) from the app's status colors. */
+const statusPalette = (name: "danger" | "success" | "warning") => ({
+  solid: token(`--color-${name}`),
+  contrast: token("--color-danger-fg"),
+  fg: token(`--color-${name}`),
+  muted: token(`--color-${name}-soft`),
+  subtle: token(`--color-${name}-soft`),
+  emphasized: token(`--color-${name}-soft`),
+  focusRing: token(`--color-${name}`),
+  border: token(`--color-${name}`),
+});
 
-/** Saas UI's preset, recolored to the app's black, white and gray (no hue anywhere). */
+/** Saas UI's state names, matched to the app's status colors (info stays gray). */
+const STATUS = {
+  error: "danger",
+  destructive: "danger",
+  success: "success",
+  warning: "warning",
+} as const;
+const byState = <T>(make: (name: "danger" | "success" | "warning") => T) =>
+  Object.fromEntries(Object.entries(STATUS).map(([state, name]) => [state, make(name)]));
+
+/** Saas UI's preset, recolored to the app's grays, plus red, green and amber for status. */
 const grayscale = defineConfig({
   // Tailwind's reset already runs; a second one would fight it.
   preflight: false,
@@ -39,7 +58,8 @@ const grayscale = defineConfig({
           subtle: token("--color-surface"),
           emphasized: token("--color-border"),
           inverted: token("--color-fg"),
-          ...each(token("--color-muted")),
+          info: token("--color-muted"),
+          ...byState((name) => token(`--color-${name}-soft`)),
         },
         fg: {
           DEFAULT: token("--color-fg"),
@@ -47,7 +67,8 @@ const grayscale = defineConfig({
           subtle: token("--color-fg-subtle"),
           emphasized: token("--color-fg"),
           inverted: token("--color-bg"),
-          ...each(token("--color-fg")),
+          info: token("--color-fg"),
+          ...byState((name) => token(`--color-${name}`)),
         },
         border: {
           DEFAULT: token("--color-border"),
@@ -55,11 +76,13 @@ const grayscale = defineConfig({
           subtle: token("--color-border"),
           emphasized: token("--color-border-strong"),
           inverted: token("--color-fg"),
-          ...each(token("--color-border-strong")),
+          info: token("--color-border-strong"),
+          ...byState((name) => token(`--color-${name}`)),
         },
         accent: grayPalette,
         gray: grayPalette,
-        ...each(grayPalette),
+        info: grayPalette,
+        ...byState(statusPalette),
       },
     },
   },

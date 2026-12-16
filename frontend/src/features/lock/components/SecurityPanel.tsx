@@ -91,7 +91,10 @@ function LockOn() {
 function Intro({ on }: { on: boolean }) {
   return (
     <div className="flex gap-3 rounded-xl bg-muted/50 p-4 text-sm leading-relaxed text-fg-muted">
-      <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <ShieldCheck
+        className={on ? "mt-0.5 size-4 shrink-0 text-success" : "mt-0.5 size-4 shrink-0"}
+        aria-hidden="true"
+      />
       <p>
         {on
           ? "The lock is on. Your chat titles and messages are encrypted on this computer, and the app asks for your PIN when it starts and after 15 minutes without use."

@@ -60,7 +60,9 @@ function FolderChoice({ icon: Icon, label, isCurrent, onClick }: ChoiceProps) {
       >
         <Icon className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
         <span className="flex-1 truncate">{label}</span>
-        {isCurrent && <Check className="size-4 shrink-0" aria-label="Current folder" />}
+        {isCurrent && (
+          <Check className="size-4 shrink-0 text-success" aria-label="Current folder" />
+        )}
       </button>
     </li>
   );

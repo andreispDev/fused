@@ -24,7 +24,7 @@ export function IssueCard({ issue, text, canApply, onApply }: Props) {
       {onApply && (
         <div className="flex justify-end">
           <Button variant="secondary" size="sm" onClick={onApply} disabled={!canApply}>
-            <Check className="size-3.5" aria-hidden="true" />
+            <Check className="size-3.5 text-success" aria-hidden="true" />
             Apply
           </Button>
         </div>

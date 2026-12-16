@@ -208,7 +208,8 @@ train-of-thoughts/
 - Components only render. Data fetching and logic go in hooks; HTTP calls go in `api.ts`.
 - UI controls (buttons, dialogs, switches, tabs, menus, inputs) are Saas UI / Chakra components,
   wrapped once in `shared/components/`. Their grayscale theme is `shared/components/setup/system.ts`
-  (black, white and gray only). Tailwind is for layout and small touches.
+  (black, white and gray, plus red / green / amber for delete, done and warning states only).
+  Icons are plain: no colored or gray squares behind them. Tailwind is for layout and small touches.
 
 ---
 

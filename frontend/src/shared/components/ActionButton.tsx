@@ -27,7 +27,11 @@ export function ActionButton({ icon: Icon, label, onClick, pressed, highlight }:
       onClick={onClick}
       aria-pressed={pressed}
     >
-      <Icon key={label} className={highlight ? "size-3.5 animate-enter" : "size-3.5"} aria-hidden />
+      <Icon
+        key={label}
+        className={highlight ? "size-3.5 animate-enter text-success" : "size-3.5"}
+        aria-hidden
+      />
       {label}
     </Button>
   );

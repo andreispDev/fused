@@ -1,0 +1,40 @@
+/* The window's first page, shown while the local server starts (a second or two). */
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: light-dark(#fafafa, #0a0a0a);
+  color: light-dark(#18181b, #fafafa);
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+main {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  padding: 2rem;
+  text-align: center;
+}
+.logo {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: url("logo.svg") center / 60% no-repeat #18181b;
+}
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  color: light-dark(#52525b, #a1a1aa);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+p.error {
+  color: light-dark(#b91c1c, #f87171);
+}

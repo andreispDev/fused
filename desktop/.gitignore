@@ -1,0 +1,4 @@
+# Build output (PyInstaller bundle, Rust target, installer)
+build/
+src-tauri/target/
+src-tauri/gen/

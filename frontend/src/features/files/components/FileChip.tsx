@@ -1,4 +1,5 @@
-﻿import { CircleAlert, FileText, Loader2, X } from "lucide-react";
+import { CircleAlert, FileText, LoaderCircle, X } from "lucide-react";
+import { IconButton } from "../../../shared/components/IconButton";
 import { cn } from "../../../shared/lib/cn";
 import type { FileInfo } from "../../../shared/types/api";
 import { isFinished } from "../fileStatus";
@@ -26,24 +27,24 @@ function statusText(file: FileInfo | null): string {
 export function FileChip({ name, file, onRemove }: Props) {
   const isError = file?.status === "error";
   const isBusy = !isFinished(file?.status);
-  const Icon = isError ? CircleAlert : isBusy ? Loader2 : FileText;
+  const Icon = isError ? CircleAlert : isBusy ? LoaderCircle : FileText;
 
   return (
     <div
       role="status"
       className={cn(
-        "flex max-w-full items-center gap-3 rounded-xl border px-3 py-2",
+        "flex max-w-full animate-enter items-center gap-3 rounded-xl border px-3 py-2 transition-colors",
         isError ? "border-danger/40 bg-danger-soft" : "border-border bg-surface",
       )}
     >
-      <Icon
+      <span
         className={cn(
-          "size-4 shrink-0",
-          isBusy && "animate-spin",
-          isError ? "text-danger" : "text-fg-muted",
+          "grid size-8 shrink-0 place-items-center rounded-lg",
+          isError ? "bg-danger/10 text-danger" : "bg-muted text-fg-muted",
         )}
-        aria-hidden="true"
-      />
+      >
+        <Icon className={cn("size-4", isBusy && "animate-spin")} aria-hidden="true" />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium" title={name}>
           {name}
@@ -52,17 +53,7 @@ export function FileChip({ name, file, onRemove }: Props) {
           {statusText(file)}
         </p>
       </div>
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Remove ${name}`}
-          title="Remove the file (back to General mode)"
-          className="rounded-md p-1 text-fg-subtle hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <X className="size-3.5" aria-hidden="true" />
-        </button>
-      )}
+      {onRemove && <IconButton icon={X} label={`Remove ${name}`} size="sm" onClick={onRemove} />}
     </div>
   );
 }

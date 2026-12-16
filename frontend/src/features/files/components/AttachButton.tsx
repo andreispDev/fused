@@ -1,4 +1,4 @@
-﻿import { Paperclip } from "lucide-react";
+import { Paperclip } from "lucide-react";
 import { useRef } from "react";
 import { ACCEPTED_FILE_TYPES } from "../fileStatus";
 
@@ -14,7 +14,7 @@ export function AttachButton({ onFile, disabled = false }: Props) {
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
         title="Attach a file (PDF, Word, text, CSV, Excel)"
-        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-[13px] text-fg-muted transition-colors hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-[13px] text-fg-muted transition-[background-color,color,scale] hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95 disabled:pointer-events-none disabled:opacity-50"
       >
         <Paperclip className="size-3.5" aria-hidden="true" />
         Attach

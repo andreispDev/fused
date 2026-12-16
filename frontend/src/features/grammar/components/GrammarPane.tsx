@@ -4,7 +4,9 @@ import { SpellCheck } from "lucide-react";
 export function GrammarPane() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <SpellCheck className="size-5 text-fg-subtle" aria-hidden="true" />
+      <span className="grid size-11 place-items-center rounded-xl border border-border bg-elevated">
+        <SpellCheck className="size-5 text-fg-subtle" aria-hidden="true" />
+      </span>
       <p className="max-w-56 text-sm leading-relaxed text-fg-muted">
         Grammar suggestions for English text will appear here.
       </p>

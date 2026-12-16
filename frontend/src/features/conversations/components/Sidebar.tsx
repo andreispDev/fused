@@ -1,4 +1,4 @@
-import { Plus, TrainFront } from "lucide-react";
+import { SquarePen, TrainFront } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../shared/components/Button";
 import { useActiveConversation } from "../activeConversationStore";
@@ -18,8 +18,10 @@ export function Sidebar({ footer }: Props) {
       aria-label="Conversations"
       className="flex w-64 shrink-0 flex-col border-r border-border bg-surface"
     >
-      <div className="flex h-14 items-center gap-2 px-5">
-        <TrainFront className="size-4.5" aria-hidden="true" />
+      <div className="flex h-14 items-center gap-2.5 px-4">
+        <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-fg">
+          <TrainFront className="size-4" aria-hidden="true" />
+        </span>
         <span className="text-[15px] font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="px-3 pb-4">
@@ -28,13 +30,13 @@ export function Sidebar({ footer }: Props) {
           className="w-full justify-center"
           onClick={() => setActiveId(null)}
         >
-          <Plus className="size-4" aria-hidden="true" />
+          <SquarePen className="size-4" aria-hidden="true" />
           New chat
         </Button>
       </div>
-      <h2 className="px-5 pb-2 text-xs font-medium text-fg-subtle">Recent</h2>
+      <h2 className="px-6 pb-2 text-xs font-medium text-fg-subtle">Recent</h2>
       {!isPending && conversations.length === 0 && (
-        <p className="px-5 text-sm text-fg-subtle">No chats yet.</p>
+        <p className="animate-fade px-6 text-sm text-fg-subtle">No chats yet.</p>
       )}
       <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
         {conversations.map((conversation) => (

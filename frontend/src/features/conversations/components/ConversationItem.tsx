@@ -32,7 +32,7 @@ export function ConversationItem(props: Props) {
   return (
     <li
       className={cn(
-        "group relative flex animate-enter items-center rounded-[8px] transition-[background-color,color] duration-150",
+        "group relative flex animate-enter items-center rounded-lg transition-[background-color,color] duration-150",
         isActive ? "bg-primary-soft text-fg" : "text-fg-muted hover:bg-muted hover:text-fg",
       )}
     >
@@ -55,7 +55,7 @@ export function ConversationItem(props: Props) {
           onClick={onSelect}
           onDoubleClick={() => setIsRenaming(true)}
           aria-current={isActive ? "page" : undefined}
-          className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
           title={conversation.title}
         >
           {conversation.pinned ? (

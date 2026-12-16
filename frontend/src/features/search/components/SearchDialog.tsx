@@ -7,6 +7,7 @@ import { useActiveConversation } from "../../conversations";
 import { MIN_QUERY_CHARS, useMessageSearch } from "../hooks/useMessageSearch";
 import { useSearchDialog } from "../searchDialogStore";
 import { SearchHitButton } from "./SearchHitButton";
+import { TextInput } from "../../../shared/components/TextInput";
 
 type Scope = "all" | "this";
 
@@ -48,14 +49,14 @@ export function SearchDialog() {
   return (
     <Dialog title="Search chats" isOpen={isOpen} onClose={close}>
       <div className="flex flex-col gap-4">
-        <input
+        <TextInput
           type="search"
           data-initial-focus
           aria-label="Search words"
           placeholder="Words to find…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-10 rounded-lg border border-border bg-bg px-3 text-sm placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+          size="md"
         />
         {activeId && (
           <SegmentedControl

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { PIN_MAX } from "../lib/pin";
+import { TextInput } from "../../../shared/components/TextInput";
 
 type Props = {
   label: string;
@@ -16,7 +17,7 @@ export function PinField({ label, value, onChange, autoFocus }: Props) {
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
+      <TextInput
         id={id}
         type="password"
         inputMode="numeric"
@@ -25,7 +26,8 @@ export function PinField({ label, value, onChange, autoFocus }: Props) {
         maxLength={PIN_MAX}
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-        className="h-10 rounded-lg border border-border bg-elevated px-3 text-base tracking-[0.3em] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        size="md"
+        letterSpacing="0.3em"
       />
     </div>
   );

@@ -17,7 +17,7 @@ export function ConfirmAction(props: Props) {
   const { label, description, confirmText, onConfirm, isPending, done, error } = props;
   const [isAsking, setIsAsking] = useState(false);
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{label}</p>

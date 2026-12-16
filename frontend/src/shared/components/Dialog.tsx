@@ -24,9 +24,10 @@ export function Dialog({ title, isOpen, onClose, children, size = "default" }: P
       placement="center"
       motionPreset="scale"
       scrollBehavior="inside"
-      // A dialog can name a safer first control (e.g. Cancel) with data-initial-focus.
+      // Focus a control named with data-initial-focus (e.g. Cancel), else the window itself,
+      // so opening a dialog does not draw a focus ring on its first control.
       initialFocusEl={() =>
-        contentRef.current?.querySelector<HTMLElement>("[data-initial-focus]") ?? null
+        contentRef.current?.querySelector<HTMLElement>("[data-initial-focus]") ?? contentRef.current
       }
     >
       <Portal>

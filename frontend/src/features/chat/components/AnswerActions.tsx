@@ -2,7 +2,7 @@ import { Square, Volume2, Wand2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSpeech } from "../../../shared/hooks/useSpeech";
 import type { AskAgain } from "../api";
-import { ActionButton } from "./ActionButton";
+import { ActionButton } from "../../../shared/components/ActionButton";
 import { CopyButton } from "./CopyButton";
 
 /** Which actions the settings turn on, and what "Explain simpler" asks again. */

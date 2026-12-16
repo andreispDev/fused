@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../../../../shared/components/Button";
 import { Toggle } from "../../../../shared/components/Toggle";
 import { useCloudModels } from "../../hooks/useCloudModels";
+import { TextInput } from "../../../../shared/components/TextInput";
 
 type Props = { cloudError: string | null };
 
@@ -15,7 +16,7 @@ export function CloudModels({ cloudError }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
+    <div className="flex flex-col gap-3">
       <Toggle
         label="Allow Claude models"
         checked={cloud.enabled}
@@ -28,7 +29,7 @@ export function CloudModels({ cloudError }: Props) {
             Anthropic API key
           </label>
           <div className="flex gap-2">
-            <input
+            <TextInput
               id="anthropic-key"
               type="password"
               autoComplete="off"
@@ -36,7 +37,10 @@ export function CloudModels({ cloudError }: Props) {
               value={draft}
               placeholder={cloud.keyEnding ? `Saved: …${cloud.keyEnding}` : "sk-ant-…"}
               onChange={(event) => setDraft(event.target.value)}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-elevated px-3 font-mono text-sm placeholder:font-sans placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+              flex="1"
+              minW={0}
+              fontFamily="mono"
+              _placeholder={{ fontFamily: "body" }}
             />
             <Button type="submit" size="sm" disabled={!draft.trim() || cloud.isSaving}>
               Save

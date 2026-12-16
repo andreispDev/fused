@@ -10,7 +10,7 @@ type Props = { enabled: boolean; onToggle: (remember_me: boolean) => void };
 export function UserMemory({ enabled, onToggle }: Props) {
   const memory = useUserMemory();
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
+    <div className="flex flex-col gap-3">
       <Toggle
         label="Remember me across chats"
         checked={enabled}

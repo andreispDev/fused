@@ -19,7 +19,7 @@ function TabLabel({ tab }: { tab: Tab }) {
     <>
       {Icon && (
         <span
-          className="grid size-[1.375rem] shrink-0 place-items-center rounded-[6px] text-tile-fg"
+          className="grid size-[1.375rem] shrink-0 place-items-center rounded-md text-tile-fg"
           style={{ background: tab.tint ?? "var(--color-tile-gray)" }}
         >
           <Icon className="size-3.5" aria-hidden="true" />

@@ -24,7 +24,7 @@ export function FollowUps({ conversationId, answerId, onAsk }: Props) {
             <button
               type="button"
               onClick={() => onAsk(question)}
-              className="inline-flex items-start gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-[0.8125rem] leading-snug text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98]"
+              className="lift inline-flex items-start gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-[0.8125rem] leading-snug text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98]"
             >
               <CornerDownRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               {question}

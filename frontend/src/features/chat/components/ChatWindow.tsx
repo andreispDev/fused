@@ -28,8 +28,8 @@ const STARTERS = [
 function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
   return (
     <div className="flex flex-1 animate-enter flex-col items-center justify-center gap-4 p-6 text-center">
-      <span className="grid size-12 place-items-center rounded-2xl border border-border bg-surface shadow-sm">
-        <Sparkles className="size-5 text-fg-muted" aria-hidden="true" />
+      <span className="app-icon float grid size-14 place-items-center rounded-[16px] text-white">
+        <Sparkles className="size-6" aria-hidden="true" />
       </span>
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         What do you want to learn today?
@@ -43,7 +43,7 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
             <button
               type="button"
               onClick={() => onPick(question)}
-              className="h-8 rounded-full border border-border px-3.5 text-[0.8125rem] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
+              className="lift h-8 rounded-full border border-border px-3.5 text-[0.8125rem] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
             >
               {question}
             </button>

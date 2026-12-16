@@ -33,7 +33,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           Grammar checked — fix anything you like, then press Enter again to send.
         </p>
       )}
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-[border-color,box-shadow] duration-(--duration-base) focus-within:border-border-strong focus-within:shadow-md">
+      <div className="composer mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-mac transition-[border-color,box-shadow,translate] duration-(--duration-slow) focus-within:-translate-y-px focus-within:border-primary/50">
         <textarea
           ref={inputRef}
           aria-label="Message"
@@ -55,7 +55,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           {isStreaming ? (
             <Button
               size="icon"
-              className="size-8 animate-fade justify-center rounded-full"
+              className="explain-pop size-8 justify-center rounded-full"
               onClick={onStop}
               aria-label="Stop"
               title="Stop (Esc)"
@@ -66,7 +66,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
             <Button
               type="submit"
               size="icon"
-              className="size-8 animate-fade justify-center rounded-full"
+              className="explain-pop size-8 justify-center rounded-full transition-[scale,opacity,filter] enabled:hover:scale-105"
               disabled={!draft.trim()}
               aria-label="Send"
               title="Send (Enter)"

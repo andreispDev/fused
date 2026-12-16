@@ -128,6 +128,25 @@ MEMORY_FACT_MAX_CHARS = 200
 MEMORY_TEMPERATURE = 0.0
 MEMORY_MAX_TOKENS = 600
 
+# Document mode check: numbers and sentences of an answer that the file's passages don't have
+GROUNDING_MIN_SENTENCE_WORDS = 8  # shorter sentences say too little to judge
+GROUNDING_MIN_WORD_OVERLAP = 0.4  # below this share of words found in the passages: flagged
+GROUNDING_QUOTE_CHARS = 120
+_COMMON_WORDS = (
+    "a an and are as at be because been but by can could did do does for from had has have "
+    "he her him his how i if in into is it its just like may me might more most must my no "
+    "not of on one only or our out over own same she should so some such than that the "
+    "their them then there these they this those through to too under up very was we were "
+    "what when where which while who why will with would you your yes also about after "
+    "again all any before both each few here other once well"
+)
+GROUNDING_STOP_WORDS = frozenset(_COMMON_WORDS.split())  # too common to say what a sentence means
+UNSUPPORTED_NOTE_TITLE = (
+    "\n\n> ⚠️ **Double-check:** these were not found in the document, so they may be wrong.\n"
+)
+UNSUPPORTED_NUMBER_LINE = "> - Number: **{number}**"
+UNSUPPORTED_CLAIM_LINE = '> - "{sentence}"'
+
 # Search in chats
 SEARCH_MIN_CHARS = 2
 SEARCH_MAX_CHARS = 200

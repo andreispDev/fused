@@ -1,6 +1,7 @@
 """Document mode: answers a question using only the passages of one file."""
 
 import re
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from app.core.constants import (
@@ -13,7 +14,8 @@ from app.domain.interfaces import LLM, Embedder, VectorStore
 from app.domain.models import ScoredChunk
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
-from app.services.answer import Answer
+from app.services.answer import Answer, AnswerPart
+from app.services.grounding_check import check_answer, warning_note
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,19 @@ def as_search_query(text: str, model: str) -> str:
     """The question as the embedding model expects a search question ("nomic-embed-text:v1.5")."""
     prefix = EMBED_QUERY_PREFIXES.get(model.split(":", 1)[0], "")
     return prefix + text
+
+
+async def with_grounding_note(
+    tokens: AsyncIterator[str], passages: list[ScoredChunk]
+) -> AsyncIterator[AnswerPart]:
+    """The answer, then a "Double-check" note if it has numbers or claims the file lacks."""
+    parts: list[str] = []
+    async for token in tokens:
+        parts.append(token)
+        yield token
+    note = warning_note(check_answer("".join(parts), [p.chunk.text for p in passages]))
+    if note:
+        yield note
 
 
 def best_per_chunk(results: list[list[ScoredChunk]], top_k: int) -> list[ScoredChunk]:
@@ -81,7 +96,8 @@ class DocumentAnswerer:
             earlier_questions=question.earlier,
         )
         options = settings.model.generation_options(settings.model.doc_temperature)
-        return Answer(self._llm.stream(messages, options), ChatMode.DOCUMENT, passages)
+        tokens = with_grounding_note(self._llm.stream(messages, options), passages)
+        return Answer(tokens, ChatMode.DOCUMENT, passages)
 
     async def _retrieve(
         self, question: DocumentQuestion, settings: UserSettings

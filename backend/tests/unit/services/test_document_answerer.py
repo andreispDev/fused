@@ -108,3 +108,13 @@ def test_vague_follow_ups_are_told_apart_from_new_questions() -> None:
 def test_only_models_that_know_the_prefix_get_it() -> None:
     assert as_search_query("Hi?", "nomic-embed-text:latest") == "search_query: Hi?"
     assert as_search_query("Hi?", "mxbai-embed-large") == "Hi?"
+
+
+async def test_a_number_the_file_lacks_gets_a_double_check_note() -> None:
+    llm = FakeLLM(tokens=["Ask -7 weeks before ", "[p. 1]."])
+    answerer = await make([0.8], llm)
+
+    text = await text_of(await answerer.answer(DocumentQuestion("When?", "f1"), SETTINGS))
+
+    assert text.startswith("Ask -7 weeks before [p. 1].")
+    assert "Double-check" in text and "**-7**" in text

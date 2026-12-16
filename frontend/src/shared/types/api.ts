@@ -254,3 +254,6 @@ export type SystemStatus = {
     loaded: LoadedModel[];
   };
 };
+
+/** GET /api/lock (schemas/lock.py LockStatusOut). */
+export type LockStatus = { enabled: boolean; locked: boolean };

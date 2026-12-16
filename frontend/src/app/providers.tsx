@@ -1,5 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { lockKeys } from "../features/lock";
 import { ApiError } from "../shared/lib/http";
 
 type Props = { children: ReactNode };
@@ -13,7 +14,18 @@ function shouldRetry(failureCount: number, error: Error): boolean {
 }
 
 function createQueryClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });
+  // Any "app locked" answer (e.g. after the idle auto-lock) brings up the lock screen at once.
+  const onError = (error: Error) => {
+    if (error instanceof ApiError && error.code === "app_locked") {
+      void client.invalidateQueries({ queryKey: lockKeys.status });
+    }
+  };
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: { queries: { retry: shouldRetry } },
+  });
+  return client;
 }
 
 /** App-wide context providers (server-state cache). */

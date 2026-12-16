@@ -82,3 +82,13 @@ class UsageRow(SQLModel, table=True):
     eval_ms: int
     total_ms: int
     created_at: datetime = Field(index=True)
+
+
+class LockRow(SQLModel, table=True):
+    """The wrapped data key (one row, only while the PIN lock is on)."""
+
+    __tablename__ = "app_lock"
+
+    id: str = Field(primary_key=True)
+    salt: str
+    blob: str

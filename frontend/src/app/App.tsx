@@ -1,3 +1,4 @@
+import { LockGate } from "../features/lock";
 import { AppShell } from "../layout/AppShell";
 import { AppProviders } from "./providers";
 
@@ -5,7 +6,9 @@ import { AppProviders } from "./providers";
 export function App() {
   return (
     <AppProviders>
-      <AppShell />
+      <LockGate>
+        <AppShell />
+      </LockGate>
     </AppProviders>
   );
 }

@@ -18,6 +18,7 @@ from app.domain.models import (
     Page,
     ScoredChunk,
 )
+from app.domain.security import WrappedKey
 from app.domain.stats import (
     AppCounts,
     GenerationStats,
@@ -186,3 +187,27 @@ class ModelRuntime(Protocol):
     async def installed_models(self) -> list[InstalledModel]: ...
 
     async def loaded_models(self) -> list[LoadedModel]: ...
+
+
+class Crypto(Protocol):
+    """Makes and protects the data key, and encrypts text with it."""
+
+    def new_key(self) -> bytes: ...
+
+    def wrap_key(self, key: bytes, pin: str) -> WrappedKey: ...
+
+    def unwrap_key(self, wrapped: WrappedKey, pin: str) -> bytes | None: ...
+
+    def encrypt(self, key: bytes, text: str) -> str: ...
+
+    def decrypt(self, key: bytes, token: str) -> str: ...
+
+
+class LockStore(Protocol):
+    """Keeps the wrapped data key; nothing stored means the lock is off."""
+
+    def get(self) -> WrappedKey | None: ...
+
+    def save(self, wrapped: WrappedKey) -> None: ...
+
+    def clear(self) -> None: ...

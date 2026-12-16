@@ -61,6 +61,11 @@ export async function sendJson<T>(
   return (await response.json()) as T;
 }
 
+/** POST a JSON body to an endpoint that answers 204 (no content). */
+export async function postNoContent(path: string, body: unknown): Promise<void> {
+  await send(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) });
+}
+
 /** POST a multipart form (file uploads); the browser sets the boundary header. */
 export async function postForm<T>(path: string, form: FormData): Promise<T> {
   const response = await send(path, { method: "POST", body: form });

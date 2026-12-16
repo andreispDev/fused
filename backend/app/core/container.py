@@ -18,6 +18,7 @@ from app.core.constants import (
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
 from app.domain.interfaces import (
     LLM,
+    Crypto,
     Embedder,
     GrammarChecker,
     HealthProbe,
@@ -34,6 +35,7 @@ from app.parsers.registry import ParserRegistry
 from app.parsers.table_parser import TableParser
 from app.parsers.text_parser import TextParser
 from app.prompts.builder import PromptBuilder
+from app.providers.crypto.aes_crypto import AesGcmCrypto
 from app.providers.language.lingua_detector import LinguaLanguageDetector
 from app.providers.ollama.embedder import OllamaEmbedder
 from app.providers.ollama.grammar_checker import OllamaGrammarChecker
@@ -46,6 +48,7 @@ from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
+from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
@@ -65,6 +68,7 @@ from app.services.general_answerer import GeneralAnswerer
 from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
+from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
 from app.services.model_service import ModelService
 from app.services.rewrite_service import RewriteService
@@ -72,6 +76,7 @@ from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 from app.services.system_status_service import SystemStatusService
 from app.services.usage_stats_service import UsageStatsService
+from app.services.vault import Vault
 
 Closer = Callable[[], Awaitable[None]]
 
@@ -94,6 +99,7 @@ class Container:
     maintenance: FileMaintenance
     usage: UsageStatsService
     system: SystemStatusService
+    lock: LockService
     closers: tuple[Closer, ...] = ()
 
     async def aclose(self) -> None:
@@ -116,6 +122,7 @@ class Providers:
     grammar: GrammarChecker
     runtime: ModelRuntime
     system: SystemMonitor
+    crypto: Crypto
 
 
 def _parser_registry() -> ParserRegistry:
@@ -166,6 +173,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
             SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
         ),
         system=SystemStatusService(providers.system, providers.runtime, providers.ollama_probe),
+        lock=LockService(SqlLockStore(sessions), providers.crypto, Vault()),
     )
 
 
@@ -185,6 +193,7 @@ def build_container(cfg: EnvConfig) -> Container:
         grammar=OllamaGrammarChecker(http, usage),
         runtime=OllamaRuntime(http),
         system=PsutilSystemMonitor(cfg.data_dir),
+        crypto=AesGcmCrypto(),
     )
     return replace(wire_services(sessions, providers, cfg), closers=(http.aclose,))
 
@@ -261,6 +270,11 @@ def get_usage_stats_service(container: ContainerDep) -> UsageStatsService:
 def get_system_status_service(container: ContainerDep) -> SystemStatusService:
     """FastAPI dependency for SystemStatusService."""
     return container.system
+
+
+def get_lock_service(container: ContainerDep) -> LockService:
+    """FastAPI dependency for LockService."""
+    return container.lock
 
 
 def get_file_maintenance(container: ContainerDep) -> FileMaintenance:

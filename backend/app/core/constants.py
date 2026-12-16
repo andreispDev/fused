@@ -130,3 +130,16 @@ FILE_SIGNATURES: dict[str, tuple[bytes, ...]] = {
     ".docx": (b"PK\x03\x04",),
     ".xlsx": (b"PK\x03\x04",),
 }
+
+# App lock (PIN). scrypt makes each PIN guess slow (~0.1 s) and memory-hungry (32 MB).
+PIN_PATTERN = r"^[0-9]{4,12}$"
+MAX_PIN_ATTEMPTS = 5  # wrong PINs in a row before a pause
+PIN_LOCKOUT_SECONDS = 30
+AUTO_LOCK_SECONDS = 15 * 60  # lock again after this long with no requests
+SCRYPT_N = 2**15
+SCRYPT_R = 8
+SCRYPT_P = 1
+SCRYPT_MAX_MEMORY = 64 * 1024 * 1024
+KEY_BYTES = 32  # AES-256
+SALT_BYTES = 16
+NONCE_BYTES = 12  # the AES-GCM standard

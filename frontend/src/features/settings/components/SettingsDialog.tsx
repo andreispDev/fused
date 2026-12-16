@@ -1,3 +1,4 @@
+import { SecurityPanel } from "../../lock";
 import { Dialog } from "../../../shared/components/Dialog";
 import { Tabs } from "../../../shared/components/Tabs";
 import { useSettings } from "../hooks/useSettings";
@@ -55,6 +56,7 @@ export function SettingsDialog() {
                   />
                 ),
               },
+              { id: "security", label: "Security", content: <SecurityPanel /> },
               { id: "data", label: "Data & privacy", content: <DataTab /> },
             ]}
           />

@@ -4,12 +4,13 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.background import delete_expired_files_forever
+from app.api.guard import require_unlocked
 from app.api.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.api.rate_limit import FixedWindowLimiter
 from app.api.routes import (
@@ -20,6 +21,7 @@ from app.api.routes import (
     folders,
     grammar,
     health,
+    lock,
     models,
     settings,
 )
@@ -83,9 +85,13 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Train of Thoughts", lifespan=lifespan)
     add_middleware(app, cfg)
     register_error_handlers(app)
-    routers = (health, conversations, folders, chat, settings, models, files, grammar, dashboard)
-    for module in routers:
+    for module in (health, lock):  # reachable while locked
         app.include_router(module.router, prefix=API_PREFIX)
+    locked = (conversations, folders, chat, settings, models, files, grammar, dashboard)
+    for module in locked:
+        app.include_router(
+            module.router, prefix=API_PREFIX, dependencies=[Depends(require_unlocked)]
+        )
     return app
 
 

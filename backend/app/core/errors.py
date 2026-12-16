@@ -140,6 +140,43 @@ class RateLimited(AppError):
         super().__init__("Too many requests at once. Wait a moment and try again.")
 
 
+class AppLocked(AppError):
+    """The PIN lock is on and the app hasn't been unlocked."""
+
+    status_code = 423
+    code = "app_locked"
+
+    def __init__(self) -> None:
+        super().__init__("The app is locked. Enter your PIN to unlock it.")
+
+
+class WrongPin(AppError):
+    """The PIN doesn't match."""
+
+    status_code = 401
+    code = "wrong_pin"
+
+    def __init__(self) -> None:
+        super().__init__("That PIN is not right. Try again.")
+
+
+class TooManyPinAttempts(AppError):
+    """Several wrong PINs in a row: wait before the next try."""
+
+    status_code = 429
+    code = "too_many_pin_attempts"
+
+    def __init__(self, seconds: int) -> None:
+        super().__init__(f"Too many wrong PINs. Wait {seconds} seconds and try again.")
+
+
+class LockStateConflict(AppError):
+    """Turning the lock on when it's on, or off when it's off."""
+
+    status_code = 409
+    code = "lock_state_conflict"
+
+
 class FileUnreadable(AppError):
     """The file has the right type but its content can't be read (damaged, locked, empty)."""
 

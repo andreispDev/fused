@@ -1,3 +1,12 @@
+import {
+  Cpu,
+  Database,
+  FileText,
+  GraduationCap,
+  LockKeyhole,
+  Palette,
+  SpellCheck,
+} from "lucide-react";
 import { SecurityPanel } from "../../lock";
 import { Dialog } from "../../../shared/components/Dialog";
 import { Tabs } from "../../../shared/components/Tabs";
@@ -16,36 +25,47 @@ export function SettingsDialog() {
   const { settings, loadError, saveError, saveGroup } = useSettings();
 
   return (
-    <Dialog title="Settings" isOpen={isOpen} onClose={close} size="wide">
+    <Dialog title="Settings" isOpen={isOpen} onClose={close} size="window">
       {settings === null ? (
-        <p className="pb-6 text-sm text-fg-subtle">{loadError ?? "Loading settings…"}</p>
+        <p className="p-6 text-sm text-fg-subtle">{loadError ?? "Loading settings…"}</p>
       ) : (
         <>
           <Tabs
             label="Settings groups"
+            orientation="vertical"
             tabs={[
               {
                 id: "learning",
+                icon: GraduationCap,
+                tint: "var(--color-tile-blue)",
                 label: "Learning",
                 content: <LearningTab learning={settings.learning} save={saveGroup("learning")} />,
               },
               {
                 id: "document",
+                icon: FileText,
+                tint: "var(--color-tile-orange)",
                 label: "Documents",
                 content: <DocumentTab document={settings.document} save={saveGroup("document")} />,
               },
               {
                 id: "grammar",
+                icon: SpellCheck,
+                tint: "var(--color-tile-green)",
                 label: "Grammar",
                 content: <GrammarTab grammar={settings.grammar} save={saveGroup("grammar")} />,
               },
               {
                 id: "model",
+                icon: Cpu,
+                tint: "var(--color-tile-purple)",
                 label: "Model",
                 content: <ModelTab model={settings.model} save={saveGroup("model")} />,
               },
               {
                 id: "appearance",
+                icon: Palette,
+                tint: "var(--color-tile-indigo)",
                 label: "Appearance",
                 content: (
                   <AppearanceTab
@@ -56,12 +76,24 @@ export function SettingsDialog() {
                   />
                 ),
               },
-              { id: "security", label: "Security", content: <SecurityPanel /> },
-              { id: "data", label: "Data & privacy", content: <DataTab /> },
+              {
+                id: "security",
+                icon: LockKeyhole,
+                tint: "var(--color-tile-gray)",
+                label: "Security",
+                content: <SecurityPanel />,
+              },
+              {
+                id: "data",
+                icon: Database,
+                tint: "var(--color-tile-teal)",
+                label: "Data & privacy",
+                content: <DataTab />,
+              },
             ]}
           />
           {saveError && (
-            <p role="alert" className="border-t border-border py-3 text-sm text-danger">
+            <p role="alert" className="border-t border-border px-6 py-3 text-sm text-danger">
               {saveError}
             </p>
           )}

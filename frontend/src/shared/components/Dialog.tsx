@@ -9,8 +9,8 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
-  /** "wide" for dialogs with tabs or forms (Settings). */
-  size?: "default" | "wide";
+  /** "wide" for forms; "window" for a big two-column window (Settings). */
+  size?: "default" | "wide" | "window";
 };
 
 /** A native modal <dialog>: fades in and out; closes with Esc, the × button or a click outside. */
@@ -45,17 +45,25 @@ export function Dialog({ title, isOpen, onClose, children, size = "default" }: P
       }}
       onClick={closeOnBackdrop}
       className={cn(
-        "app-dialog m-auto w-[calc(100%-2rem)] rounded-2xl border border-border bg-elevated p-0 text-fg shadow-2xl",
-        size === "wide" ? "max-w-2xl" : "max-w-md",
+        "app-dialog m-auto w-[calc(100%-2rem)] rounded-2xl bg-elevated p-0 text-fg shadow-window",
+        size === "default" && "max-w-md",
+        size === "wide" && "max-w-2xl",
+        size === "window" && "max-w-4xl bg-surface",
       )}
     >
       <div
         className={cn(
           "p-6",
           size === "wide" && "flex max-h-[min(44rem,calc(100dvh-2rem))] flex-col pb-0",
+          size === "window" && "flex h-[min(42rem,calc(100dvh-2rem))] flex-col p-0",
         )}
       >
-        <div className="mb-3 flex shrink-0 items-center justify-between">
+        <div
+          className={cn(
+            "mb-3 flex shrink-0 items-center justify-between",
+            size === "window" && "mb-0 h-12 border-b border-border px-4",
+          )}
+        >
           <h1 id={titleId} className="text-base font-semibold tracking-tight">
             {title}
           </h1>

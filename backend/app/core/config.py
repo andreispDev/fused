@@ -11,7 +11,9 @@ class EnvConfig(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    ollama_base_url: str = "http://localhost:11434"
+    # 127.0.0.1, not "localhost": on Windows "localhost" tries IPv6 first and every request
+    # to Ollama (IPv4 only) waits ~2 s for that to fail. That was most of the first-word delay.
+    ollama_base_url: str = "http://127.0.0.1:11434"
     data_dir: Path = Path("./data")
     max_upload_mb: int = 25
     log_level: str = "INFO"

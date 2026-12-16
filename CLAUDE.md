@@ -81,7 +81,7 @@ api/routes  →  services  →  domain (interfaces, models)  ←  providers / re
 
 | Layer                | Choice                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------- |
-| LLM runtime          | Ollama at `http://localhost:11434`                                                    |
+| LLM runtime          | Ollama at `http://127.0.0.1:11434`                                                    |
 | Chat model (default) | `qwen3:4b-instruct` (configurable; the plain `qwen3:4b` tag is a thinking model: slow) |
 | Embedding model      | `nomic-embed-text`                                                                    |
 | Backend              | Python 3.11+, FastAPI, Uvicorn, `httpx` (async)                                       |
@@ -234,7 +234,7 @@ npm run build
 Environment-level config only. User-facing options live in Settings (section 5b of the plan).
 
 ```
-OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_BASE_URL=http://127.0.0.1:11434   # not "localhost": slow IPv6 fallback on Windows
 DATA_DIR=./data
 MAX_UPLOAD_MB=25
 LOG_LEVEL=INFO

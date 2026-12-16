@@ -4,7 +4,7 @@ import { TextField } from "../../../../shared/components/TextField";
 import { Toggle } from "../../../../shared/components/Toggle";
 import type { LearningSettings } from "../../../../shared/types/api";
 import type { GroupSaver } from "../../hooks/useSettings";
-import { LEVEL_OPTIONS, THEME_OPTIONS } from "../../options";
+import { FORMAT_OPTIONS, LEVEL_OPTIONS, THEME_OPTIONS } from "../../options";
 
 const LENGTHS = [
   { value: "short", label: "Short" },
@@ -48,6 +48,13 @@ export function LearningTab({ learning, save }: Props) {
           onCommit={(custom_theme) => save({ custom_theme })}
         />
       )}
+      <Select
+        label="Answer format"
+        value={learning.answer_format}
+        options={FORMAT_OPTIONS}
+        onChange={(format) => save({ answer_format: format as LearningSettings["answer_format"] })}
+        hint="Lesson: sections, scenario and quiz. Plain chat: a normal reply. Auto: a lesson for real questions, a short reply for small talk."
+      />
       <SegmentedControl
         label="Answer length"
         value={learning.length}

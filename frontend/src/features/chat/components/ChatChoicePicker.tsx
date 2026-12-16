@@ -1,6 +1,6 @@
-import { GraduationCap, Shapes, type LucideIcon } from "lucide-react";
+import { GraduationCap, LayoutList, Shapes, type LucideIcon } from "lucide-react";
 import { useId } from "react";
-import { LEVEL_OPTIONS, THEME_OPTIONS, useSettings } from "../../settings";
+import { FORMAT_OPTIONS, LEVEL_OPTIONS, THEME_OPTIONS, useSettings } from "../../settings";
 import { useChatChoice } from "../hooks/useChatChoice";
 
 const DEFAULT = "";
@@ -43,7 +43,7 @@ function Picker({ icon: Icon, label, value, defaultLabel, options, onChange }: P
 const labelOf = (options: { value: string; label: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? value;
 
-/** Level and theme for this chat only, next to the message box. */
+/** Format, level and theme for this chat only, next to the message box. */
 export function ChatChoicePicker() {
   const learning = useSettings().settings?.learning;
   const { choice, choose } = useChatChoice();
@@ -51,6 +51,16 @@ export function ChatChoicePicker() {
 
   return (
     <div className="flex flex-wrap items-center gap-1">
+      <Picker
+        icon={LayoutList}
+        label="Answer format for this chat"
+        value={choice.format ?? DEFAULT}
+        defaultLabel={`${labelOf(FORMAT_OPTIONS, learning.answer_format)} (default)`}
+        options={FORMAT_OPTIONS}
+        onChange={(format) =>
+          choose({ ...choice, format: (format || undefined) as typeof choice.format })
+        }
+      />
       <Picker
         icon={GraduationCap}
         label="Explanation level for this chat"

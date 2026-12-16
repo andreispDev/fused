@@ -17,6 +17,7 @@ export async function* streamChat(
     message: ask.message,
     level: ask.choice.level ?? null,
     theme: ask.choice.theme ?? null,
+    answer_format: ask.choice.format ?? null,
     simpler: ask.simpler,
   };
   const stream = await postForStream("/chat", body, signal);

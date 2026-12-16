@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { ExplanationLevel, ScenarioTheme } from "../../shared/types/api";
+import type { AnswerFormat, ExplanationLevel, ScenarioTheme } from "../../shared/types/api";
 
-/** This chat's level and theme; a missing value means "use the one from Settings". */
-export type ChatChoice = { level?: ExplanationLevel; theme?: ScenarioTheme };
+/** This chat's level, theme and format; a missing value means "use the one from Settings". */
+export type ChatChoice = { level?: ExplanationLevel; theme?: ScenarioTheme; format?: AnswerFormat };
 
 /** The key for a new chat that is not saved yet. */
 export const NEW_CHAT = "new";

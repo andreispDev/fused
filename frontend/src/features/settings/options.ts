@@ -1,4 +1,4 @@
-import type { ExplanationLevel, ScenarioTheme } from "../../shared/types/api";
+import type { AnswerFormat, ExplanationLevel, ScenarioTheme } from "../../shared/types/api";
 
 /** Choices shown in Settings and in the chat's level/theme picker (one source of labels). */
 export const LEVEL_OPTIONS: { value: ExplanationLevel; label: string }[] = [
@@ -15,6 +15,12 @@ export const THEME_OPTIONS: { value: ScenarioTheme; label: string }[] = [
   { value: "school", label: "School" },
   { value: "everyday", label: "Everyday life" },
   { value: "custom", label: "Custom…" },
+];
+
+export const FORMAT_OPTIONS: { value: AnswerFormat; label: string }[] = [
+  { value: "auto", label: "Auto format" },
+  { value: "lesson", label: "Lesson" },
+  { value: "plain", label: "Plain chat" },
 ];
 
 /** Comma-separated text ⇄ the personal dictionary list. */

@@ -82,6 +82,7 @@ export type LearningSettings = {
   theme: "auto" | "basketball" | "gaming" | "cooking" | "school" | "everyday" | "custom";
   custom_theme: string;
   length: "short" | "medium" | "detailed";
+  answer_format: "auto" | "lesson" | "plain";
   always_scenario: boolean;
   outline: boolean;
   quiz: boolean;
@@ -94,6 +95,7 @@ export type LearningSettings = {
 
 export type ExplanationLevel = LearningSettings["level"];
 export type ScenarioTheme = LearningSettings["theme"];
+export type AnswerFormat = LearningSettings["answer_format"];
 
 /** schemas/settings.py ModelSettings */
 export type ModelSettings = {

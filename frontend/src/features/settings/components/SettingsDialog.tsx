@@ -3,6 +3,7 @@ import { useSettingsDialog } from "../settingsDialogStore";
 import { AppearancePicker } from "./AppearancePicker";
 import { ModelPicker } from "./ModelPicker";
 import { StrictnessSetting } from "./StrictnessSetting";
+import { SummaryStyleSetting } from "./SummaryStyleSetting";
 
 /** Settings window. Phase 6 turns these groups into tabs. */
 export function SettingsDialog() {
@@ -17,6 +18,7 @@ export function SettingsDialog() {
             Document mode
           </h3>
           <StrictnessSetting />
+          <SummaryStyleSetting />
         </section>
       </div>
     </Dialog>

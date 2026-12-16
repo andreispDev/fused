@@ -4,7 +4,13 @@ PromptBuilder puts the sections together from the user's settings. A new level, 
 or language is one new dictionary entry, not a new `if`.
 """
 
-from app.domain.enums import AnswerLanguage, AnswerLength, ExplanationLevel, ScenarioTheme
+from app.domain.enums import (
+    AnswerFormat,
+    AnswerLanguage,
+    AnswerLength,
+    ExplanationLevel,
+    ScenarioTheme,
+)
 
 SCENARIO_HEADING = "Real-Life Scenario"
 
@@ -12,7 +18,21 @@ STYLE_INTRO = """HOW TO ANSWER (always follow this):
 You are a patient teacher. Assume the reader may be a slow learner.
 Use short sentences and everyday words. Explain any technical word the first time you use it.
 
-Structure every answer with these sections in Markdown, in this order:"""
+"""
+
+# How the lesson sections are introduced. PLAIN uses PLAIN_STYLE instead of sections.
+FORMAT_RULE: dict[AnswerFormat, str] = {
+    AnswerFormat.LESSON: "Structure every answer with these sections in Markdown, in this order:",
+    AnswerFormat.AUTO: """First decide what kind of message this is.
+- Small talk, a greeting, thanks, a yes/no, a quick fact or a short follow-up:
+  reply naturally in 1-4 plain sentences. No headings, no sections, no quiz.
+- A question that needs explaining: structure the answer with these sections
+  in Markdown, in this order:""",
+}
+
+PLAIN_STYLE = """Reply like a normal chat message: natural paragraphs, no section headings,
+no outline and no quiz. Use a short list or a table only when it really makes things clearer.
+Keep it as short as the message needs."""
 
 # (emoji, heading, what goes in it). Emoji headers can be turned off in Settings.
 QUICK_SECTION = (
@@ -53,9 +73,7 @@ SECTION = "## {heading}\n{text}"
 
 STYLE_OUTRO = """
 Explanation level: {level}.  Answer length: {length}.
-{language}
-For very simple questions (greetings, yes/no, a single fact) answer briefly,
-skip the outline, and add a short scenario only if it really helps."""
+{language}"""
 
 # "Explain simpler": the reader asked again because the last answer was too hard.
 SIMPLER_NOTE = """

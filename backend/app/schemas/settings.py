@@ -12,6 +12,7 @@ from app.core.constants import (
     OLLAMA_KEEP_ALIVE_FOREVER,
 )
 from app.domain.enums import (
+    AnswerFormat,
     AnswerLanguage,
     AnswerLength,
     EnglishVariant,
@@ -40,6 +41,7 @@ class LearningSettings(BaseModel):
     theme: ScenarioTheme = ScenarioTheme.AUTO
     custom_theme: str = Field(default="", max_length=80)
     length: AnswerLength = AnswerLength.MEDIUM
+    answer_format: AnswerFormat = AnswerFormat.AUTO
     always_scenario: bool = True
     outline: bool = True
     quiz: bool = True

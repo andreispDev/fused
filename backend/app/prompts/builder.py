@@ -1,15 +1,17 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
 from app.core.constants import FOLLOW_UP_SOURCE_MAX_CHARS, TITLE_SOURCE_MAX_CHARS
-from app.domain.enums import ChatMode, MessageRole, ScenarioTheme, SummaryStyle
+from app.domain.enums import AnswerFormat, ChatMode, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
+    FORMAT_RULE,
     GLOSSARY_SECTION,
     LANGUAGE_TEXT,
     LENGTH_TEXT,
     LEVEL_TEXT,
     OPTIONAL_SCENARIO_RULE,
     OUTLINE_SECTION,
+    PLAIN_STYLE,
     QUICK_SECTION,
     QUIZ_SECTION,
     SCENARIO_EMOJI,
@@ -75,6 +77,21 @@ class PromptBuilder:
         simpler: bool = False,
     ) -> str:
         """The system prompt for a mode, with the teaching style built from the settings."""
+        outro = STYLE_OUTRO.format(
+            level=LEVEL_TEXT[learning.level],
+            length=LENGTH_TEXT[learning.length],
+            language=LANGUAGE_TEXT[learning.answer_language],
+        )
+        note = SIMPLER_NOTE if simpler else ""
+        if learning.answer_format == AnswerFormat.PLAIN:
+            return f"{MODE_INTROS[mode]}{STYLE_INTRO}{PLAIN_STYLE}\n{outro}{note}"
+        body = self._lesson_sections(mode, learning, analogies=analogies)
+        rule = FORMAT_RULE[learning.answer_format]
+        return f"{MODE_INTROS[mode]}{STYLE_INTRO}{rule}\n\n{body}\n{outro}{note}"
+
+    def _lesson_sections(
+        self, mode: ChatMode, learning: LearningSettings, *, analogies: bool
+    ) -> str:
         sections = [QUICK_SECTION, OUTLINE_SECTION, STEPS_SECTION]
         if not learning.outline:
             sections.remove(OUTLINE_SECTION)
@@ -85,14 +102,7 @@ class PromptBuilder:
             sections.append(GLOSSARY_SECTION)
         if learning.quiz:
             sections.append(QUIZ_SECTION)
-        body = "\n\n".join(self._section(*section, learning.emoji_headers) for section in sections)
-        outro = STYLE_OUTRO.format(
-            level=LEVEL_TEXT[learning.level],
-            length=LENGTH_TEXT[learning.length],
-            language=LANGUAGE_TEXT[learning.answer_language],
-        )
-        note = SIMPLER_NOTE if simpler else ""
-        return f"{MODE_INTROS[mode]}{STYLE_INTRO}\n\n{body}\n{outro}{note}"
+        return "\n\n".join(self._section(*section, learning.emoji_headers) for section in sections)
 
     def general(
         self, history: list[ChatTurn], learning: LearningSettings, *, simpler: bool = False

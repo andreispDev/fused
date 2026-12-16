@@ -44,6 +44,14 @@ class ExplanationLevel(StrEnum):
 _SIMPLER = {"expert": "standard", "standard": "simple", "simple": "simple"}
 
 
+class AnswerFormat(StrEnum):
+    """Whether answers use the lesson sections (ANSWER_STYLE) or read like a normal chat."""
+
+    AUTO = "auto"  # the model decides: a chat reply for small talk, a lesson for real questions
+    LESSON = "lesson"  # always the full teaching format
+    PLAIN = "plain"  # always a normal conversational reply
+
+
 class AnswerLength(StrEnum):
     """How long explanations are."""
 

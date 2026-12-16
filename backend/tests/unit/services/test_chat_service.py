@@ -146,3 +146,15 @@ async def test_chat_level_and_theme_override_settings_and_simpler_goes_one_level
     assert "beginner adult" in system.content  # expert -> standard
     assert "cooking" in system.content
     assert "different analogy" in system.content
+
+
+async def test_chat_format_choice_overrides_settings() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    conversation = container.conversations.create("x")
+
+    await collect(await container.chat.reply(ask(conversation.id, "hi", answer_format="plain")))
+
+    [system, *_] = llm.stream_calls[0][0]
+    assert "normal chat message" in system.content
+    assert "Quick Answer" not in system.content

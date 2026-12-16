@@ -16,12 +16,13 @@ from app.services.settings_service import SettingsService
 
 
 def with_chat_choices(settings: UserSettings, request: ChatRequest) -> UserSettings:
-    """Settings with this chat's level and theme; "Explain simpler" goes one level easier."""
+    """Settings with this chat's level, theme and format; "Explain simpler" is one level easier."""
     level = request.level or settings.learning.level
     learning = settings.learning.model_copy(
         update={
             "level": level.simpler() if request.simpler else level,
             "theme": request.theme or settings.learning.theme,
+            "answer_format": request.answer_format or settings.learning.answer_format,
         }
     )
     return settings.model_copy(update={"learning": learning})

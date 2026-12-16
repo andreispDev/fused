@@ -3,7 +3,7 @@
 from pydantic import BaseModel, Field
 
 from app.core.constants import MAX_CHAT_MESSAGE_CHARS, SOURCE_SNIPPET_CHARS
-from app.domain.enums import ExplanationLevel, ScenarioTheme
+from app.domain.enums import AnswerFormat, ExplanationLevel, ScenarioTheme
 from app.domain.models import ScoredChunk
 
 
@@ -15,6 +15,7 @@ class ChatRequest(BaseModel):
     # This chat's choice above the input; None = the level and theme from Settings.
     level: ExplanationLevel | None = None
     theme: ScenarioTheme | None = None
+    answer_format: AnswerFormat | None = None  # lesson sections, a plain reply, or let AI pick
     # "Explain simpler": the same question again, one level easier, with a new analogy.
     simpler: bool = False
 

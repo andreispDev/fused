@@ -2,6 +2,7 @@
 
 from app.core.constants import NOT_IN_DOCUMENT
 from app.domain.enums import (
+    AnswerFormat,
     AnswerLanguage,
     ChatMode,
     ExplanationLevel,
@@ -144,3 +145,32 @@ def test_explain_simpler_lowers_the_level_one_step() -> None:
     assert ExplanationLevel.EXPERT.simpler() == ExplanationLevel.STANDARD
     assert ExplanationLevel.STANDARD.simpler() == ExplanationLevel.SIMPLE
     assert ExplanationLevel.SIMPLE.simpler() == ExplanationLevel.SIMPLE
+
+
+def test_plain_format_has_no_lesson_sections_but_keeps_level_and_language() -> None:
+    learning = LearningSettings(answer_format=AnswerFormat.PLAIN)
+    prompt = PromptBuilder().system(ChatMode.GENERAL, learning)
+
+    for section in [*SECTIONS, "Check Your Understanding"]:
+        assert section not in prompt
+    assert "normal chat message" in prompt
+    assert "12-year-old" in prompt
+    assert "same language" in prompt
+
+
+def test_auto_format_lets_small_talk_skip_the_sections_and_lesson_always_uses_them() -> None:
+    auto = PromptBuilder().system(ChatMode.GENERAL, LearningSettings())
+    lesson = PromptBuilder().system(
+        ChatMode.GENERAL, LearningSettings(answer_format=AnswerFormat.LESSON)
+    )
+
+    assert "Small talk" in auto and "Quick Answer" in auto
+    assert "Small talk" not in lesson and "Structure every answer" in lesson
+
+
+def test_plain_document_prompt_stays_strictly_grounded() -> None:
+    settings = UserSettings(learning=LearningSettings(answer_format=AnswerFormat.PLAIN))
+    [system, _] = PromptBuilder().document("Q?", [], settings)
+
+    assert NOT_IN_DOCUMENT in system.content
+    assert "Analogy (not from the document)" not in system.content

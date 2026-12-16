@@ -96,7 +96,7 @@ export function ModelTab({ model, save }: Props) {
         value={String(model.num_ctx)}
         options={CONTEXT_WINDOWS}
         onChange={(size) => save({ num_ctx: Number(size) as ModelSettings["num_ctx"] })}
-        hint="Bigger reads more text at once but needs more memory."
+        hint="Smaller is faster: 4096 suits most chats and files. Bigger remembers more of a long chat but needs more graphics memory, and can make answers several times slower."
       />
       <SegmentedControl
         label="Keep model loaded"

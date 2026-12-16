@@ -68,7 +68,8 @@ async def test_a_long_file_is_mapped_per_section_with_progress_then_reduced() ->
     chunks = [chunk(page, SECTION_CHARS // 2) for page in range(1, 7)]  # 2 chunks per section
     service = await make(chunks, llm)
 
-    steps, text = await drain(await service.run(DocumentTask.SUMMARY, "f1", UserSettings()))
+    settings = UserSettings(model=ModelSettings(num_ctx=8192))  # sections of SECTION_CHARS
+    steps, text = await drain(await service.run(DocumentTask.SUMMARY, "f1", settings))
 
     assert text == "Summary"
     assert [(s.done, s.total) for s in steps] == [(1, 3), (2, 3), (3, 3), (3, 3)]

@@ -81,7 +81,9 @@ class ModelSettings(BaseModel):
     memory_messages: int = Field(default=12, ge=4, le=30)
     # Facts the user tells about themselves (name, job, likes) are kept for every new chat.
     remember_me: bool = True
-    num_ctx: ContextWindow = 8192
+    # 4096: on a 4 GB graphics card the model then mostly fits in its memory. Measured with
+    # qwen3:4b-instruct on an RTX 2050: first word 0.5 s instead of 9 s, a lesson in 37 s, not 62 s.
+    num_ctx: ContextWindow = 4096
     # Long enough that the model is still loaded between questions (reloading takes seconds).
     keep_alive: KeepAlive = "30m"
     stream: bool = True  # off: the answer appears all at once when it is done

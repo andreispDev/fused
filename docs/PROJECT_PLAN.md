@@ -271,7 +271,7 @@ Every setting has a default, so the app works with no setup. Changes apply right
 | Creativity, document | 0.0–0.5 | 0.1 |
 | Messages remembered in a chat | 4–30 | 12 |
 | Remember me across chats (`remember_me`) | on / off (facts can be viewed and forgotten) | on |
-| Context window (`num_ctx`) | 2048 / 4096 / 8192 / 16384 | 8192 |
+| Context window (`num_ctx`) | 2048 / 4096 / 8192 / 16384 | 4096 (fits a 4 GB GPU; faster) |
 | Keep model loaded (`keep_alive`) | 1 min / 5 min / 30 min / Always | 30 min |
 | Stream answers | on / off | on |
 

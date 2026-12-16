@@ -11,7 +11,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.background import delete_expired_files_forever
 from app.api.guard import require_unlocked
-from app.api.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
+from app.api.middleware import (
+    OriginCheckMiddleware,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.api.rate_limit import FixedWindowLimiter
 from app.api.routes import (
     chat,
@@ -79,6 +83,7 @@ def add_middleware(app: FastAPI, cfg: EnvConfig) -> None:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "Accept"],
     )
+    app.add_middleware(OriginCheckMiddleware, allowed_origins=cfg.cors_origin_list)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=cfg.allowed_host_list)
 
 

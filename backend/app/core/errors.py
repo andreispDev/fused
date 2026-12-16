@@ -173,6 +173,16 @@ class FileContentMismatch(AppError):
         )
 
 
+class ForeignOrigin(AppError):
+    """A change was sent by another website's page, not by this app."""
+
+    status_code = 403
+    code = "foreign_origin"
+
+    def __init__(self) -> None:
+        super().__init__("This request came from another website, so it was refused.")
+
+
 class RateLimited(AppError):
     """Too many requests in a short time."""
 

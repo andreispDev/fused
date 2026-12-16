@@ -236,6 +236,8 @@ NANOSECONDS_PER_MS = 1_000_000  # Ollama reports durations in nanoseconds
 
 # Security
 # A generous per-client budget: typing with live grammar checks is ~100 requests a minute.
+# Requests that change something: refused when another website's page sends them.
+STATE_CHANGING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 RATE_LIMIT_REQUESTS = 600
 RATE_LIMIT_WINDOW_SECONDS = 60
 SECURITY_HEADERS: dict[str, str] = {

@@ -1,4 +1,4 @@
-"""Host allow-list, security headers, rate limit and upload content checks."""
+"""Host allow-list, origin check, security headers, rate limit and upload content checks."""
 
 from collections.abc import Callable
 
@@ -50,3 +50,27 @@ def test_file_signatures() -> None:
     assert not content_matches(".xlsx", b"%PDF-1.7")
     assert content_matches(".txt", "Hello, café".encode())
     assert not content_matches(".csv", b"a,b\x00\x00")
+
+
+def test_change_from_another_website_is_refused(make_client: Client) -> None:
+    response = make_client().post("/api/lock/reset", headers={"Origin": "https://evil.example"})
+
+    assert response.status_code == 403
+    assert response.json()["error"] == "foreign_origin"
+
+
+def test_change_from_the_app_itself_is_allowed(make_client: Client) -> None:
+    client = make_client()
+
+    same_server = client.post("/api/lock/reset", headers={"Origin": "http://localhost"})
+    dev_screens = client.post("/api/lock/reset", headers={"Origin": "http://localhost:5173"})
+    no_browser = client.post("/api/lock/reset")
+
+    # 409 "the lock is off": the request got through to the lock service.
+    assert [r.status_code for r in (same_server, dev_screens, no_browser)] == [409, 409, 409]
+
+
+def test_reading_is_not_blocked_by_origin(make_client: Client) -> None:
+    response = make_client().get("/api/health", headers={"Origin": "https://evil.example"})
+
+    assert response.status_code == 200

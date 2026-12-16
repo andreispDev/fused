@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from "react";
+import { Switch } from "@chakra-ui/react";
+import type { ReactNode } from "react";
 
 type Props = {
   label: string;
@@ -8,26 +9,30 @@ type Props = {
   disabled?: boolean;
 };
 
-/** An on/off switch: a native checkbox with the switch role, so keyboards and readers know it. */
+/** An on/off switch (Saas UI), with its label and an optional hint under it. */
 export function Toggle({ label, checked, onChange, hint, disabled = false }: Props) {
-  const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4">
+    <Switch.Root
+      checked={checked}
+      disabled={disabled}
+      onCheckedChange={(event) => onChange(event.checked)}
+      display="flex"
+      alignItems="flex-start"
+      justifyContent="space-between"
+      gap={4}
+      w="full"
+    >
+      {/* Announced as a switch (an on/off setting), not a plain checkbox. */}
+      <Switch.HiddenInput role="switch" />
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
+        <Switch.Label fontSize="sm" fontWeight="medium">
           {label}
-        </label>
+        </Switch.Label>
         {hint && <p className="text-xs leading-relaxed text-fg-subtle">{hint}</p>}
       </div>
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="switch mt-0.5 shrink-0"
-      />
-    </div>
+      <Switch.Control mt={0.5}>
+        <Switch.Thumb />
+      </Switch.Control>
+    </Switch.Root>
   );
 }

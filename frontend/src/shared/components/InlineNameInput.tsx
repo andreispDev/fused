@@ -1,3 +1,4 @@
+import { Input } from "@chakra-ui/react";
 import { useState } from "react";
 
 type Props = {
@@ -17,8 +18,9 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
     else onCancel();
   };
   return (
-    <input
+    <Input
       autoFocus
+      size="xs"
       aria-label={label}
       value={value}
       maxLength={maxLength}
@@ -32,7 +34,8 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
           onCancel();
         }
       }}
-      className="h-8 w-full min-w-0 rounded-md border border-ring bg-elevated px-2 text-sm text-fg outline-none"
+      h={8}
+      fontSize="sm"
     />
   );
 }

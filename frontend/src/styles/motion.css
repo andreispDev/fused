@@ -66,54 +66,6 @@
   animation-delay: 0.3s;
 }
 
-/* Native modal <dialog> (shared/components/Dialog.tsx): fade + small scale in and out.
-   [data-closing] runs the exit where display/overlay can't be transitioned (Firefox, Safari). */
-.app-dialog {
-  opacity: 0;
-  transition-property: opacity, scale, display, overlay;
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-  transition-behavior: allow-discrete;
-  @media (prefers-reduced-motion: no-preference) {
-    scale: 0.96;
-  }
-
-  &::backdrop {
-    background-color: rgb(0 0 0 / 0);
-    backdrop-filter: blur(0);
-    overflow: hidden;
-    overscroll-behavior: contain;
-    transition-property: background-color, backdrop-filter, display, overlay;
-    transition-duration: var(--duration-base);
-    transition-timing-function: var(--ease-out);
-    transition-behavior: allow-discrete;
-  }
-}
-.app-dialog:modal {
-  overscroll-behavior: contain;
-}
-.app-dialog[open]:where(:not([data-closing])) {
-  opacity: 1;
-  @starting-style {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    scale: 1;
-    @starting-style {
-      scale: 0.96;
-    }
-  }
-
-  &::backdrop {
-    background-color: rgb(0 0 0 / 0.4);
-    backdrop-filter: blur(2px);
-    @starting-style {
-      background-color: rgb(0 0 0 / 0);
-      backdrop-filter: blur(0);
-    }
-  }
-}
-
 /* A message found by search flashes briefly (a colour change only, so it suits reduced motion). */
 [id^="message-"] {
   scroll-margin-block: 1rem;
@@ -232,21 +184,6 @@ article.message-flash {
 /* The whole app fades in once when it opens. */
 #root > * {
   animation: fade var(--duration-slow) var(--ease-out) both;
-}
-
-/* Menus open with a small drop from their button. */
-[role="menu"] {
-  transform-origin: top;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: menu-in var(--duration-base) var(--ease-out) both;
-  }
-}
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    scale: 0.96;
-    translate: 0 -4px;
-  }
 }
 
 /* Links, chips and rows lift a little on hover; pressing pushes them back. */

@@ -1,6 +1,6 @@
+import { IconButton as UiIconButton } from "@chakra-ui/react";
 import type { LucideIcon } from "lucide-react";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
-import { cn } from "../lib/cn";
 
 type Tone = "neutral" | "danger";
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
@@ -12,32 +12,24 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   size?: "sm" | "md";
 };
 
-const TONE_CLASSES: Record<Tone, string> = {
-  neutral: "hover:bg-muted hover:text-fg",
-  danger: "hover:bg-danger-soft hover:text-danger",
-};
-
 /** The one small square icon-only button of the app (close, delete, hide pane, ...). */
 export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButton(
-  { icon: Icon, label, tone = "neutral", size = "md", className, type = "button", ...props },
+  { icon: Icon, label, tone = "neutral", size = "md", type = "button", ...props },
   ref,
 ) {
   return (
-    <button
+    <UiIconButton
       ref={ref}
       type={type}
       aria-label={label}
       title={label}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[7px] text-fg-subtle transition-[background-color,color,scale,opacity] duration-150 active:scale-90 [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:scale-110",
-        "focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40",
-        size === "md" ? "size-8" : "size-7",
-        TONE_CLASSES[tone],
-        className,
-      )}
+      variant="ghost"
+      size={size === "md" ? "sm" : "xs"}
+      color="fg.subtle"
+      _hover={{ color: "fg", bg: tone === "danger" ? "bg.muted" : undefined }}
       {...props}
     >
       <Icon className={size === "md" ? "size-4" : "size-3.5"} aria-hidden={true} />
-    </button>
+    </UiIconButton>
   );
 });

@@ -1,3 +1,5 @@
+/* Layer order: Chakra / Saas UI first, Tailwind after, so utility classes can adjust components. */
+@layer reset, base, tokens, recipes, theme, components, utilities;
 @import "tailwindcss";
 /* Fonts are bundled by Vite from node_modules: no CDN, works offline (CLAUDE.md hard rule 7). */
 @import "@fontsource-variable/inter/opsz.css"; /* SF-like, with optical sizes */
@@ -113,57 +115,6 @@ body {
 /* One stroke width for every Lucide icon, so they look like one set. */
 .lucide {
   stroke-width: 1.75;
-}
-
-/* On/off switch drawn on a native checkbox (shared/components/Toggle.tsx). */
-.switch {
-  appearance: none;
-  position: relative;
-  inline-size: 2.375rem;
-  block-size: 1.375rem;
-  border-radius: 999px;
-  border: 0;
-  background: light-dark(#e3e3e8, #48484a);
-  cursor: pointer;
-  transition: background-color var(--duration-base) var(--ease-out);
-  &::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 2px;
-    inset-inline-start: 2px;
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-    transition:
-      translate var(--duration-slow) var(--ease-spring),
-      background-color var(--duration-fast) var(--ease-out);
-  }
-  &:checked {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    &::before {
-      translate: 1rem 0;
-    }
-  }
-  &:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  /* Forced colors drop backgrounds: keep the knob and the on state visible. */
-  @media (forced-colors: active) {
-    &::before {
-      background: CanvasText;
-    }
-    &:checked::before {
-      background: Highlight;
-    }
-  }
 }
 
 /* Tabs: the selected tab gets an underline (a shape, not only a color). */

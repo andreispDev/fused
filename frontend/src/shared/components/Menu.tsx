@@ -1,8 +1,5 @@
+import { Menu as UiMenu, Portal } from "@chakra-ui/react";
 import { Ellipsis, type LucideIcon } from "lucide-react";
-import { useId } from "react";
-import { createPortal } from "react-dom";
-import { useAnchoredMenu } from "../hooks/useAnchoredMenu";
-import { cn } from "../lib/cn";
 import { IconButton } from "./IconButton";
 
 export type MenuItem = {
@@ -19,60 +16,30 @@ type Props = {
   className?: string;
 };
 
-/** A "⋯" button that opens a small action menu. Rendered in <body> so lists don't clip it. */
+/** A "⋯" button that opens a small Saas UI action menu (keyboard, typeahead, Esc). */
 export function Menu({ label, items, className }: Props) {
-  const menuId = useId();
-  const menu = useAnchoredMenu();
   return (
-    <>
-      <IconButton
-        ref={menu.buttonRef}
-        icon={Ellipsis}
-        label={label}
-        size="sm"
-        aria-haspopup="menu"
-        aria-expanded={menu.isOpen}
-        aria-controls={menu.isOpen ? menuId : undefined}
-        onClick={menu.onButtonClick}
-        onKeyDown={menu.onButtonKeyDown}
-        className={cn(menu.isOpen && "bg-muted text-fg opacity-100", className)}
-      />
-      {menu.position &&
-        createPortal(
-          <div
-            ref={menu.menuRef}
-            id={menuId}
-            role="menu"
-            aria-label={label}
-            onKeyDown={menu.onMenuKeyDown}
-            onPointerMove={menu.onMenuPointerMove}
-            style={{ top: menu.position.top, left: menu.position.left }}
-            className="fixed z-50 min-w-44 animate-fade rounded-xl border border-border bg-elevated p-1 shadow-xl"
-          >
+    <UiMenu.Root positioning={{ placement: "bottom-end" }}>
+      <UiMenu.Trigger asChild>
+        <IconButton icon={Ellipsis} label={label} size="sm" className={className} />
+      </UiMenu.Trigger>
+      <Portal>
+        <UiMenu.Positioner>
+          <UiMenu.Content aria-label={label} minW="11rem">
             {items.map((item) => (
-              <button
+              <UiMenu.Item
                 key={item.label}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                onClick={() => {
-                  menu.close();
-                  item.onSelect();
-                }}
-                className={cn(
-                  "flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm outline-none",
-                  item.tone === "danger"
-                    ? "text-danger hover:bg-danger-soft focus:bg-danger-soft focus-visible:outline-2 focus-visible:outline-ring"
-                    : "text-fg hover:bg-muted focus:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
-                )}
+                value={item.label}
+                onSelect={item.onSelect}
+                fontWeight={item.tone === "danger" ? "semibold" : undefined}
               >
                 <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
                 {item.label}
-              </button>
+              </UiMenu.Item>
             ))}
-          </div>,
-          document.body,
-        )}
-    </>
+          </UiMenu.Content>
+        </UiMenu.Positioner>
+      </Portal>
+    </UiMenu.Root>
   );
 }

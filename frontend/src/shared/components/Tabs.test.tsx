@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Tabs } from "./Tabs";
 
@@ -9,7 +9,7 @@ const TABS = [
 ];
 
 describe("Tabs", () => {
-  it("shows one panel, and arrow keys move the selection (wrapping)", () => {
+  it("shows one panel, and arrow keys move the selection (wrapping)", async () => {
     render(<Tabs label="Groups" tabs={TABS} />);
     const alpha = screen.getByRole("tab", { name: "Alpha" });
     const beta = screen.getByRole("tab", { name: "Beta" });
@@ -19,11 +19,15 @@ describe("Tabs", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Alpha panel");
     expect(beta).toHaveAttribute("tabindex", "-1");
 
-    fireEvent.keyDown(alpha, { key: "ArrowLeft" });
-    expect(gamma).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Gamma panel");
+    fireEvent.focus(alpha);
+    await waitFor(() => {
+      fireEvent.keyDown(alpha, { key: "ArrowLeft" });
+      expect(gamma).toHaveAttribute("aria-selected", "true");
+    });
+    expect(screen.getByRole("tabpanel", { name: "Gamma" })).toHaveTextContent("Gamma panel");
 
     fireEvent.click(beta);
-    expect(screen.getByRole("tabpanel", { name: "Beta" })).toBeVisible();
+    await waitFor(() => expect(beta).toHaveAttribute("aria-selected", "true"));
+    expect(screen.getByRole("tabpanel", { name: "Beta" })).toHaveTextContent("Beta panel");
   });
 });

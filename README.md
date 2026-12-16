@@ -1,0 +1,112 @@
+# Train of Thoughts
+
+A local, offline AI tutor. Ask anything and get an answer explained step by step, in plain
+words, with a real-life example. Import a file and it answers **only from that file**, with
+page numbers. A second window corrects your English while you type.
+
+Everything runs on your own computer through [Ollama](https://ollama.com). No cloud AI,
+no account, no telemetry. After the models are downloaded it works without internet.
+
+![Chat with a lesson answer and live grammar corrections](docs/screenshots/chat-light.png)
+
+## Features
+
+- **Teaching answers:** Quick Answer → Outline → Step-by-Step → Real-Life Scenario → Key
+  Takeaways → a small quiz. Pick the level (Simple, Standard, Expert), the scenario theme
+  (basketball, gaming, cooking, school...) and the format (Lesson, Plain chat, or Auto).
+- **Document mode:** import a PDF, Word, Excel, CSV or text file. Answers come only from the
+  file and cite pages like `[p. 3]`. If the answer is not in the file, it says
+  *"This information is not in the document."* Summarize, Key points and Extract tables work
+  on the whole file.
+- **Grammar pane (English only):** fixes shown in whole sentences with the reason, the full
+  corrected message, and *Better ways to say it* (fluent, standard, professional).
+- **Comfort:** read aloud, font size, a dyslexia-friendly font, line spacing, light and dark
+  theme, a phone layout.
+- **Privacy:** optional PIN lock that encrypts your chats, export a chat to Markdown or PDF,
+  clear everything in one click.
+
+| Document mode | Settings | Dark theme |
+| --- | --- | --- |
+| ![Document mode with page citations](docs/screenshots/document-mode.png) | ![Settings dialog](docs/screenshots/settings.png) | ![Dark theme](docs/screenshots/chat-dark.png) |
+
+## Setup
+
+You need **Ollama**, **Python 3.11–3.13** (3.13 recommended; newer versions lack some
+packages) and **Node.js 20+**.
+
+### 1. Models (once)
+
+```powershell
+ollama pull qwen3:4b-instruct
+ollama pull nomic-embed-text
+```
+
+`qwen3:4b-instruct` is the chat model (about 2.5 GB). Any other chat model works too: pull
+it, then pick it in **Settings → Model**. Avoid the plain `qwen3:4b` tag: it is a "thinking"
+model and takes much longer before the first word.
+
+### 2. Backend (port 8000)
+
+```powershell
+cd backend
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Frontend (port 5173)
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+## Tests
+
+```powershell
+cd backend
+pytest -q                                              # unit + integration, no Ollama needed
+pytest -m live tests/eval/eval_grounding.py -s         # grounding eval, needs Ollama running
+ruff check . ; black --check . ; mypy app tests ; lint-imports
+
+cd ../frontend
+npm run lint ; npm run typecheck ; npm test ; npm run build
+```
+
+The **grounding eval** imports a made-up 3-page handbook and asks 12 questions it answers
+and 10 it does not. It passes when at least 85% of the answers are right (with sources) and
+every off-topic question is refused. Last run: **100% right, 100% refused**.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| "Ollama is not running" banner | Start Ollama (open the app, or run `ollama serve`), then reload the page. |
+| "The model '…' is not installed. Run `ollama pull …`" | Run that command, or choose an installed model in **Settings → Model**. |
+| The first answer takes 10+ seconds | The model is loading into memory. Later answers start in about 1 second. Settings → Model → *Keep model loaded* keeps it ready longer. |
+| Every answer starts slowly (2–3 s) on Windows | Make sure `.env` says `OLLAMA_BASE_URL=http://127.0.0.1:11434`, not `localhost` (Windows tries IPv6 first and waits). |
+| Answers are slow to finish | Long lesson answers take time on a small GPU. Use **Plain chat** or **Short** length, or a smaller model. |
+| "This information is not in the document." for a question that is in the file | Rephrase with words from the file, or set **Settings → Documents → Strictness** to Relaxed. |
+| A scanned PDF gives no text | Scanned pages are pictures; the app cannot read them yet (no OCR). Use a PDF with selectable text. |
+| "File is too large" | The limit is 25 MB (`MAX_UPLOAD_MB` in `backend/.env`). |
+| The grammar pane says "English only" | Grammar checking works for English. Tagalog and other languages turn it off on purpose. |
+| Answers about news or "the latest" are old | The model only knows what it learned in training and cannot browse the web. It says so in such answers. |
+| Forgot the PIN | Use *Forgot your PIN?* on the lock screen. It resets the app and deletes the encrypted chats. |
+| `pip install` fails on Python 3.14+ | Use Python 3.13: `py -3.13 -m venv .venv`. |
+
+## Project layout
+
+- `backend/`: FastAPI app. Routes → services → domain, with Ollama, Chroma and SQLite
+  behind small interfaces. All prompts are in `backend/app/prompts/`.
+- `frontend/`: React + Vite + TypeScript + Tailwind, one folder per feature.
+- `docs/PROJECT_PLAN.md`: what is built, phase by phase.
+- `docs/CODING_STANDARDS.md`: how the code is written.
+
+Your chats, files and settings are stored in `backend/data/` (never committed).

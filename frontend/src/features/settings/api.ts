@@ -1,6 +1,7 @@
 import { deleteResource, getJson, sendJson } from "../../shared/lib/http";
 import type {
   CloudKeyStatus,
+  MemoryOut,
   ModelsResponse,
   ReindexResult,
   SettingsUpdate,
@@ -50,4 +51,19 @@ export function saveCloudKey(api_key: string): Promise<CloudKeyStatus> {
 /** DELETE /api/cloud-key */
 export function removeCloudKey(): Promise<void> {
   return deleteResource("/cloud-key");
+}
+
+/** GET /api/memory */
+export function getMemory(): Promise<MemoryOut> {
+  return getJson<MemoryOut>("/memory");
+}
+
+/** DELETE /api/memory/{index}: forget one fact. */
+export function forgetFact(index: number): Promise<void> {
+  return deleteResource(`/memory/${index}`);
+}
+
+/** DELETE /api/memory: forget every fact. */
+export function forgetAllFacts(): Promise<void> {
+  return deleteResource("/memory");
 }

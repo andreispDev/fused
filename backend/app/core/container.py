@@ -77,6 +77,7 @@ from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
 from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
+from app.services.memory_learner import MemoryLearner
 from app.services.model_service import ModelService
 from app.services.picture_reader import PictureReader
 from app.services.rewrite_service import RewriteService
@@ -85,6 +86,7 @@ from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 from app.services.system_status_service import SystemStatusService
 from app.services.usage_stats_service import UsageStatsService
+from app.services.user_memory import UserMemory
 from app.services.vault import Vault
 
 Closer = Callable[[], Awaitable[None]]
@@ -106,6 +108,7 @@ class Container:
     models: ModelService
     cloud_key: CloudKeyService
     search: SearchService
+    memory: UserMemory
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
@@ -158,6 +161,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     prompts = PromptBuilder()
     secrets = SqlSecretRepository(sessions, vault)
     cloud_key = CloudKeyService(secrets)
+    memory = UserMemory(secrets)
     cloud = providers.make_cloud(cloud_key.current)
     llm = RoutingLLM(providers.llm, cloud, lambda: settings.get().model.cloud_models)
     pictures = PictureReader(llm, prompts, settings)
@@ -170,11 +174,12 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         settings,
         AnswerRouter(
             files,
-            GeneralAnswerer(llm, prompts, date.today),
+            GeneralAnswerer(llm, prompts, date.today, memory),
             DocumentAnswerer(providers.embedder, providers.store, llm, prompts),
             SummaryService(providers.store, llm, prompts),
         ),
         ConversationTitler(llm, prompts),
+        MemoryLearner(llm, prompts, memory),
     )
     conversation_service = ConversationService(conversations, messages, files, folders)
     chat_data = ChatData((conversations, messages, secrets), conversation_service)
@@ -187,6 +192,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         models=ModelService(providers.models, cloud, providers.loader, settings),
         cloud_key=cloud_key,
         search=SearchService(messages, conversations),
+        memory=memory,
         files=files,
         ingestion=ingestion,
         grammar=GrammarService(
@@ -269,6 +275,11 @@ def get_model_service(container: ContainerDep) -> ModelService:
 def get_cloud_key_service(container: ContainerDep) -> CloudKeyService:
     """FastAPI dependency for CloudKeyService."""
     return container.cloud_key
+
+
+def get_user_memory(container: ContainerDep) -> UserMemory:
+    """FastAPI dependency for UserMemory."""
+    return container.memory
 
 
 def get_search_service(container: ContainerDep) -> SearchService:

@@ -12,6 +12,7 @@ from app.schemas.settings import UserSettings
 from app.services.answer_router import AnswerRouter, Question
 from app.services.chat_history import ChatHistory
 from app.services.conversation_titler import ConversationTitler
+from app.services.memory_learner import MemoryLearner
 from app.services.settings_service import SettingsService
 
 
@@ -37,15 +38,18 @@ class ChatService:
         settings: SettingsService,
         router: AnswerRouter,
         titler: ConversationTitler,
+        learner: MemoryLearner,
     ) -> None:
         self._history = history
         self._settings = settings
         self._router = router
         self._titler = titler
+        self._learner = learner
 
     async def reply(self, request: ChatRequest) -> AsyncIterator[StreamEvent]:
         """Validate and save the question now; return the answer as a stream of events."""
         conversation, text = self._history.require(request.conversation_id), request.message
+        await self._learner.wait()  # facts from the last message are known before this answer
         settings = with_chat_choices(self._settings.get(), request)
         file_id = self._router.ready_file_id(conversation.active_file_id)
         mode = ChatMode.DOCUMENT if file_id else ChatMode.GENERAL
@@ -75,6 +79,7 @@ class ChatService:
         finally:
             # Runs on success, error and Stop (client disconnect), so partial answers are kept.
             message_id = self._save_answer(question, "".join(parts), sources)
+        self._learner.learn_later(question.text, question.settings.model)
         if sources:
             yield StreamEvent.sources([source.model_dump() for source in sources])
         title = await self._auto_title(question) if question.needs_title else None

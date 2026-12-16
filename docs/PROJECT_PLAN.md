@@ -262,12 +262,15 @@ Every setting has a default, so the app works with no setup. Changes apply right
 ### 🤖 Model & Performance
 | Setting | Options | Default |
 |---|---|---|
-| Chat model | from `ollama list` | `qwen3:4b-instruct` |
-| Grammar model | from `ollama list` (a small model is fine) | same as chat |
+| Chat model | from `ollama list`, plus Claude models when allowed | `qwen3:4b-instruct` |
+| Allow Claude models (`cloud_models`) | on / off (+ Anthropic API key) | off |
+| Grammar model | from `ollama list` (a small model is fine) | same as chat (local) |
+| Vision model | from `ollama list` (needs vision) | `qwen2.5vl:3b` |
 | Embedding model | from `ollama list` | `nomic-embed-text` |
 | Creativity (temperature), general | 0.0–1.0 | 0.6 |
 | Creativity, document | 0.0–0.5 | 0.1 |
-| Memory (messages remembered) | 4–30 | 12 |
+| Messages remembered in a chat | 4–30 | 12 |
+| Remember me across chats (`remember_me`) | on / off (facts can be viewed and forgotten) | on |
 | Context window (`num_ctx`) | 2048 / 4096 / 8192 / 16384 | 8192 |
 | Keep model loaded (`keep_alive`) | 1 min / 5 min / 30 min / Always | 30 min |
 | Stream answers | on / off | on |

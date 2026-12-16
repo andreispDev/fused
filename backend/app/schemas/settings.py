@@ -79,6 +79,8 @@ class ModelSettings(BaseModel):
     # Low: in Document mode the model should copy facts from the file, not get creative.
     doc_temperature: float = Field(default=0.1, ge=0.0, le=1.0)
     memory_messages: int = Field(default=12, ge=4, le=30)
+    # Facts the user tells about themselves (name, job, likes) are kept for every new chat.
+    remember_me: bool = True
     num_ctx: ContextWindow = 8192
     # Long enough that the model is still loaded between questions (reloading takes seconds).
     keep_alive: KeepAlive = "30m"

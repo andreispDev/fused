@@ -9,6 +9,7 @@ import type { GroupSaver } from "../../hooks/useSettings";
 import { ModelPicker } from "../ModelPicker";
 import { CloudModels } from "./CloudModels";
 import { ReindexStatus } from "./ReindexStatus";
+import { UserMemory } from "./UserMemory";
 
 const CONTEXT_WINDOWS = ["2048", "4096", "8192", "16384"];
 const KEEP_ALIVE = [
@@ -81,7 +82,7 @@ export function ModelTab({ model, save }: Props) {
       />
       <Slider
         key={`m${model.memory_messages}`}
-        label="Memory (messages remembered)"
+        label="Messages remembered in a chat"
         value={model.memory_messages}
         min={4}
         max={30}
@@ -89,6 +90,7 @@ export function ModelTab({ model, save }: Props) {
         format={String}
         onCommit={(memory_messages) => save({ memory_messages })}
       />
+      <UserMemory enabled={model.remember_me} onToggle={(remember_me) => save({ remember_me })} />
       <Select
         label="Context window"
         value={String(model.num_ctx)}

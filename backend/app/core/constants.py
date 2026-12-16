@@ -111,6 +111,13 @@ API_KEY_HINT_CHARS = 4  # how many last characters of a saved key the screen may
 CLOUD_UNREACHABLE_MESSAGE = "Can't reach Anthropic. Check your internet connection."
 CLOUD_BUSY_MESSAGE = "Claude is busy right now (rate limit). Wait a minute and try again."
 
+# Memory across chats: short facts the user told about themselves
+USER_MEMORY_KEY_NAME = "user_memory"  # stored as a secret (encrypted while the lock is on)
+MEMORY_MAX_FACTS = 20
+MEMORY_FACT_MAX_CHARS = 200
+MEMORY_TEMPERATURE = 0.0
+MEMORY_MAX_TOKENS = 600
+
 # Search in chats
 SEARCH_MIN_CHARS = 2
 SEARCH_MAX_CHARS = 200

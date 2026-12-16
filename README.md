@@ -23,6 +23,10 @@ If you want, you can also chat with Anthropic's Claude models (off by default, s
   corrected message, and *Better ways to say it* (fluent, standard, professional).
 - **Comfort:** read aloud, font size, a dyslexia-friendly font, line spacing, light and dark
   theme, a phone layout.
+- **Search:** press Ctrl+K (or the search icon) to find words in this chat or in all chats,
+  then jump straight to the message.
+- **Remembers you:** tell it about yourself ("I'm Andrei, I study nursing") and new chats know
+  it too. See and forget what it remembers in Settings → Model.
 - **Claude models (optional):** turn them on in Settings → Model to chat with Claude instead
   of a local model.
 - **Privacy:** optional PIN lock that encrypts your chats, export a chat to Markdown or PDF,

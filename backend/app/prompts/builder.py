@@ -1,8 +1,14 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
+import json
 from datetime import date
 
-from app.core.constants import DATE_EXAMPLE_YEAR, FOLLOW_UP_SOURCE_MAX_CHARS, TITLE_SOURCE_MAX_CHARS
+from app.core.constants import (
+    DATE_EXAMPLE_YEAR,
+    FOLLOW_UP_SOURCE_MAX_CHARS,
+    MEMORY_MAX_FACTS,
+    TITLE_SOURCE_MAX_CHARS,
+)
 from app.domain.enums import AnswerFormat, ChatMode, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
@@ -46,6 +52,7 @@ from app.prompts.grammar import (
     TONE_TEXT,
     VARIANT_TEXT,
 )
+from app.prompts.memory import MEMORY_UPDATE_PROMPT, USER_FACTS_NOTE
 from app.prompts.rewrite import REWRITE_SYSTEM, REWRITE_USER
 from app.prompts.rewrite import STYLE_TEXT as REWRITE_STYLE_TEXT
 from app.prompts.summary import (
@@ -109,7 +116,7 @@ class PromptBuilder:
             sections.append(QUIZ_SECTION)
         return "\n\n".join(self._section(*section, learning.emoji_headers) for section in sections)
 
-    def general(
+    def general(  # noqa: PLR0913  (keyword-only switches)
         self,
         history: list[ChatTurn],
         learning: LearningSettings,
@@ -117,6 +124,7 @@ class PromptBuilder:
         *,
         simpler: bool = False,
         changing_facts: bool = False,
+        user_facts: tuple[str, ...] = (),
     ) -> list[ChatTurn]:
         """Messages for a General-mode answer: system prompt with today's date, then history.
 
@@ -129,9 +137,20 @@ class PromptBuilder:
             year=today.year,
             since_2020=today.year - DATE_EXAMPLE_YEAR,
         )
+        if user_facts:
+            prompt += USER_FACTS_NOTE.format(facts="\n".join(f"- {fact}" for fact in user_facts))
         if changing_facts:
             prompt += FRESHNESS_NOTE
         return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
+
+    def memory_update(self, facts: list[str], message: str) -> list[ChatTurn]:
+        """Ask for the updated list of facts about the user after their new message."""
+        prompt = MEMORY_UPDATE_PROMPT.format(
+            facts=json.dumps(facts, ensure_ascii=False),
+            message=message,
+            max_facts=MEMORY_MAX_FACTS,
+        )
+        return [ChatTurn(MessageRole.USER, prompt)]
 
     def document(
         self,

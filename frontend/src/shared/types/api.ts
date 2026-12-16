@@ -126,6 +126,8 @@ export type ModelSettings = {
   chat_model: string;
   /** Opt-in: Claude models (Anthropic, over the internet) can be picked as the chat model. */
   cloud_models: boolean;
+  /** Facts the user tells about themselves are kept for every new chat. */
+  remember_me: boolean;
   /** "" = the chat model. */
   grammar_model: string;
   embedding_model: string;
@@ -282,3 +284,6 @@ export type SearchHit = {
 
 /** schemas/search.py SearchResponse */
 export type SearchResponse = { hits: SearchHit[]; has_more: boolean };
+
+/** schemas/memory.py MemoryOut: what the app remembers about the user across chats. */
+export type MemoryOut = { facts: string[] };

@@ -148,16 +148,17 @@ class DetectedLanguage:
 
 
 @dataclass(frozen=True)
-class GrammarOptions:
-    """How strict the grammar check should be."""
+class GrammarSuggestion:
+    """One fix the grammar model proposed, before it is located in the text."""
 
-    english_variant: str
-    full_check: bool
+    original: str
+    suggestion: str
+    reason: str
 
 
 @dataclass(frozen=True)
 class GrammarIssue:
-    """One suggested correction inside the user's text."""
+    """One suggested correction inside the user's text, at text[start:end]."""
 
     original: str
     suggestion: str
@@ -168,10 +169,10 @@ class GrammarIssue:
 
 @dataclass(frozen=True)
 class GrammarResult:
-    """The corrected text and the list of issues found."""
+    """What the grammar model returned: the corrected text and its suggestions."""
 
     corrected: str
-    issues: list[GrammarIssue] = field(default_factory=list)
+    suggestions: list[GrammarSuggestion] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

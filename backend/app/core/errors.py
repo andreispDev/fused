@@ -108,6 +108,16 @@ class FileUnreadable(AppError):
     code = "file_unreadable"
 
 
+class GrammarReplyInvalid(AppError):
+    """The grammar model's reply was not the JSON shape we asked for."""
+
+    status_code = 502
+    code = "grammar_reply_invalid"
+
+    def __init__(self) -> None:
+        super().__init__("The grammar model returned an unexpected reply.")
+
+
 class FileNotReady(AppError):
     """The chat has a file, but it can't be used for answers (still indexing, or failed)."""
 

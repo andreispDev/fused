@@ -8,7 +8,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.constants import OLLAMA_KEEP_ALIVE_FOREVER
-from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme, SummaryStyle
+from app.domain.enums import (
+    AnswerLength,
+    EnglishVariant,
+    ExplanationLevel,
+    GrammarStrictness,
+    ScenarioTheme,
+    SummaryStyle,
+)
 from app.domain.models import GenerationOptions
 
 KeepAlive = Literal["1m", "5m", "30m", "always"]
@@ -69,6 +76,18 @@ class DocumentSettings(BaseModel):
     chunk_size: ChunkSize = 800
 
 
+class GrammarSettings(BaseModel):
+    """The grammar pane (English only)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = True
+    # Wait this long after the last keystroke before checking, so typing never feels slow.
+    delay_ms: int = Field(default=600, ge=300, le=1500)
+    strictness: GrammarStrictness = GrammarStrictness.BASIC
+    english_variant: EnglishVariant = EnglishVariant.US
+
+
 class UserSettings(BaseModel):
     """All user settings. Every field has a default, so the app works with no setup."""
 
@@ -77,3 +96,4 @@ class UserSettings(BaseModel):
     learning: LearningSettings = Field(default_factory=LearningSettings)
     model: ModelSettings = Field(default_factory=ModelSettings)
     document: DocumentSettings = Field(default_factory=DocumentSettings)
+    grammar: GrammarSettings = Field(default_factory=GrammarSettings)

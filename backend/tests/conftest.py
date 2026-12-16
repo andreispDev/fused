@@ -16,7 +16,9 @@ from app.db import tables  # noqa: F401  (registers tables)
 from app.db.engine import SessionFactory, make_session_factory
 from app.main import create_app
 from tests.fakes.fake_embedder import FakeEmbedder
+from tests.fakes.fake_grammar_checker import FakeGrammarChecker
 from tests.fakes.fake_health_probe import FakeHealthProbe
+from tests.fakes.fake_language_detector import FakeLanguageDetector
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_model_catalog import FakeModelCatalog
 from tests.fakes.fake_vector_store import FakeVectorStore
@@ -47,6 +49,8 @@ def make_test_container(
         ollama_probe=FakeHealthProbe(reachable=ollama_up),
         embedder=embedder or FakeEmbedder(),
         store=store or FakeVectorStore(),
+        detector=FakeLanguageDetector(),
+        grammar=FakeGrammarChecker(),
     )
     cfg = EnvConfig(data_dir=data_dir or Path(tempfile.mkdtemp()), max_upload_mb=1)
     return wire_services(make_sessions(), providers, cfg)

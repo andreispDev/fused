@@ -80,3 +80,18 @@ class SummaryStyle(StrEnum):
     SHORT = "short"
     DETAILED = "detailed"
     BULLETS = "bullets"
+
+
+class GrammarStrictness(StrEnum):
+    """What the grammar pane corrects."""
+
+    BASIC = "basic"  # grammar and spelling
+    FULL = "full"  # also style, clarity and word choice
+
+
+class EnglishVariant(StrEnum):
+    """Which spelling and usage rules count as correct."""
+
+    US = "us"
+    UK = "uk"
+    PH = "ph"

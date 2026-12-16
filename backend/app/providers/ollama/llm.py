@@ -32,7 +32,8 @@ def build_chat_payload(
     return payload
 
 
-def _content_of(chunk: dict[str, Any]) -> str:
+def content_of(chunk: dict[str, Any]) -> str:
+    """The text of one Ollama chat reply (or stream chunk); OllamaError if it is an error."""
     if "error" in chunk:
         raise OllamaError(f"Ollama returned an error: {chunk['error']}")
     return str(chunk.get("message", {}).get("content", ""))
@@ -50,7 +51,7 @@ class OllamaLLM:
         """Yield the answer piece by piece."""
         payload = build_chat_payload(messages, options, stream=True)
         async for chunk in self._http.stream_json_lines(OLLAMA_CHAT_PATH, payload):
-            token = _content_of(chunk)
+            token = content_of(chunk)
             if token:
                 yield token
             if chunk.get("done"):
@@ -59,7 +60,7 @@ class OllamaLLM:
     async def complete(self, messages: list[ChatTurn], options: GenerationOptions) -> str:
         """Return the whole answer at once."""
         payload = build_chat_payload(messages, options, stream=False)
-        return _content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))
+        return content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))
 
     async def load(self, options: GenerationOptions) -> None:
         """Ollama loads the model and keeps it for `keep_alive` when it gets no messages."""
@@ -68,4 +69,4 @@ class OllamaLLM:
             "messages": [],
             "keep_alive": options.keep_alive,
         }
-        _content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))
+        content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))

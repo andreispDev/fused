@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import chat, conversations, files, health, models, settings
+from app.api.routes import chat, conversations, files, grammar, health, models, settings
 from app.core.config import get_config
 from app.core.constants import API_PREFIX
 from app.core.container import get_container
@@ -50,7 +50,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (health, conversations, chat, settings, models, files):
+    for module in (health, conversations, chat, settings, models, files, grammar):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 

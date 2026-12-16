@@ -10,7 +10,6 @@ from app.domain.models import (
     DetectedLanguage,
     FileRecord,
     GenerationOptions,
-    GrammarOptions,
     GrammarResult,
     Message,
     Page,
@@ -79,9 +78,11 @@ class LanguageDetector(Protocol):
 
 
 class GrammarChecker(Protocol):
-    """Finds and fixes grammar mistakes in English text."""
+    """Sends a grammar prompt and returns the model's validated JSON reply."""
 
-    async def check(self, text: str, options: GrammarOptions) -> GrammarResult: ...
+    async def check(
+        self, messages: list[ChatTurn], options: GenerationOptions
+    ) -> GrammarResult: ...
 
 
 class ConversationRepository(Protocol):

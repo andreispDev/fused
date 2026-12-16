@@ -77,5 +77,19 @@ SUMMARY_COMBINE_PROGRESS = "Combining the section summaries…"
 TABLES_SECTION_PROGRESS = "Looking for tables in section {done}/{total}…"
 NO_TABLES_MESSAGE = "I didn't find any tables in this document."
 
+# Grammar (English only, CLAUDE.md hard rule 4)
+GRAMMAR_MIN_WORDS = 3  # shorter text is too little to tell the language or check grammar
+# Turn grammar off only when the detector is at least this sure the text is NOT English.
+# Measured: English sentences 0.5-0.8, Tagalog 0.9, Spanish 0.6; unsure text (< 0.4) is checked.
+GRAMMAR_MIN_CONFIDENCE = 0.4
+# Languages the detector chooses between (ISO 639-1). Fewer languages = surer guesses.
+GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh", "ko")
+GRAMMAR_TEMPERATURE = 0.0
+GRAMMAR_CACHE_SIZE = 200
+# A suggestion's "original" that isn't found exactly is matched approximately (difflib ratio).
+GRAMMAR_MATCH_MIN_RATIO = 0.6
+# Shown for a change the model made in "corrected" but didn't explain in its issues.
+GRAMMAR_UNEXPLAINED_REASON = "A small fix to spelling, capitals or punctuation."
+
 # Streaming
 INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."

@@ -8,12 +8,19 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.core.config import EnvConfig, get_config
-from app.core.constants import CHROMA_DIRNAME, UPLOADS_DIRNAME
+from app.core.constants import (
+    CHROMA_DIRNAME,
+    GRAMMAR_CACHE_SIZE,
+    GRAMMAR_LANGUAGES,
+    UPLOADS_DIRNAME,
+)
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
 from app.domain.interfaces import (
     LLM,
     Embedder,
+    GrammarChecker,
     HealthProbe,
+    LanguageDetector,
     ModelCatalog,
     ModelLoader,
     VectorStore,
@@ -24,7 +31,9 @@ from app.parsers.registry import ParserRegistry
 from app.parsers.table_parser import TableParser
 from app.parsers.text_parser import TextParser
 from app.prompts.builder import PromptBuilder
+from app.providers.language.lingua_detector import LinguaLanguageDetector
 from app.providers.ollama.embedder import OllamaEmbedder
+from app.providers.ollama.grammar_checker import OllamaGrammarChecker
 from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
@@ -42,8 +51,10 @@ from app.services.document_answerer import DocumentAnswerer
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService
 from app.services.general_answerer import GeneralAnswerer
+from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
+from app.services.lru_cache import LruCache
 from app.services.model_service import ModelService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
@@ -62,6 +73,7 @@ class Container:
     models: ModelService
     files: FileService
     ingestion: IngestionService
+    grammar: GrammarService
     closers: tuple[Closer, ...] = ()
 
     async def aclose(self) -> None:
@@ -80,6 +92,8 @@ class Providers:
     ollama_probe: HealthProbe
     embedder: Embedder
     store: VectorStore
+    detector: LanguageDetector
+    grammar: GrammarChecker
 
 
 def _parser_registry() -> ParserRegistry:
@@ -115,6 +129,9 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         models=ModelService(providers.models, providers.loader),
         files=files,
         ingestion=ingestion,
+        grammar=GrammarService(
+            providers.detector, providers.grammar, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
+        ),
     )
 
 
@@ -129,6 +146,8 @@ def build_container(cfg: EnvConfig) -> Container:
         ollama_probe=http,
         embedder=OllamaEmbedder(http),
         store=ChromaVectorStore(cfg.data_dir / CHROMA_DIRNAME),
+        detector=LinguaLanguageDetector(GRAMMAR_LANGUAGES),
+        grammar=OllamaGrammarChecker(http),
     )
     sessions = make_session_factory(create_db_engine(sqlite_url(cfg.data_dir)))
     return replace(wire_services(sessions, providers, cfg), closers=(http.aclose,))
@@ -176,3 +195,8 @@ def get_file_service(container: ContainerDep) -> FileService:
 def get_ingestion_service(container: ContainerDep) -> IngestionService:
     """FastAPI dependency for IngestionService."""
     return container.ingestion
+
+
+def get_grammar_service(container: ContainerDep) -> GrammarService:
+    """FastAPI dependency for GrammarService."""
+    return container.grammar

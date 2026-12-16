@@ -20,6 +20,7 @@ from app.prompts.document import (
     PASSAGE_SEPARATOR,
 )
 from app.prompts.general import GENERAL_INTRO
+from app.prompts.grammar import GRAMMAR_SYSTEM, GRAMMAR_USER, SCOPE_TEXT, VARIANT_TEXT
 from app.prompts.summary import (
     STYLE_TEXT,
     SUMMARY_MAP,
@@ -28,7 +29,7 @@ from app.prompts.summary import (
     TABLES_MAP,
 )
 from app.prompts.title import TITLE_SYSTEM, TITLE_USER
-from app.schemas.settings import LearningSettings
+from app.schemas.settings import GrammarSettings, LearningSettings
 
 # Per mode: the intro, and how the scenario section is labeled (heading, extra rule).
 MODE_INTROS: dict[ChatMode, str] = {
@@ -99,6 +100,16 @@ class PromptBuilder:
     def _summary(user_text: str, learning: LearningSettings) -> list[ChatTurn]:
         system = SUMMARY_SYSTEM.format(level=LEVEL_TEXT[learning.level])
         return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user_text)]
+
+    def grammar(self, text: str, grammar: GrammarSettings) -> list[ChatTurn]:
+        """Messages that ask for English corrections of the user's text, as JSON."""
+        system = GRAMMAR_SYSTEM.format(
+            scope=SCOPE_TEXT[grammar.strictness], variant=VARIANT_TEXT[grammar.english_variant]
+        )
+        return [
+            ChatTurn(MessageRole.SYSTEM, system),
+            ChatTurn(MessageRole.USER, GRAMMAR_USER.format(text=text)),
+        ]
 
     def title(self, first_message: str) -> list[ChatTurn]:
         """Messages that ask for a short conversation title."""

@@ -4,6 +4,7 @@ import { Button } from "../../../shared/components/Button";
 import { cn } from "../../../shared/lib/cn";
 import type { GrammarCheck } from "../../../shared/types/api";
 import { applyAll, applyIssue } from "../lib/fixes";
+import { CorrectedText } from "./CorrectedText";
 import { IssueCard } from "./IssueCard";
 
 type Props = {
@@ -40,6 +41,7 @@ export function IssueList({ result, text, onChange, canApply, isUpdating, action
           )}
         </div>
       </div>
+      {onChange && count > 0 && <CorrectedText text={applyAll(text, result.issues)} />}
       <ul
         aria-label="Grammar suggestions"
         className={cn(
@@ -51,6 +53,7 @@ export function IssueList({ result, text, onChange, canApply, isUpdating, action
           <IssueCard
             key={`${issue.start}:${issue.original}:${issue.suggestion}`}
             issue={issue}
+            text={text}
             canApply={canApply}
             onApply={onChange ? () => onChange(applyIssue(text, issue)) : null}
           />

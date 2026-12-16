@@ -1,16 +1,23 @@
 import { Check } from "lucide-react";
 import { Button } from "../../../shared/components/Button";
 import type { GrammarIssue } from "../../../shared/types/api";
+import { sentenceWithFix } from "../lib/sentences";
 import { DiffText } from "./DiffText";
 
-/** onApply null: read-only (a check of an AI answer). */
-type Props = { issue: GrammarIssue; canApply: boolean; onApply: (() => void) | null };
+/** `text` is what was checked; onApply null: read-only (a check of an AI answer). */
+type Props = {
+  issue: GrammarIssue;
+  text: string;
+  canApply: boolean;
+  onApply: (() => void) | null;
+};
 
-/** One suggestion: what changes, why (in plain words), and a button to apply it. */
-export function IssueCard({ issue, canApply, onApply }: Props) {
+/** One suggestion shown in its whole sentence, why (in plain words), and Apply. */
+export function IssueCard({ issue, text, canApply, onApply }: Props) {
+  const sentence = sentenceWithFix(text, issue);
   return (
     <li className="flex animate-enter flex-col gap-2 rounded-xl border border-border bg-elevated p-3 shadow-xs">
-      <DiffText before={issue.original} after={issue.suggestion} />
+      <DiffText before={sentence.before} after={sentence.after} />
       {issue.reason && (
         <p className="text-[0.8125rem] leading-relaxed text-fg-muted">{issue.reason}</p>
       )}

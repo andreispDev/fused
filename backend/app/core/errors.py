@@ -1,6 +1,12 @@
 """Error types the app raises on purpose. One handler in main.py turns them into HTTP."""
 
-from app.core.constants import OLLAMA_TIMEOUT_MESSAGE, OLLAMA_UNAVAILABLE_MESSAGE
+from app.core.constants import (
+    CLOUD_DISABLED_MESSAGE,
+    CLOUD_SIGN_IN_MESSAGE,
+    CLOUD_UNREACHABLE_MESSAGE,
+    OLLAMA_TIMEOUT_MESSAGE,
+    OLLAMA_UNAVAILABLE_MESSAGE,
+)
 
 
 class AppError(Exception):
@@ -52,6 +58,43 @@ class OllamaTimeout(AppError):
 
     def __init__(self, message: str = OLLAMA_TIMEOUT_MESSAGE) -> None:
         super().__init__(message)
+
+
+class CloudDisabled(AppError):
+    """A Claude model was asked for, but cloud models are turned off in Settings."""
+
+    status_code = 400
+    code = "cloud_disabled"
+
+    def __init__(self, message: str = CLOUD_DISABLED_MESSAGE) -> None:
+        super().__init__(message)
+
+
+class CloudNotSignedIn(AppError):
+    """No Anthropic credentials, or they were refused."""
+
+    status_code = 401
+    code = "cloud_not_signed_in"
+
+    def __init__(self, message: str = CLOUD_SIGN_IN_MESSAGE) -> None:
+        super().__init__(message)
+
+
+class CloudUnavailable(AppError):
+    """Anthropic could not be reached (no internet)."""
+
+    status_code = 503
+    code = "cloud_unavailable"
+
+    def __init__(self, message: str = CLOUD_UNREACHABLE_MESSAGE) -> None:
+        super().__init__(message)
+
+
+class CloudError(AppError):
+    """Anthropic answered with an error."""
+
+    status_code = 502
+    code = "cloud_error"
 
 
 class ConversationNotFound(AppError):

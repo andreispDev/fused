@@ -36,3 +36,4 @@ ruff>=0.8
 black>=24.10
 mypy>=1.13
 import-linter>=2.1
+anthropic>=2.21

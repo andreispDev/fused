@@ -1,5 +1,6 @@
 import { deleteResource, getJson, sendJson } from "../../shared/lib/http";
 import type {
+  CloudKeyStatus,
   ModelsResponse,
   ReindexResult,
   SettingsUpdate,
@@ -34,4 +35,19 @@ export function deleteAllFiles(): Promise<void> {
 /** POST /api/files/reindex (after the chunk size or embedding model changed). */
 export function reindexFiles(): Promise<ReindexResult> {
   return sendJson<ReindexResult>("POST", "/files/reindex", {});
+}
+
+/** GET /api/cloud-key */
+export function getCloudKey(): Promise<CloudKeyStatus> {
+  return getJson<CloudKeyStatus>("/cloud-key");
+}
+
+/** PUT /api/cloud-key */
+export function saveCloudKey(api_key: string): Promise<CloudKeyStatus> {
+  return sendJson<CloudKeyStatus>("PUT", "/cloud-key", { api_key });
+}
+
+/** DELETE /api/cloud-key */
+export function removeCloudKey(): Promise<void> {
+  return deleteResource("/cloud-key");
 }

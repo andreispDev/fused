@@ -15,6 +15,7 @@ from app.api.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.api.rate_limit import FixedWindowLimiter
 from app.api.routes import (
     chat,
+    cloud,
     conversations,
     dashboard,
     files,
@@ -87,7 +88,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     for module in (health, lock):  # reachable while locked
         app.include_router(module.router, prefix=API_PREFIX)
-    locked = (conversations, folders, chat, settings, models, files, grammar, dashboard)
+    locked = (conversations, folders, chat, settings, models, cloud, files, grammar, dashboard)
     for module in locked:
         app.include_router(
             module.router, prefix=API_PREFIX, dependencies=[Depends(require_unlocked)]

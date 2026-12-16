@@ -90,7 +90,15 @@ export type ChatStreamEvent =
   | { type: "error"; error: string; message: string };
 
 /** GET /api/models */
-export type ModelsResponse = { models: string[] };
+/** schemas/models.py ModelsResponse */
+export type ModelsResponse = {
+  models: string[];
+  /** Why Claude models are missing although they are turned on. */
+  cloud_error: string | null;
+};
+
+/** schemas/cloud.py CloudKeyStatus: never the key itself, only its last characters. */
+export type CloudKeyStatus = { saved: boolean; ending: string | null };
 
 /** schemas/settings.py LearningSettings */
 export type LearningSettings = {
@@ -116,6 +124,8 @@ export type AnswerFormat = LearningSettings["answer_format"];
 /** schemas/settings.py ModelSettings */
 export type ModelSettings = {
   chat_model: string;
+  /** Opt-in: Claude models (Anthropic, over the internet) can be picked as the chat model. */
+  cloud_models: boolean;
   /** "" = the chat model. */
   grammar_model: string;
   embedding_model: string;

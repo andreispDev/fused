@@ -7,6 +7,7 @@ import { useInstalledModels } from "../../hooks/useChatModelSetting";
 import { useIndexSetting } from "../../hooks/useIndexSetting";
 import type { GroupSaver } from "../../hooks/useSettings";
 import { ModelPicker } from "../ModelPicker";
+import { CloudModels } from "./CloudModels";
 import { ReindexStatus } from "./ReindexStatus";
 
 const CONTEXT_WINDOWS = ["2048", "4096", "8192", "16384"];
@@ -21,24 +22,25 @@ const temperature = (value: number) => value.toFixed(1);
 
 type Props = { model: ModelSettings; save: GroupSaver<"model"> };
 
-/** Which Ollama models run, how creative they are, and how much they remember. */
+/** Which models run (local Ollama, or Claude when allowed), how creative they are, and how much they remember. */
 export function ModelTab({ model, save }: Props) {
   const installed = useInstalledModels();
   const index = useIndexSetting();
   return (
     <>
       <ModelPicker />
+      <CloudModels cloudError={installed.cloudError} />
       <Select
         label="Grammar model"
         value={model.grammar_model}
-        options={[{ value: "", label: "Same as the chat model" }, ...installed.chat]}
+        options={[{ value: "", label: "Same as the chat model" }, ...installed.local]}
         onChange={(grammar_model) => save({ grammar_model })}
         hint="A small model checks faster. One model for both uses less memory."
       />
       <Select
         label="Vision model"
         value={model.vision_model}
-        options={installed.chat}
+        options={installed.local}
         onChange={(vision_model) => save({ vision_model })}
         hint="Reads pictures and scanned PDFs. Needs a model with vision, e.g. qwen2.5vl:3b."
       />

@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import date
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Protocol
 
 from fastapi import Depends
 
@@ -37,6 +37,7 @@ from app.parsers.registry import ParserRegistry
 from app.parsers.table_parser import TableParser
 from app.parsers.text_parser import TextParser
 from app.prompts.builder import PromptBuilder
+from app.providers.anthropic.llm import AnthropicLLM
 from app.providers.crypto.aes_crypto import AesGcmCrypto
 from app.providers.language.lingua_detector import LinguaLanguageDetector
 from app.providers.ollama.embedder import OllamaEmbedder
@@ -45,6 +46,7 @@ from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
 from app.providers.ollama.runtime import OllamaRuntime
+from app.providers.routing_llm import RoutingLLM
 from app.providers.system.psutil_monitor import PsutilSystemMonitor
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
@@ -52,6 +54,7 @@ from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
+from app.repositories.secret_repo import SqlSecretRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
 from app.repositories.usage_repo import SqlUsageRepository
@@ -59,6 +62,7 @@ from app.services.answer_router import AnswerRouter
 from app.services.chat_data import ChatData
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
+from app.services.cloud_key_service import CloudKeyService
 from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
 from app.services.document_answerer import DocumentAnswerer
@@ -85,6 +89,10 @@ from app.services.vault import Vault
 Closer = Callable[[], Awaitable[None]]
 
 
+class CloudLLM(LLM, ModelCatalog, Protocol):
+    """A cloud provider answers chats and lists its own models."""
+
+
 @dataclass(frozen=True)
 class Container:
     """All services the routes can use, already wired together."""
@@ -95,6 +103,7 @@ class Container:
     chat: ChatService
     settings: SettingsService
     models: ModelService
+    cloud_key: CloudKeyService
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
@@ -127,6 +136,8 @@ class Providers:
     runtime: ModelRuntime
     system: SystemMonitor
     crypto: Crypto
+    # Claude (Anthropic), built from the key saved in Settings; used only when turned on.
+    make_cloud: Callable[[Callable[[], str | None]], "CloudLLM"]
 
 
 def _parser_registry() -> ParserRegistry:
@@ -143,7 +154,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
     files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
     prompts = PromptBuilder()
-    pictures = PictureReader(providers.llm, prompts, settings)
+    secrets = SqlSecretRepository(sessions, vault)
+    cloud_key = CloudKeyService(secrets)
+    cloud = providers.make_cloud(cloud_key.current)
+    llm = RoutingLLM(providers.llm, cloud, lambda: settings.get().model.cloud_models)
+    pictures = PictureReader(llm, prompts, settings)
     reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
     folders = FolderService(SqlFolderRepository(sessions), conversations)
@@ -153,30 +168,31 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         settings,
         AnswerRouter(
             files,
-            GeneralAnswerer(providers.llm, prompts, date.today),
-            DocumentAnswerer(providers.embedder, providers.store, providers.llm, prompts),
-            SummaryService(providers.store, providers.llm, prompts),
+            GeneralAnswerer(llm, prompts, date.today),
+            DocumentAnswerer(providers.embedder, providers.store, llm, prompts),
+            SummaryService(providers.store, llm, prompts),
         ),
-        ConversationTitler(providers.llm, prompts),
+        ConversationTitler(llm, prompts),
     )
     conversation_service = ConversationService(conversations, messages, files, folders)
-    chat_data = ChatData((conversations, messages), conversation_service)
+    chat_data = ChatData((conversations, messages, secrets), conversation_service)
     return Container(
         health=HealthService(providers.ollama_probe),
         conversations=conversation_service,
         folders=folders,
         chat=chat,
         settings=settings,
-        models=ModelService(providers.models, providers.loader),
+        models=ModelService(providers.models, cloud, providers.loader, settings),
+        cloud_key=cloud_key,
         files=files,
         ingestion=ingestion,
         grammar=GrammarService(
             providers.detector, providers.grammar, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
         rewrites=RewriteService(
-            providers.detector, providers.llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
+            providers.detector, llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
-        follow_ups=FollowUpService(providers.llm, history, settings, prompts),
+        follow_ups=FollowUpService(llm, history, settings, prompts),
         maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
         usage=UsageStatsService(
             SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
@@ -203,6 +219,7 @@ def build_container(cfg: EnvConfig) -> Container:
         runtime=OllamaRuntime(http),
         system=PsutilSystemMonitor(cfg.data_dir),
         crypto=AesGcmCrypto(),
+        make_cloud=AnthropicLLM,
     )
     return replace(wire_services(sessions, providers, cfg), closers=(http.aclose,))
 
@@ -244,6 +261,11 @@ def get_settings_service(container: ContainerDep) -> SettingsService:
 def get_model_service(container: ContainerDep) -> ModelService:
     """FastAPI dependency for ModelService."""
     return container.models
+
+
+def get_cloud_key_service(container: ContainerDep) -> CloudKeyService:
+    """FastAPI dependency for CloudKeyService."""
+    return container.cloud_key
 
 
 def get_file_service(container: ContainerDep) -> FileService:

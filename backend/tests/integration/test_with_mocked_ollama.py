@@ -26,6 +26,7 @@ from app.providers.ollama.models import OllamaModelCatalog
 from tests.conftest import LOCAL_URL, make_sessions
 from tests.fakes.fake_dashboard import FakeModelRuntime, FakeSystemMonitor, FakeUsageRecorder
 from tests.fakes.fake_language_detector import FakeLanguageDetector
+from tests.fakes.fake_llm import FakeCloud
 from tests.fakes.fake_vector_store import FakeVectorStore
 from tests.sse_helpers import parse_sse
 
@@ -69,6 +70,7 @@ def client(app: FastAPI, ollama: respx.MockRouter) -> TestClient:
         runtime=FakeModelRuntime(),
         system=FakeSystemMonitor(),
         crypto=AesGcmCrypto(),
+        make_cloud=lambda _key: FakeCloud(),
     )
     cfg = EnvConfig(data_dir=Path(tempfile.mkdtemp()), ollama_base_url=OLLAMA)
     container = wire_services(make_sessions(), providers, cfg)

@@ -6,6 +6,7 @@ page numbers. A second window corrects your English while you type.
 
 Everything runs on your own computer through [Ollama](https://ollama.com). No cloud AI,
 no account, no telemetry. After the models are downloaded it works without internet.
+If you want, you can also chat with Anthropic's Claude models (off by default, see below).
 
 ![Chat with a lesson answer and live grammar corrections](docs/screenshots/chat-light.png)
 
@@ -22,6 +23,8 @@ no account, no telemetry. After the models are downloaded it works without inter
   corrected message, and *Better ways to say it* (fluent, standard, professional).
 - **Comfort:** read aloud, font size, a dyslexia-friendly font, line spacing, light and dark
   theme, a phone layout.
+- **Claude models (optional):** turn them on in Settings → Model to chat with Claude instead
+  of a local model.
 - **Privacy:** optional PIN lock that encrypts your chats, export a chat to Markdown or PDF,
   clear everything in one click.
 
@@ -67,6 +70,21 @@ npm run dev
 ```
 
 Open <http://localhost:5173>.
+
+### 4. Claude models (optional)
+
+Off by default. To use them:
+
+1. Open **Settings → Model** and turn on **Allow Claude models**.
+2. Paste an Anthropic API key (from console.anthropic.com) and press **Save**. If you have
+   already signed in with `ant auth login`, you can leave the key empty.
+3. Pick a `claude-…` model as the **Chat model**. A cloud icon appears next to its name above
+   the chat.
+
+While a Claude model is chosen, your messages and the text of attached files are sent to
+Anthropic over the internet, and Anthropic bills your account. Grammar checks, picture
+reading and file search always stay on your computer. The key is stored on your computer
+(encrypted while the PIN lock is on), and the screen only ever shows its last 4 characters.
 
 ## Desktop app (Windows)
 

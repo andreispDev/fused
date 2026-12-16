@@ -439,7 +439,7 @@ We are building Train of Thoughts. Start with Phase 0 only.
 1. Show me the exact files you will create, then create them.
 2. Give me the commands to run both servers.
 3. Stop after Phase 0 and wait for my review. Do not start Phase 1.
-Follow every hard rule in CLAUDE.md (Ollama only, no cloud APIs).
+Follow every hard rule in CLAUDE.md (Ollama by default; Claude models only when the user opts in).
 ```
 
 Then for each later phase:

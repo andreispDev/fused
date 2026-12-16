@@ -21,7 +21,7 @@ from tests.fakes.fake_embedder import FakeEmbedder
 from tests.fakes.fake_grammar_checker import FakeGrammarChecker
 from tests.fakes.fake_health_probe import FakeHealthProbe
 from tests.fakes.fake_language_detector import FakeLanguageDetector
-from tests.fakes.fake_llm import FakeLLM
+from tests.fakes.fake_llm import FakeCloud, FakeLLM
 from tests.fakes.fake_model_catalog import FakeModelCatalog
 from tests.fakes.fake_vector_store import FakeVectorStore
 
@@ -59,6 +59,7 @@ def make_test_container(  # noqa: PLR0913  (one optional fake per provider)
         runtime=FakeModelRuntime(),
         system=FakeSystemMonitor(),
         crypto=AesGcmCrypto(),
+        make_cloud=lambda _key: FakeCloud(),
     )
     cfg = EnvConfig(data_dir=data_dir or Path(tempfile.mkdtemp()), max_upload_mb=1)
     return wire_services(sessions or make_sessions(), providers, cfg)

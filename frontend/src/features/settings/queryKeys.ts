@@ -2,4 +2,5 @@
 export const settingsKeys = {
   settings: ["settings"] as const,
   models: ["models"] as const,
+  cloudKey: ["cloud-key"] as const,
 };

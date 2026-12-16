@@ -44,3 +44,15 @@ class FakeLLM:
         self.loaded.append(options)
         if self.error:
             raise self.error
+
+
+class FakeCloud(FakeLLM):
+    """Implements the cloud provider (LLM + ModelCatalog) for tests."""
+
+    def __init__(self, models: list[str] | None = None) -> None:
+        super().__init__(tokens=["From Claude"])
+        self.models = models if models is not None else ["claude-test-model"]
+
+    async def list_models(self) -> list[str]:
+        """Return the fixed list."""
+        return list(self.models)

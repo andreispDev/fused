@@ -80,6 +80,37 @@ ALLOWED_FILE_TYPES: dict[str, tuple[str, ...]] = {
     **{ext: _CODE_MIMES for ext in CODE_EXTENSIONS},
     **{ext: (mime, "application/octet-stream", "") for ext, mime in IMAGE_MIMES.items()},
 }
+# Claude models (Anthropic, cloud). Off until the user turns them on in Settings.
+DEFAULT_CHAT_MODEL = "qwen3:4b-instruct"
+CLOUD_MODEL_PREFIX = "claude-"  # a model whose name starts with this goes to Anthropic
+# Room for the model's own thinking plus the answer; reply length is set by the prompt.
+CLAUDE_MAX_TOKENS = 16000
+# On a safety decline these models re-run the request on a fallback model (opt-in beta).
+CLAUDE_FALLBACK_BETA = "server-side-fallback-2026-07-01"
+CLAUDE_FALLBACK_MODELS = frozenset(
+    {
+        "claude-fable-5-2",
+        "claude-fable-5-1",
+        "claude-opus-5-5",
+        "claude-opus-5",
+        "claude-sonnet-5-5",
+    }
+)
+CLAUDE_REFUSAL_MESSAGE = "Claude declined to answer this. Try asking it another way."
+CLOUD_DISABLED_MESSAGE = (
+    'Claude models are turned off. Turn on "Allow Claude models" in Settings → Model, '
+    "or pick a local model."
+)
+CLOUD_SIGN_IN_MESSAGE = (
+    "Claude couldn't sign in. Save an Anthropic API key in Settings → Model "
+    "(or sign in once with `ant auth login`)."
+)
+ANTHROPIC_KEY_NAME = "anthropic_api_key"
+SECRET_KEY_PREFIX = "secret."  # setting rows holding a secret, never sent to the screen
+API_KEY_HINT_CHARS = 4  # how many last characters of a saved key the screen may show
+CLOUD_UNREACHABLE_MESSAGE = "Can't reach Anthropic. Check your internet connection."
+CLOUD_BUSY_MESSAGE = "Claude is busy right now (rate limit). Wait a minute and try again."
+
 # Vision: pictures and scanned PDF pages
 VISION_MODEL = "qwen2.5vl:3b"
 VISION_MAX_PAGES = 30  # scanned PDF pages read per file (each takes several seconds)

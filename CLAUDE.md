@@ -1,6 +1,7 @@
 # CLAUDE.md — Train of Thoughts
 
-Train of Thoughts is a local, offline ChatGPT-style app powered **only by Ollama**.
+Train of Thoughts is a local, offline ChatGPT-style app powered **by Ollama**, with opt-in Claude
+models (Anthropic) for chat only.
 
 - **Window 1 – AI Chat:** general Q&A. When a file is imported, it switches to
   **Document mode** and answers ONLY from that file (Q&A, summaries, extraction).
@@ -16,8 +17,13 @@ Read these before writing code:
 
 ## Hard rules (never break these)
 
-1. **Ollama only.** No OpenAI, Anthropic, HuggingFace Inference or any cloud LLM/embedding API.
-   All LLM and embedding calls go through the providers in `backend/app/providers/ollama/`.
+1. **Ollama by default; Claude is opt-in.** No OpenAI, HuggingFace Inference or other cloud
+   LLM/embedding API. Local calls go through `backend/app/providers/ollama/`. The one exception is
+   Anthropic (`backend/app/providers/anthropic/`, official `anthropic` SDK): used **only** when the
+   user turns on "Allow Claude models" (`model.cloud_models`, off by default) **and** picks a
+   `claude-*` chat model. `RoutingLLM` refuses Claude models while that setting is off.
+   Embeddings, grammar and picture reading always stay local. The API key is stored only
+   through `CloudKeyService` (sealed by the vault) and is never logged or returned in full.
 2. **Document mode is strictly grounded.** If retrieval finds nothing relevant
    (best score < the relevance threshold setting), return the fixed message
    `"This information is not in the document."` **without calling the LLM**.
@@ -30,7 +36,8 @@ Read these before writing code:
    Prompts are built by `PromptBuilder` from settings, never hard-coded per request.
 6. **Settings drive behavior.** Every option in `PROJECT_PLAN.md` section 5b has a default and is
    validated by Pydantic. No magic numbers: read them from settings or `core/constants.py`.
-7. **Everything runs offline** after models are pulled. No telemetry, no CDN fonts or scripts.
+7. **Everything runs offline** after models are pulled, unless the user opts in to Claude models
+   (rule 1). No telemetry, no CDN fonts or scripts.
 8. Don't commit `backend/data/` (uploads, Chroma, SQLite) or `.env`.
 
 ---
@@ -270,5 +277,5 @@ ALLOWED_HOSTS=localhost,127.0.0.1         # other Host headers are refused (DNS 
 - [ ] Runs locally with the commands above
 - [ ] Tests added; `pytest` and `vitest` pass; lint and type checks pass
 - [ ] Follows the dependency direction and the KISS/DRY/SOLID checklist in `CODING_STANDARDS.md`
-- [ ] No cloud API calls introduced
+- [ ] No cloud API calls introduced (other than the opt-in Anthropic provider of rule 1)
 - [ ] Phase checklist in `docs/PROJECT_PLAN.md` ticked

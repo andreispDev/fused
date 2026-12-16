@@ -78,4 +78,7 @@ def test_invalid_settings_return_422_with_a_clear_message(make_client: ClientFac
 
 
 def test_models_lists_installed_models(make_client: ClientFactory) -> None:
-    assert make_client().get("/api/models").json() == {"models": ["qwen3:4b-instruct", "phi3:3.8b"]}
+    assert make_client().get("/api/models").json() == {
+        "models": ["qwen3:4b-instruct", "phi3:3.8b"],
+        "cloud_error": None,
+    }

@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.constants import (
+    CLOUD_MODEL_PREFIX,
+    DEFAULT_CHAT_MODEL,
     EMBEDDING_MODEL,
     MAX_DICTIONARY_WORD_CHARS,
     MAX_DICTIONARY_WORDS,
@@ -55,12 +57,19 @@ class LearningSettings(BaseModel):
     emoji_headers: bool = True
 
 
+def is_cloud_model(model: str) -> bool:
+    """True for a Claude model (sent to Anthropic), False for a local Ollama model."""
+    return model.startswith(CLOUD_MODEL_PREFIX)
+
+
 class ModelSettings(BaseModel):
     """Which Ollama model is used and how."""
 
     model_config = ConfigDict(extra="forbid")
 
-    chat_model: str = Field(default="qwen3:4b-instruct", min_length=1)
+    chat_model: str = Field(default=DEFAULT_CHAT_MODEL, min_length=1)
+    # Opt-in: lets Claude models (Anthropic, over the internet) be picked as the chat model.
+    cloud_models: bool = False
     grammar_model: str = ""  # empty = the chat model (one model in memory is faster)
     # Changing it re-indexes every file: vectors of different models can't be compared.
     embedding_model: str = Field(default=EMBEDDING_MODEL, min_length=1)
@@ -80,8 +89,12 @@ class ModelSettings(BaseModel):
         return self._options(self.chat_model, temperature)
 
     def grammar_options(self, temperature: float) -> GenerationOptions:
-        """Options for a grammar check (JSON reply, grammar model)."""
-        options = self._options(self.grammar_model or self.chat_model, temperature)
+        """Options for a grammar check (JSON reply, grammar model).
+
+        Grammar runs while the user types, so it stays local even when chat uses Claude.
+        """
+        local_chat = DEFAULT_CHAT_MODEL if is_cloud_model(self.chat_model) else self.chat_model
+        options = self._options(self.grammar_model or local_chat, temperature)
         return replace(options, json_mode=True)
 
     def vision_options(self) -> GenerationOptions:

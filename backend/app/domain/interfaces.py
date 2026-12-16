@@ -139,6 +139,16 @@ class SettingsRepository(Protocol):
     def set_many(self, values: dict[str, str]) -> None: ...
 
 
+class SecretStore(Protocol):
+    """Small secrets (such as an API key), stored encrypted while the PIN lock is on."""
+
+    def get(self, name: str) -> str | None: ...
+
+    def put(self, name: str, value: str) -> None: ...
+
+    def delete(self, name: str) -> None: ...
+
+
 class FileRepository(Protocol):
     """Stores uploaded-file records (the bytes live on disk, the vectors in the VectorStore)."""
 

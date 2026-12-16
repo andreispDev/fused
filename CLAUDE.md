@@ -96,7 +96,7 @@ api/routes  →  services  →  domain (interfaces, models)  ←  providers / re
 | DB                   | SQLite via SQLModel                                                                   |
 | Parsing              | `pymupdf` (PDF), `python-docx` (DOCX), `pandas` + `openpyxl` (CSV/XLSX), plain TXT/MD |
 | Language detection   | `lingua-language-detector`                                                            |
-| Frontend             | React 18 + Vite + TypeScript + Tailwind CSS                                           |
+| Frontend             | React 18 + Vite + TypeScript + Saas UI (Chakra UI v3) components + Tailwind CSS layout |
 | Frontend state       | React Query (server state) + Zustand (UI state)                                       |
 | Markdown             | `react-markdown` + `remark-gfm` + `rehype-highlight`                                  |
 | Quality              | `ruff`, `black`, `mypy --strict` · `eslint`, `prettier`, `tsc --noEmit`               |
@@ -206,6 +206,9 @@ train-of-thoughts/
 - A feature may import from `shared/` and from another feature's `index.ts` only, never its internals.
 - `shared/` never imports from `features/`.
 - Components only render. Data fetching and logic go in hooks; HTTP calls go in `api.ts`.
+- UI controls (buttons, dialogs, switches, tabs, menus, inputs) are Saas UI / Chakra components,
+  wrapped once in `shared/components/`. Their grayscale theme is `shared/components/setup/system.ts`
+  (black, white and gray only). Tailwind is for layout and small touches.
 
 ---
 

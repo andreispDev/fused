@@ -1,0 +1,18 @@
+{
+  "$schema": "https://saas-ui.dev/r/schema/components.json",
+  "system": "chakra",
+  "style": "default",
+  "rsc": false,
+  "tsx": true,
+  "installed": [
+    "provider-no-color-mode"
+  ],
+  "aliases": {
+    "components": "@/shared/components",
+    "utils": "@/shared/lib/utils",
+    "ui": "@/shared/components/ui",
+    "lib": "@/shared/lib",
+    "hooks": "@/shared/hooks",
+    "icons": "@/shared/components/icons"
+  }
+}

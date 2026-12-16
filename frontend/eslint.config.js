@@ -59,6 +59,11 @@ export default defineConfig(
               from: { element: { type: "shared" } },
               allow: { to: { element: { type: "shared" } } },
             },
+            {
+              // The test setup wraps every test in the app's UI provider.
+              from: { element: { type: "test-setup" } },
+              allow: { to: { element: { type: "shared" } } },
+            },
           ],
         },
       ],

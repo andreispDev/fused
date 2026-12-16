@@ -7,6 +7,8 @@ const BACKEND_URL = "http://127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // "@/" = src/ (the import style Saas UI's generated components use).
+  resolve: { alias: { "@": "/src" } },
   server: {
     port: 5173,
     strictPort: true,

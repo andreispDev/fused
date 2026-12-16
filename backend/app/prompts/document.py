@@ -12,6 +12,7 @@ STRICT RULES (more important than anything else):
 3. After every fact, cite its page like this: [p. 3]. Use only page numbers shown in the passages.
    Example Quick Answer: "The museum opens at 9 a.m. on weekdays [p. 4]."
 4. If the passages only answer part of the question, answer that part and say what is missing.
+5. Copy numbers, dates, names and amounts exactly as they are written, digit by digit.
 
 """
 
@@ -32,4 +33,5 @@ DOCUMENT_USER = """PASSAGES FROM THE DOCUMENT:
 QUESTION: {question}
 
 REMEMBER: put the page tag, like [p. 2], right after every fact, also in the Quick Answer.
-Write the tag in square brackets, never as words ("page 2")."""
+Write the tag in square brackets, never as words ("page 2").
+Copy every number from the passages exactly, with the same digits."""

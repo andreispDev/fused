@@ -25,7 +25,7 @@ export function IssueList({ result, text, onChange, canApply, isUpdating, action
   const count = result.issues.length;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-3 px-5 pb-3">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
         <p className="flex items-center gap-2 text-sm whitespace-nowrap text-fg-muted">
           {isUpdating && <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />}
           {count} {count === 1 ? "suggestion" : "suggestions"}
@@ -47,7 +47,7 @@ export function IssueList({ result, text, onChange, canApply, isUpdating, action
       <ul
         aria-label="Grammar suggestions"
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 pb-4 transition-opacity",
+          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4 transition-opacity",
           isUpdating && "opacity-60",
         )}
       >

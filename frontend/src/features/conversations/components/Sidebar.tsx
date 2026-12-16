@@ -4,6 +4,7 @@ import { Button } from "../../../shared/components/Button";
 import { ConfirmDialog } from "../../../shared/components/ConfirmDialog";
 import { IconButton } from "../../../shared/components/IconButton";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
+import { toolbarClass } from "../../../shared/lib/ui";
 import type { Conversation } from "../../../shared/types/api";
 import { useSidebar } from "../hooks/useSidebar";
 import { MAX_FOLDER_NAME_LENGTH } from "../limits";
@@ -32,11 +33,11 @@ export function Sidebar({ footer }: Props) {
       aria-label="Conversations"
       className="sidebar flex w-[17vw] min-w-52 shrink-0 flex-col border-r border-border"
     >
-      <div className="flex h-14 items-center gap-2.5 px-4">
+      <div className={toolbarClass}>
         <TrainFront className="size-5 shrink-0" aria-hidden="true" />
-        <span className="text-body font-semibold tracking-tight">Train of Thoughts</span>
+        <span className="truncate text-sm font-semibold tracking-tight">Train of Thoughts</span>
       </div>
-      <div className="px-3 pb-4">
+      <div className="p-3">
         <Button variant="secondary" className="w-full justify-center" onClick={sidebar.newChat}>
           <SquarePen className="size-4" aria-hidden="true" />
           New chat
@@ -81,12 +82,12 @@ export function Sidebar({ footer }: Props) {
         </Section>
         <Section title="Recent">
           {sidebar.isEmpty && (
-            <p className="animate-fade px-3 text-sm text-fg-subtle">No chats yet.</p>
+            <p className="animate-fade px-2.5 text-sm text-fg-subtle">No chats yet.</p>
           )}
           <ul className="stagger space-y-0.5">{rows(groups.recent)}</ul>
         </Section>
       </div>
-      {footer && <div className="border-t border-border p-3">{footer}</div>}
+      {footer && <div className="flex flex-col gap-0.5 border-t border-border p-3">{footer}</div>}
       <ConfirmDialog
         title="Delete chat?"
         message={`"${deletion.target?.title ?? ""}" and its messages and file will be deleted. This can't be undone.`}
@@ -118,8 +119,8 @@ type SectionProps = { title: string; action?: ReactNode; children: ReactNode };
 function Section({ title, action, children }: SectionProps) {
   return (
     <section className="mb-4">
-      <div className="flex h-7 items-center justify-between pr-1 pl-3">
-        <h2 className="text-xs font-semibold tracking-wide text-fg-subtle">{title}</h2>
+      <div className="flex h-7 items-center justify-between pr-0.5 pl-2.5">
+        <h2 className="text-xs font-medium text-fg-subtle">{title}</h2>
         {action}
       </div>
       {children}

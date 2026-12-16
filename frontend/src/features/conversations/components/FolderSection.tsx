@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { Menu } from "../../../shared/components/Menu";
 import { cn } from "../../../shared/lib/cn";
+import { navRowClass } from "../../../shared/lib/ui";
 import type { Folder } from "../../../shared/types/api";
 import { MAX_FOLDER_NAME_LENGTH } from "../limits";
 
@@ -22,7 +23,7 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
     <li className="group/folder">
       <div className="group flex items-center rounded-lg text-fg-muted transition-colors hover:bg-muted hover:text-fg">
         {isRenaming ? (
-          <div className="flex h-9 flex-1 items-center px-1">
+          <div className="flex h-8 flex-1 items-center">
             <InlineNameInput
               initial={folder.name}
               label="Folder name"
@@ -39,7 +40,7 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
             type="button"
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+            className={cn(navRowClass, "flex-1 gap-2")}
           >
             <ChevronRight
               aria-hidden="true"

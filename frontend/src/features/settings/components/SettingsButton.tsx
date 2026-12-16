@@ -1,3 +1,5 @@
+import { cn } from "../../../shared/lib/cn";
+import { navRowClass } from "../../../shared/lib/ui";
 import { Settings } from "lucide-react";
 import { useSettingsDialog } from "../settingsDialogStore";
 
@@ -8,12 +10,9 @@ export function SettingsButton() {
     <button
       type="button"
       onClick={open}
-      className="group flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-fg transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+      className={cn(navRowClass, "group w-full text-fg-muted hover:bg-muted hover:text-fg")}
     >
-      <Settings
-        className="size-4 text-fg-muted transition-colors group-hover:text-fg"
-        aria-hidden="true"
-      />
+      <Settings className="size-4 shrink-0" aria-hidden="true" />
       Settings
     </button>
   );

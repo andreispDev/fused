@@ -14,6 +14,7 @@ import {
   useApplyAppearance,
 } from "../features/settings";
 import { IconButton } from "../shared/components/IconButton";
+import { toolbarClass } from "../shared/lib/ui";
 import { useMediaQuery } from "../shared/hooks/useMediaQuery";
 import { PaneTabs } from "./PaneTabs";
 import { useSidebarDrawer } from "./sidebarDrawerStore";
@@ -27,11 +28,11 @@ const PANES_FIT = "(min-width: 60rem)";
 function ChatColumn({ menu }: { menu: ReactNode }) {
   return (
     <>
-      <div className="flex h-14 shrink-0 items-center gap-2 px-4 lg:px-6">
+      <div className={toolbarClass}>
         {menu}
         <ModelBadge />
         <ModeBadge />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="-mr-1.5 ml-auto flex items-center gap-0.5">
           <SearchButton />
           <ExportButtons />
         </div>
@@ -82,7 +83,7 @@ export function AppShell() {
       icon={Menu}
       label="Conversations"
       onClick={() => setDrawerOpen(true)}
-      className="-ml-1"
+      className="-ml-1.5"
     />
   );
   const chat = <ChatColumn menu={menu} />;

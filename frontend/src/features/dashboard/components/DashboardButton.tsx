@@ -1,3 +1,5 @@
+import { cn } from "../../../shared/lib/cn";
+import { navRowClass } from "../../../shared/lib/ui";
 import { LayoutDashboard } from "lucide-react";
 import { useDashboardDialog } from "../dashboardDialogStore";
 
@@ -8,12 +10,9 @@ export function DashboardButton() {
     <button
       type="button"
       onClick={open}
-      className="group flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-fg transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+      className={cn(navRowClass, "group w-full text-fg-muted hover:bg-muted hover:text-fg")}
     >
-      <LayoutDashboard
-        className="size-4 text-fg-muted transition-colors group-hover:text-fg"
-        aria-hidden="true"
-      />
+      <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
       Dashboard
     </button>
   );

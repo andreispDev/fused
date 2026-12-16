@@ -3,6 +3,7 @@ import { useState } from "react";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { Menu, type MenuItem } from "../../../shared/components/Menu";
 import { cn } from "../../../shared/lib/cn";
+import { navRowClass } from "../../../shared/lib/ui";
 import type { Conversation } from "../../../shared/types/api";
 import { MAX_TITLE_LENGTH } from "../limits";
 
@@ -33,11 +34,11 @@ export function ConversationItem(props: Props) {
     <li
       className={cn(
         "group relative flex animate-enter items-center rounded-lg transition-[background-color,color] duration-150",
-        isActive ? "bg-primary-soft text-fg" : "text-fg-muted hover:bg-muted hover:text-fg",
+        isActive ? "bg-muted font-medium text-fg" : "text-fg-muted hover:bg-muted hover:text-fg",
       )}
     >
       {isRenaming ? (
-        <div className="flex h-9 flex-1 items-center px-1">
+        <div className="flex h-8 flex-1 items-center">
           <InlineNameInput
             initial={conversation.title}
             label="Chat name"
@@ -55,7 +56,7 @@ export function ConversationItem(props: Props) {
           onClick={onSelect}
           onDoubleClick={() => setIsRenaming(true)}
           aria-current={isActive ? "page" : undefined}
-          className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+          className={cn(navRowClass, "flex-1")}
           title={conversation.title}
         >
           {conversation.pinned && (
@@ -68,7 +69,7 @@ export function ConversationItem(props: Props) {
         <Menu
           label={`Options for ${conversation.title}`}
           items={items}
-          className="mr-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="mr-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
         />
       )}
     </li>

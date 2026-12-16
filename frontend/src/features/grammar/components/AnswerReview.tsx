@@ -13,7 +13,7 @@ export function AnswerReview({ answer }: { answer: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-2 px-5 pb-3">
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
         <p className="text-sm text-fg-muted">Checking an AI answer</p>
         <Button variant="ghost" size="sm" onClick={close}>
           <ArrowLeft className="size-3.5" aria-hidden="true" />

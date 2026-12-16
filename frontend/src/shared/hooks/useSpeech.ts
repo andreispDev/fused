@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toSpeechText } from "../lib/speech";
+import { toPlainText } from "../lib/plainText";
 
 const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -15,7 +15,7 @@ export function useSpeech() {
 
   const speak = (markdown: string) => {
     speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(toSpeechText(markdown));
+    const utterance = new SpeechSynthesisUtterance(toPlainText(markdown));
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     setIsSpeaking(true);

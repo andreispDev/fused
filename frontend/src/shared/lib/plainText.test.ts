@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { toSpeechText } from "./speech";
+import { toPlainText } from "./plainText";
 
-describe("toSpeechText", () => {
+describe("toPlainText", () => {
   it("drops Markdown marks, emoji, page tags and hidden quiz answers", () => {
     const answer = [
       "## 🧭 Quick Answer",
@@ -9,6 +9,6 @@ describe("toSpeechText", () => {
       "<details><summary>Show answer</summary>Sunlight</details>",
     ].join("\n\n");
 
-    expect(toSpeechText(answer)).toBe("Quick Answer\nPlants make food from light .");
+    expect(toPlainText(answer)).toBe("Quick Answer\nPlants make food from light .");
   });
 });

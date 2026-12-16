@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { Banner } from "../../../shared/components/Banner";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   ActiveFileChip,
   AttachButton,
@@ -52,8 +52,13 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
   );
 }
 
+type Props = {
+  /** Extra buttons under each answer, from other features (e.g. "Check grammar"). */
+  answerExtra?: (answer: string) => ReactNode;
+};
+
 /** Window 1: AI chat. */
-export function ChatWindow() {
+export function ChatWindow({ answerExtra }: Props) {
   const { activeId } = useActiveConversation();
   const { data } = useConversationDetail(activeId);
   const chat = useChatStream();
@@ -83,6 +88,7 @@ export function ChatWindow() {
             canSimplify: view.canSimplify && !chat.isStreaming,
             canListen: view.canListen,
             onSimpler: (question) => void chat.send(question, { simpler: true }),
+            extra: answerExtra,
           }}
           showSources={view.showSources}
           showFollowUps={view.showFollowUps}

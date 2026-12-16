@@ -17,12 +17,21 @@ type Props = {
 
 /** Message box with a round Send / Stop button. */
 export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef }: Props) {
-  const { draft, setDraft, submit, onKeyDown } = useChatInput({ isStreaming, onSend, onStop });
+  const { draft, setDraft, submit, onKeyDown, awaitsSecondEnter } = useChatInput({
+    isStreaming,
+    onSend,
+    onStop,
+  });
 
   return (
     <form onSubmit={submit} className="px-4 pt-2 pb-4">
       {above && (
         <div className="mx-auto mb-2 flex max-w-3xl flex-col gap-2 empty:hidden">{above}</div>
+      )}
+      {awaitsSecondEnter && (
+        <p role="status" className="mx-auto mb-2 max-w-3xl animate-fade text-xs text-fg-muted">
+          Grammar checked — fix anything you like, then press Enter again to send.
+        </p>
       )}
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-[border-color,box-shadow] duration-(--duration-base) focus-within:border-border-strong focus-within:shadow-md">
         <textarea

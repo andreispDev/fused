@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useChatDraft } from "../draftStore";
 import { ChatInput } from "./ChatInput";
 
+const grammar = vi.hoisted(() => ({
+  current: null as { enabled: boolean; check_mode: string } | null,
+}));
+vi.mock("../../settings", () => ({ useGrammarSettings: () => grammar.current }));
+
 function setup(isStreaming = false) {
   const onSend = vi.fn();
   const onStop = vi.fn();
@@ -11,7 +16,10 @@ function setup(isStreaming = false) {
 }
 
 describe("ChatInput", () => {
-  beforeEach(() => useChatDraft.setState({ draft: "" }));
+  beforeEach(() => {
+    useChatDraft.setState({ draft: "", checkRequest: null });
+    grammar.current = null;
+  });
 
   it("sends the trimmed text on Enter and clears the box", () => {
     const { onSend, box } = setup();
@@ -48,5 +56,19 @@ describe("ChatInput", () => {
     fireEvent.keyDown(box, { key: "Escape" });
 
     expect(onStop).toHaveBeenCalledTimes(2);
+  });
+
+  it("Before sending: the first Enter asks for a grammar check, the second sends", () => {
+    grammar.current = { enabled: true, check_mode: "before_send" };
+    const { onSend, box } = setup();
+    fireEvent.change(box, { target: { value: "she go home" } });
+
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(useChatDraft.getState().checkRequest).toBe("she go home");
+    expect(screen.getByRole("status")).toHaveTextContent("press Enter again to send");
+
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onSend).toHaveBeenCalledWith("she go home");
   });
 });

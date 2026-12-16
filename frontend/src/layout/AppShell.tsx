@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { ChatWindow } from "../features/chat";
 import { Sidebar, useActiveConversation } from "../features/conversations";
 import { ModeBadge } from "../features/files";
-import { GrammarPane } from "../features/grammar";
+import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
 import {
   ModelBadge,
@@ -30,7 +30,7 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
         <ModelBadge />
         <ModeBadge />
       </div>
-      <ChatWindow />
+      <ChatWindow answerExtra={(answer) => <CheckAnswerButton answer={answer} />} />
     </>
   );
 }

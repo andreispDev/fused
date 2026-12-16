@@ -69,4 +69,13 @@ describe("GrammarPane", () => {
     expect(screen.getByRole("status")).toHaveTextContent("works for English only");
     expect(screen.getByRole("status")).toHaveTextContent("Filipino"); // how browsers name "tl";
   });
+
+  it("Check mode: the Check button asks for a check of the message box", () => {
+    check.current = { status: "manual", mode: "button" };
+    render(<GrammarPane />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+
+    expect(useChatDraft.getState().checkRequest).toBe(TEXT);
+  });
 });

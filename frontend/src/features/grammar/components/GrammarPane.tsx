@@ -1,19 +1,11 @@
-import {
-  CircleAlert,
-  CircleCheck,
-  Languages,
-  LoaderCircle,
-  SpellCheck,
-  type LucideIcon,
-} from "lucide-react";
-import type { ReactNode } from "react";
+import { CircleAlert, CircleCheck, Languages, LoaderCircle, SpellCheck } from "lucide-react";
 import { Button } from "../../../shared/components/Button";
-import { cn } from "../../../shared/lib/cn";
-import type { GrammarCheck } from "../../../shared/types/api";
 import { useChatDraft } from "../../chat";
+import { useAnswerReview } from "../answerReviewStore";
 import { useGrammarCheck } from "../hooks/useGrammarCheck";
-import { applyAll, applyIssue } from "../lib/fixes";
-import { IssueCard } from "./IssueCard";
+import { AnswerReview } from "./AnswerReview";
+import { IssueList } from "./IssueList";
+import { PaneMessage } from "./PaneMessage";
 
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
 
@@ -22,81 +14,37 @@ function languageName(code: string | null): string {
   return LANGUAGE_NAMES.of(code) ?? code;
 }
 
-type MessageProps = { icon: LucideIcon; title: string; children?: ReactNode; tone?: string };
-
-/** A centered state: icon, one line, and an optional hint. */
-function PaneMessage({ icon: Icon, title, children, tone = "text-fg-subtle" }: MessageProps) {
-  return (
-    <div
-      role="status"
-      className="flex flex-1 animate-fade flex-col items-center justify-center gap-3 p-6 text-center"
-    >
-      <span className="grid size-11 place-items-center rounded-xl border border-border bg-elevated">
-        <Icon className={cn("size-5", tone)} aria-hidden="true" />
-      </span>
-      <p className="text-sm font-medium">{title}</p>
-      {children && <p className="max-w-60 text-sm leading-relaxed text-fg-muted">{children}</p>}
-    </div>
-  );
-}
-
-type IssuesProps = {
-  result: GrammarCheck;
-  canApply: boolean;
-  isUpdating: boolean;
-  onChange: (text: string) => void;
-  text: string;
+const MANUAL_HINT = {
+  typing: "",
+  button: "Press Check to look for mistakes in your message.",
+  before_send: "Press Enter to check your message. Press Enter again to send it.",
 };
 
-function IssueList({ result, canApply, isUpdating, onChange, text }: IssuesProps) {
-  const count = result.issues.length;
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-3 px-4 pb-3">
-        <p className="flex items-center gap-2 text-sm whitespace-nowrap text-fg-muted">
-          {isUpdating && <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />}
-          {count} {count === 1 ? "suggestion" : "suggestions"}
-        </p>
-        {count > 1 && (
-          <Button
-            size="sm"
-            onClick={() => onChange(applyAll(text, result.issues))}
-            disabled={!canApply}
-          >
-            Apply all
-          </Button>
-        )}
-      </div>
-      <ul
-        aria-label="Grammar suggestions"
-        className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4 transition-opacity",
-          isUpdating && "opacity-60",
-        )}
-      >
-        {result.issues.map((issue) => (
-          <IssueCard
-            key={`${issue.start}:${issue.original}:${issue.suggestion}`}
-            issue={issue}
-            canApply={canApply}
-            onApply={() => onChange(applyIssue(text, issue))}
-          />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Window 2: live grammar suggestions for what the user is typing (English only). */
+/** Window 2: grammar suggestions for the message box (English only), or for an AI answer. */
 export function GrammarPane() {
-  const { draft, setDraft } = useChatDraft();
+  const { draft, setDraft, requestCheck } = useChatDraft();
+  const reviewedAnswer = useAnswerReview((state) => state.answer);
   const check = useGrammarCheck(draft);
+  if (reviewedAnswer) return <AnswerReview answer={reviewedAnswer} />;
+
+  const checkButton = (label: string) => (
+    <Button variant="secondary" size="sm" onClick={() => requestCheck(draft)}>
+      <SpellCheck className="size-3.5" aria-hidden="true" />
+      {label}
+    </Button>
+  );
 
   switch (check.status) {
     case "idle":
       return (
         <PaneMessage icon={SpellCheck} title="Start typing">
           Grammar suggestions for English text will appear here.
+        </PaneMessage>
+      );
+    case "manual":
+      return (
+        <PaneMessage icon={SpellCheck} title="Ready to check" action={checkButton("Check")}>
+          {MANUAL_HINT[check.mode]}
         </PaneMessage>
       );
     case "off":
@@ -123,7 +71,12 @@ export function GrammarPane() {
       );
     case "ok":
       return (
-        <PaneMessage icon={CircleCheck} title="No issues ✓" tone="text-success">
+        <PaneMessage
+          icon={CircleCheck}
+          title="No issues ✓"
+          tone="text-success"
+          action={check.mode !== "typing" && check.isUpdating && checkButton("Check again")}
+        >
           Looks good!
         </PaneMessage>
       );
@@ -131,10 +84,11 @@ export function GrammarPane() {
       return check.result ? (
         <IssueList
           result={check.result}
-          canApply={check.canApply === true}
-          isUpdating={check.isUpdating === true}
-          onChange={setDraft}
           text={draft}
+          onChange={setDraft}
+          canApply={check.canApply}
+          isUpdating={check.isUpdating}
+          action={check.mode !== "typing" && !check.canApply && checkButton("Check again")}
         />
       ) : null;
   }

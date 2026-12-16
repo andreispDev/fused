@@ -1,5 +1,5 @@
-/** Answer Markdown as plain sentences for the browser's text-to-speech. */
-export function toSpeechText(markdown: string): string {
+/** Answer Markdown as plain sentences: for reading aloud and for the grammar checker. */
+export function toPlainText(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, " (code) ") // code is not worth reading aloud
     .replace(/<details>[\s\S]*?<\/details>/g, " ") // the quiz answer stays hidden

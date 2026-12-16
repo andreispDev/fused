@@ -3,7 +3,8 @@ import { Button } from "../../../shared/components/Button";
 import type { GrammarIssue } from "../../../shared/types/api";
 import { DiffText } from "./DiffText";
 
-type Props = { issue: GrammarIssue; canApply: boolean; onApply: () => void };
+/** onApply null: read-only (a check of an AI answer). */
+type Props = { issue: GrammarIssue; canApply: boolean; onApply: (() => void) | null };
 
 /** One suggestion: what changes, why (in plain words), and a button to apply it. */
 export function IssueCard({ issue, canApply, onApply }: Props) {
@@ -13,12 +14,14 @@ export function IssueCard({ issue, canApply, onApply }: Props) {
       {issue.reason && (
         <p className="text-[0.8125rem] leading-relaxed text-fg-muted">{issue.reason}</p>
       )}
-      <div className="flex justify-end">
-        <Button variant="secondary" size="sm" onClick={onApply} disabled={!canApply}>
-          <Check className="size-3.5" aria-hidden="true" />
-          Apply
-        </Button>
-      </div>
+      {onApply && (
+        <div className="flex justify-end">
+          <Button variant="secondary" size="sm" onClick={onApply} disabled={!canApply}>
+            <Check className="size-3.5" aria-hidden="true" />
+            Apply
+          </Button>
+        </div>
+      )}
     </li>
   );
 }

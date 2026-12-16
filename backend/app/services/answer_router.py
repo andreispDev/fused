@@ -25,6 +25,7 @@ class Question:
     settings: UserSettings
     file_id: str | None  # set = Document mode
     needs_title: bool
+    simpler: bool = False  # "Explain simpler"
 
     @property
     def mode(self) -> ChatMode:
@@ -64,5 +65,7 @@ class AnswerRouter:
             task = detect_task(question.text)
             if task:  # "Summarize", "Key points", "Extract tables": the whole file, not top-k
                 return await self._summaries.run(task, question.file_id, question.settings)
-            return await self._document.answer(question.text, question.file_id, question.settings)
-        return self._general.answer(question.history, question.settings)
+            return await self._document.answer(
+                question.text, question.file_id, question.settings, simpler=question.simpler
+            )
+        return self._general.answer(question.history, question.settings, simpler=question.simpler)

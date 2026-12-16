@@ -25,7 +25,7 @@ async def test_embeds_in_batches_and_keeps_the_order() -> None:
     route = respx.post(EMBED_URL).mock(side_effect=fake_embed)
     texts = ["x" * i for i in range(EMBED_BATCH_SIZE + 3)]
 
-    vectors = await OllamaEmbedder(OllamaHttpClient(BASE_URL)).embed(texts)
+    vectors = await OllamaEmbedder(OllamaHttpClient(BASE_URL)).embed(texts, "nomic-embed-text")
 
     assert [v[0] for v in vectors] == [float(i) for i in range(len(texts))]
     assert route.call_count == 2
@@ -38,4 +38,4 @@ async def test_missing_embedding_model_says_how_to_pull_it() -> None:
     respx.post(EMBED_URL).mock(return_value=httpx.Response(404, json=error))
 
     with pytest.raises(ModelNotPulled, match="ollama pull nomic-embed-text"):
-        await OllamaEmbedder(OllamaHttpClient(BASE_URL)).embed(["hi"])
+        await OllamaEmbedder(OllamaHttpClient(BASE_URL)).embed(["hi"], "nomic-embed-text")

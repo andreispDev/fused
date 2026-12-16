@@ -48,8 +48,10 @@ from app.services.chat_service import ChatService
 from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
 from app.services.document_answerer import DocumentAnswerer
+from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService
+from app.services.follow_up_service import FollowUpService
 from app.services.general_answerer import GeneralAnswerer
 from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
@@ -74,6 +76,8 @@ class Container:
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
+    follow_ups: FollowUpService
+    maintenance: FileMaintenance
     closers: tuple[Closer, ...] = ()
 
     async def aclose(self) -> None:
@@ -110,8 +114,9 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     reader = UploadedFileReader(_parser_registry(), uploads_dir)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
     prompts = PromptBuilder()
+    history = ChatHistory(conversations, messages)
     chat = ChatService(
-        ChatHistory(conversations, messages),
+        history,
         settings,
         AnswerRouter(
             files,
@@ -132,6 +137,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         grammar=GrammarService(
             providers.detector, providers.grammar, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
+        follow_ups=FollowUpService(providers.llm, history, settings, prompts),
+        maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
     )
 
 
@@ -200,3 +207,13 @@ def get_ingestion_service(container: ContainerDep) -> IngestionService:
 def get_grammar_service(container: ContainerDep) -> GrammarService:
     """FastAPI dependency for GrammarService."""
     return container.grammar
+
+
+def get_follow_up_service(container: ContainerDep) -> FollowUpService:
+    """FastAPI dependency for FollowUpService."""
+    return container.follow_ups
+
+
+def get_file_maintenance(container: ContainerDep) -> FileMaintenance:
+    """FastAPI dependency for FileMaintenance."""
+    return container.maintenance

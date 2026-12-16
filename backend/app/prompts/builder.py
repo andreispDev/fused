@@ -1,6 +1,6 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
-from app.core.constants import TITLE_SOURCE_MAX_CHARS
+from app.core.constants import FOLLOW_UP_SOURCE_MAX_CHARS, TITLE_SOURCE_MAX_CHARS
 from app.domain.enums import ChatMode, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
@@ -31,6 +31,7 @@ from app.prompts.document import (
     PASSAGE_BLOCK,
     PASSAGE_SEPARATOR,
 )
+from app.prompts.follow_ups import FOLLOW_UPS_SCOPE, FOLLOW_UPS_SYSTEM, FOLLOW_UPS_USER
 from app.prompts.general import GENERAL_INTRO
 from app.prompts.grammar import (
     GRAMMAR_SYSTEM,
@@ -162,6 +163,13 @@ class PromptBuilder:
             ChatTurn(MessageRole.SYSTEM, system),
             ChatTurn(MessageRole.USER, GRAMMAR_USER.format(text=text)),
         ]
+
+    def follow_ups(self, question: str, answer: str, *, document: bool) -> list[ChatTurn]:
+        """Messages that ask for 3 follow-up questions as JSON."""
+        system = FOLLOW_UPS_SYSTEM.format(scope=FOLLOW_UPS_SCOPE[document])
+        limit = FOLLOW_UP_SOURCE_MAX_CHARS
+        user = FOLLOW_UPS_USER.format(question=question[:limit], answer=answer[:limit])
+        return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user)]
 
     def title(self, first_message: str) -> list[ChatTurn]:
         """Messages that ask for a short conversation title."""

@@ -3,6 +3,7 @@
 from pydantic import BaseModel, Field
 
 from app.core.constants import MAX_CHAT_MESSAGE_CHARS, SOURCE_SNIPPET_CHARS
+from app.domain.enums import ExplanationLevel, ScenarioTheme
 from app.domain.models import ScoredChunk
 
 
@@ -11,6 +12,23 @@ class ChatRequest(BaseModel):
 
     conversation_id: str = Field(min_length=1)
     message: str = Field(min_length=1, max_length=MAX_CHAT_MESSAGE_CHARS)
+    # This chat's choice above the input; None = the level and theme from Settings.
+    level: ExplanationLevel | None = None
+    theme: ScenarioTheme | None = None
+    # "Explain simpler": the same question again, one level easier, with a new analogy.
+    simpler: bool = False
+
+
+class FollowUpsRequest(BaseModel):
+    """POST /api/chat/follow-ups body."""
+
+    conversation_id: str = Field(min_length=1)
+
+
+class FollowUpsResponse(BaseModel):
+    """Up to 3 "Ask next" questions (none if turned off or the model failed)."""
+
+    questions: list[str]
 
 
 class SourceOut(BaseModel):

@@ -63,6 +63,11 @@ class SqlFileRepository(BaseRepository[FileRow]):
                 session.delete(row)
                 session.commit()
 
+    def list_all(self) -> list[FileRecord]:
+        """Every uploaded file."""
+        with self._sessions() as session:
+            return [_to_domain(row) for row in session.exec(select(FileRow)).all()]
+
     def list_unfinished(self) -> list[FileRecord]:
         """Files whose indexing never finished (e.g. the app was closed mid-way)."""
         statement = select(FileRow).where(col(FileRow.status).in_(_UNFINISHED))

@@ -45,6 +45,11 @@ class ConversationService:
             active_file=self._files.info_or_none(conversation.active_file_id),
         )
 
+    async def delete_all(self) -> None:
+        """Delete every conversation with its messages and files."""
+        for conversation in self._conversations.list_recent():
+            await self.delete(conversation.id)
+
     async def delete(self, conversation_id: str) -> None:
         """Delete a conversation, its messages and its file."""
         await self._files.detach(conversation_id)  # ConversationNotFound if it doesn't exist

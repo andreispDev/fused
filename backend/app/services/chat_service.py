@@ -3,17 +3,28 @@
 import json
 from collections.abc import AsyncIterator
 
-from app.core.constants import (
-    DEFAULT_CONVERSATION_TITLE,
-)
+from app.core.constants import DEFAULT_CONVERSATION_TITLE
 from app.core.errors import AppError, ConversationNotFound
 from app.domain.enums import ChatMode, MessageRole
 from app.domain.models import Progress, StreamEvent
-from app.schemas.chat import SourceOut
+from app.schemas.chat import ChatRequest, SourceOut
+from app.schemas.settings import UserSettings
 from app.services.answer_router import AnswerRouter, Question
 from app.services.chat_history import ChatHistory
 from app.services.conversation_titler import ConversationTitler
 from app.services.settings_service import SettingsService
+
+
+def with_chat_choices(settings: UserSettings, request: ChatRequest) -> UserSettings:
+    """Settings with this chat's level and theme; "Explain simpler" goes one level easier."""
+    level = request.level or settings.learning.level
+    learning = settings.learning.model_copy(
+        update={
+            "level": level.simpler() if request.simpler else level,
+            "theme": request.theme or settings.learning.theme,
+        }
+    )
+    return settings.model_copy(update={"learning": learning})
 
 
 class ChatService:
@@ -31,16 +42,18 @@ class ChatService:
         self._router = router
         self._titler = titler
 
-    async def reply(self, conversation_id: str, text: str) -> AsyncIterator[StreamEvent]:
+    async def reply(self, request: ChatRequest) -> AsyncIterator[StreamEvent]:
         """Validate and save the question now; return the answer as a stream of events."""
-        conversation = self._history.require(conversation_id)
-        settings = self._settings.get()
+        conversation, text = self._history.require(request.conversation_id), request.message
+        settings = with_chat_choices(self._settings.get(), request)
         file_id = self._router.ready_file_id(conversation.active_file_id)
         mode = ChatMode.DOCUMENT if file_id else ChatMode.GENERAL
         self._history.save_message(conversation.id, MessageRole.USER, text, mode)
         history = self._history.recent_turns(conversation.id, settings.model.memory_messages)
         needs_title = conversation.title == DEFAULT_CONVERSATION_TITLE
-        question = Question(conversation.id, text, history, settings, file_id, needs_title)
+        question = Question(
+            conversation.id, text, history, settings, file_id, needs_title, request.simpler
+        )
         return self._stream(question)
 
     async def _stream(self, question: Question) -> AsyncIterator[StreamEvent]:

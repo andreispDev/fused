@@ -20,6 +20,11 @@ MAX_CHAT_MESSAGE_CHARS = 20_000
 TITLE_TEMPERATURE = 0.2
 TITLE_MAX_TOKENS = 24  # a 2-6 word title; stops a chatty model from writing a paragraph
 TITLE_SOURCE_MAX_CHARS = 500
+FOLLOW_UP_COUNT = 3
+FOLLOW_UP_SOURCE_MAX_CHARS = 3000  # enough of the answer to see its topic, quick to read
+FOLLOW_UP_TEMPERATURE = 0.5
+FOLLOW_UP_MAX_TOKENS = 160
+FOLLOW_UP_MAX_CHARS = 120
 
 # Ollama
 OLLAMA_TAGS_PATH = "/api/tags"
@@ -87,6 +92,7 @@ GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh",
 GRAMMAR_TEMPERATURE = 0.0
 GRAMMAR_CACHE_SIZE = 200
 MAX_DICTIONARY_WORDS = 200
+AUTO_DELETE_CHECK_SECONDS = 3600  # how often old uploads are looked for while the app runs
 MAX_DICTIONARY_WORD_CHARS = 40
 # A suggestion's "original" that isn't found exactly is matched approximately (difflib ratio).
 GRAMMAR_MATCH_MIN_RATIO = 0.6

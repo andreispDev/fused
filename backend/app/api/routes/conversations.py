@@ -20,6 +20,13 @@ def list_conversations(service: Service) -> list[ConversationOut]:
     return service.list()
 
 
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_all_conversations(service: Service) -> Response:
+    """Delete every conversation (Settings → Data & Privacy)."""
+    await service.delete_all()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_conversation(body: ConversationCreate, service: Service) -> ConversationOut:
     """Start a new conversation."""

@@ -41,8 +41,9 @@ class IngestionService:
             pages = await self._reader.pages(self._save(replace(record, status=FileStatus.PARSING)))
             indexing = replace(record, status=FileStatus.INDEXING, page_count=pages[-1].number)
             record = self._save(indexing)
-            chunks = chunk_pages(record.id, pages, self._settings.get().document.chunk_size)
-            await self._store_chunks(record.id, chunks)
+            settings = self._settings.get()
+            chunks = chunk_pages(record.id, pages, settings.document.chunk_size)
+            await self._store_chunks(record.id, chunks, settings.model.embedding_model)
         except AppError as exc:
             self.mark_failed(file_id, exc.message)
             return
@@ -59,8 +60,8 @@ class IngestionService:
         for record in self._files.list_unfinished():
             self.mark_failed(record.id, INTERRUPTED_INDEXING_MESSAGE)
 
-    async def _store_chunks(self, file_id: str, chunks: list[Chunk]) -> None:
-        vectors = await self._embedder.embed([chunk.text for chunk in chunks])
+    async def _store_chunks(self, file_id: str, chunks: list[Chunk], model: str) -> None:
+        vectors = await self._embedder.embed([chunk.text for chunk in chunks], model)
         await self._store.add(file_id, chunks, vectors)
 
     async def _finish(self, record: FileRecord, chunk_count: int) -> None:

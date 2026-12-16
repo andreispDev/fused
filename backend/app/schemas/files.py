@@ -28,3 +28,9 @@ class UploadResponse(BaseModel):
 
     file_id: str
     status: FileStatus
+
+
+class ReindexResponse(BaseModel):
+    """POST /api/files/reindex: how many files are being indexed again."""
+
+    queued: int

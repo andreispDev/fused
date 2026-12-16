@@ -22,16 +22,18 @@ class DocumentAnswerer:
         self, question: str, file_id: str, settings: UserSettings, *, simpler: bool = False
     ) -> Answer:
         """The grounded answer, or the fixed refusal if nothing in the file is relevant."""
-        passages = await self._retrieve(question, file_id, settings.document.top_k)
+        passages = await self._retrieve(question, file_id, settings)
         if not self._is_relevant(passages, settings.document.threshold):
             return Answer.fixed(NOT_IN_DOCUMENT, ChatMode.DOCUMENT)  # the LLM is never called
         messages = self._prompts.document(question, passages, settings, simpler=simpler)
         options = settings.model.generation_options(settings.model.doc_temperature)
         return Answer(self._llm.stream(messages, options), ChatMode.DOCUMENT, passages)
 
-    async def _retrieve(self, question: str, file_id: str, top_k: int) -> list[ScoredChunk]:
-        [vector] = await self._embedder.embed([question])
-        return await self._store.search(file_id, vector, top_k)
+    async def _retrieve(
+        self, question: str, file_id: str, settings: UserSettings
+    ) -> list[ScoredChunk]:
+        [vector] = await self._embedder.embed([question], settings.model.embedding_model)
+        return await self._store.search(file_id, vector, settings.document.top_k)
 
     @staticmethod
     def _is_relevant(passages: list[ScoredChunk], threshold: float) -> bool:

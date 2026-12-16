@@ -9,8 +9,15 @@ from app.core.constants import FILE_STILL_INDEXING_MESSAGE
 from app.core.errors import ConversationNotFound, FileNotReady, ModelNotPulled
 from app.domain.enums import MessageRole, StreamEventType
 from app.domain.models import StreamEvent
+from app.schemas.chat import ChatRequest
 from tests.conftest import make_test_container
 from tests.fakes.fake_llm import FakeLLM
+
+
+def ask(conversation_id: str, message: str, **choices: object) -> ChatRequest:
+    return ChatRequest.model_validate(
+        {"conversation_id": conversation_id, "message": message, **choices}
+    )
 
 
 async def collect(events: object) -> list[StreamEvent]:
@@ -21,7 +28,7 @@ async def test_streams_tokens_then_saves_both_messages() -> None:
     container = make_test_container(llm=FakeLLM(tokens=["Hi", "!"]))
     conversation = container.conversations.create()
 
-    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+    events = await collect(await container.chat.reply(ask(conversation.id, "Hello")))
 
     assert [e.data["text"] for e in events if e.type == StreamEventType.TOKEN] == ["Hi", "!"]
     assert events[-1].type == StreamEventType.DONE
@@ -36,7 +43,7 @@ async def test_first_message_gives_the_conversation_a_title() -> None:
     container = make_test_container(llm=FakeLLM(completion='Title: "Greeting Chat."'))
     conversation = container.conversations.create()
 
-    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+    events = await collect(await container.chat.reply(ask(conversation.id, "Hello")))
 
     assert events[-1].data["title"] == "Greeting Chat"
     assert container.conversations.detail(conversation.id).title == "Greeting Chat"
@@ -47,7 +54,7 @@ async def test_conversation_with_a_title_is_not_retitled() -> None:
     container = make_test_container(llm=llm)
     conversation = container.conversations.create("My notes")
 
-    await collect(await container.chat.reply(conversation.id, "Hello"))
+    await collect(await container.chat.reply(ask(conversation.id, "Hello")))
 
     assert llm.complete_calls == []
 
@@ -59,7 +66,7 @@ async def test_only_the_last_n_messages_are_sent_as_memory() -> None:
     conversation = container.conversations.create("Long chat")
 
     for question in ["q1", "q2", "q3"]:
-        await collect(await container.chat.reply(conversation.id, question))
+        await collect(await container.chat.reply(ask(conversation.id, question)))
 
     messages, _options = llm.stream_calls[-1]
     assert messages[0].role == MessageRole.SYSTEM
@@ -73,7 +80,7 @@ async def test_settings_choose_the_model_and_temperature() -> None:
     container.settings.update({"model": {"chat_model": "phi3:3.8b", "general_temperature": 0.3}})
     conversation = container.conversations.create("x")
 
-    await collect(await container.chat.reply(conversation.id, "Hello"))
+    await collect(await container.chat.reply(ask(conversation.id, "Hello")))
 
     _messages, options = llm.stream_calls[0]
     assert (options.model, options.temperature) == ("phi3:3.8b", 0.3)
@@ -84,7 +91,7 @@ async def test_llm_error_becomes_an_error_event_and_keeps_the_partial_answer() -
     container = make_test_container(llm=llm)
     conversation = container.conversations.create("x")
 
-    events = await collect(await container.chat.reply(conversation.id, "Hello"))
+    events = await collect(await container.chat.reply(ask(conversation.id, "Hello")))
 
     assert events[-1].type == StreamEventType.ERROR
     assert events[-1].data["error"] == "model_not_pulled"
@@ -95,7 +102,7 @@ async def test_llm_error_becomes_an_error_event_and_keeps_the_partial_answer() -
 async def test_deleting_the_chat_while_answering_ends_the_stream_cleanly() -> None:
     container = make_test_container(llm=FakeLLM(tokens=["a", "b"]))
     conversation = container.conversations.create()
-    stream = await container.chat.reply(conversation.id, "Hello")
+    stream = await container.chat.reply(ask(conversation.id, "Hello"))
 
     first = await anext(stream)
     await container.conversations.delete(conversation.id)
@@ -109,7 +116,7 @@ async def test_unknown_conversation_fails_before_streaming() -> None:
     container = make_test_container()
 
     with pytest.raises(ConversationNotFound):
-        await container.chat.reply("missing", "Hello")
+        await container.chat.reply(ask("missing", "Hello"))
 
 
 async def test_a_file_still_indexing_is_refused_with_a_clear_message(tmp_path: Path) -> None:
@@ -118,10 +125,24 @@ async def test_a_file_still_indexing_is_refused_with_a_clear_message(tmp_path: P
     await container.files.upload(conversation.id, "a.txt", "text/plain", pieces(b"Text."))
 
     with pytest.raises(FileNotReady) as raised:  # indexing has not run yet
-        await container.chat.reply(conversation.id, "What is in the file?")
+        await container.chat.reply(ask(conversation.id, "What is in the file?"))
 
     assert raised.value.message == FILE_STILL_INDEXING_MESSAGE
 
 
 async def pieces(data: bytes) -> AsyncIterator[bytes]:
     yield data
+
+
+async def test_chat_level_and_theme_override_settings_and_simpler_goes_one_level_down() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    conversation = container.conversations.create("x")
+
+    request = ask(conversation.id, "What is DNS?", level="expert", theme="cooking", simpler=True)
+    await collect(await container.chat.reply(request))
+
+    [system, *_] = llm.stream_calls[0][0]
+    assert "beginner adult" in system.content  # expert -> standard
+    assert "cooking" in system.content
+    assert "different analogy" in system.content

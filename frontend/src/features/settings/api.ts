@@ -1,5 +1,10 @@
-import { getJson, sendJson } from "../../shared/lib/http";
-import type { ModelsResponse, SettingsUpdate, UserSettings } from "../../shared/types/api";
+import { deleteResource, getJson, sendJson } from "../../shared/lib/http";
+import type {
+  ModelsResponse,
+  ReindexResult,
+  SettingsUpdate,
+  UserSettings,
+} from "../../shared/types/api";
 
 /** GET /api/settings */
 export function getSettings(): Promise<UserSettings> {
@@ -14,4 +19,19 @@ export function updateSettings(changes: SettingsUpdate): Promise<UserSettings> {
 /** GET /api/models */
 export function listModels(): Promise<ModelsResponse> {
   return getJson<ModelsResponse>("/models");
+}
+
+/** DELETE /api/conversations: every chat and its messages. */
+export function deleteAllConversations(): Promise<void> {
+  return deleteResource("/conversations");
+}
+
+/** DELETE /api/files: every upload and its index. */
+export function deleteAllFiles(): Promise<void> {
+  return deleteResource("/files");
+}
+
+/** POST /api/files/reindex (after the chunk size or embedding model changed). */
+export function reindexFiles(): Promise<ReindexResult> {
+  return sendJson<ReindexResult>("POST", "/files/reindex", {});
 }

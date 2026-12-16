@@ -1,17 +1,24 @@
 import { useId, type ReactNode } from "react";
 
+export type SelectOption = { value: string; label: string };
 type Props = {
   label: string;
   value: string;
-  options: string[];
+  /** Plain strings are shown as they are; give { value, label } for friendlier text. */
+  options: (string | SelectOption)[];
   onChange: (value: string) => void;
   hint?: ReactNode;
 };
 
+function asOption(option: string | SelectOption): SelectOption {
+  return typeof option === "string" ? { value: option, label: option } : option;
+}
+
 /** A labelled dropdown. The current value is always shown, even if it is not in `options`. */
 export function Select({ label, value, options, onChange, hint }: Props) {
   const id = useId();
-  const choices = options.includes(value) ? options : [value, ...options];
+  const choices = options.map(asOption);
+  if (!choices.some((choice) => choice.value === value)) choices.unshift(asOption(value));
 
   return (
     <div className="flex flex-col gap-2">
@@ -25,8 +32,8 @@ export function Select({ label, value, options, onChange, hint }: Props) {
         className="h-9 rounded-lg border border-border bg-elevated px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
       >
         {choices.map((choice) => (
-          <option key={choice} value={choice}>
-            {choice}
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
           </option>
         ))}
       </select>

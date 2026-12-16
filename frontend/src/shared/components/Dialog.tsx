@@ -1,12 +1,20 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
 import { closeDialogAnimated } from "../lib/closeDialog";
+import { cn } from "../lib/cn";
 import { IconButton } from "./IconButton";
 
-type Props = { title: string; isOpen: boolean; onClose: () => void; children: ReactNode };
+type Props = {
+  title: string;
+  isOpen: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  /** "wide" for dialogs with tabs or forms (Settings). */
+  size?: "default" | "wide";
+};
 
 /** A native modal <dialog>: fades in and out; closes with Esc, the × button or a click outside. */
-export function Dialog({ title, isOpen, onClose, children }: Props) {
+export function Dialog({ title, isOpen, onClose, children, size = "default" }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -32,10 +40,18 @@ export function Dialog({ title, isOpen, onClose, children }: Props) {
         onClose();
       }}
       onClick={closeOnBackdrop}
-      className="app-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-elevated p-0 text-fg shadow-2xl"
+      className={cn(
+        "app-dialog m-auto w-[calc(100%-2rem)] rounded-2xl border border-border bg-elevated p-0 text-fg shadow-2xl",
+        size === "wide" ? "max-w-2xl" : "max-w-md",
+      )}
     >
-      <div className="p-6">
-        <div className="mb-5 flex items-center justify-between">
+      <div
+        className={cn(
+          "p-6",
+          size === "wide" && "flex max-h-[min(44rem,calc(100dvh-2rem))] flex-col pb-0",
+        )}
+      >
+        <div className="mb-3 flex shrink-0 items-center justify-between">
           <h1 id={titleId} className="text-base font-semibold tracking-tight">
             {title}
           </h1>

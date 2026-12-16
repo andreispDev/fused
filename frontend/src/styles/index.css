@@ -81,3 +81,70 @@ body {
 .lucide {
   stroke-width: 1.75;
 }
+
+/* On/off switch drawn on a native checkbox (shared/components/Toggle.tsx). */
+.switch {
+  appearance: none;
+  position: relative;
+  inline-size: 2.25rem;
+  block-size: 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: 1px;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 999px;
+    background: var(--color-fg-subtle);
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  &:checked {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    &::before {
+      translate: 1rem 0;
+      background: var(--color-primary-fg);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Forced colors drop backgrounds: keep the knob and the on state visible. */
+  @media (forced-colors: active) {
+    &::before {
+      background: CanvasText;
+    }
+    &:checked::before {
+      background: Highlight;
+    }
+  }
+}
+
+/* Tabs: the selected tab gets an underline (a shape, not only a color). */
+.tablist {
+  scrollbar-width: none;
+}
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem -1px;
+  border-block-end: 2px solid currentColor;
+}
+.tab:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}

@@ -82,17 +82,31 @@ export type LearningSettings = {
   theme: "auto" | "basketball" | "gaming" | "cooking" | "school" | "everyday" | "custom";
   custom_theme: string;
   length: "short" | "medium" | "detailed";
+  always_scenario: boolean;
+  outline: boolean;
   quiz: boolean;
+  glossary: boolean;
+  answer_language: "auto" | "english" | "filipino" | "taglish";
+  follow_ups: boolean;
+  explain_simpler: boolean;
+  emoji_headers: boolean;
 };
+
+export type ExplanationLevel = LearningSettings["level"];
+export type ScenarioTheme = LearningSettings["theme"];
 
 /** schemas/settings.py ModelSettings */
 export type ModelSettings = {
   chat_model: string;
+  /** "" = the chat model. */
+  grammar_model: string;
+  embedding_model: string;
   general_temperature: number;
   doc_temperature: number;
   memory_messages: number;
   num_ctx: 2048 | 4096 | 8192 | 16384;
   keep_alive: "1m" | "5m" | "30m" | "always";
+  stream: boolean;
 };
 
 export type SummaryStyle = "short" | "detailed" | "bullets";
@@ -106,6 +120,10 @@ export type DocumentSettings = {
   /** How "Summarize" writes ("Key points" are always bullets). */
   summary_style: SummaryStyle;
   chunk_size: 500 | 800 | 1200;
+  show_sources: boolean;
+  analogies: boolean;
+  /** 0 = never. */
+  auto_delete_days: 0 | 1 | 7 | 30;
 };
 
 /** schemas/settings.py GrammarSettings */
@@ -115,6 +133,21 @@ export type GrammarSettings = {
   delay_ms: number;
   strictness: "basic" | "full";
   english_variant: "us" | "uk" | "ph";
+  check_mode: "typing" | "button" | "before_send";
+  tone: "off" | "formal" | "casual" | "friendly";
+  explain: boolean;
+  check_answers: boolean;
+  /** Words the checker leaves alone (names, slang). */
+  dictionary: string[];
+};
+
+/** schemas/settings.py AppearanceSettings (the light/dark theme is kept by the browser). */
+export type AppearanceSettings = {
+  font_size: "small" | "medium" | "large" | "xlarge";
+  reading_font: "default" | "dyslexic";
+  line_spacing: "normal" | "relaxed";
+  grammar_pane: "right" | "bottom" | "hidden";
+  read_aloud: boolean;
 };
 
 /** GET /api/settings (defaults come from the backend, never from the frontend). */
@@ -123,6 +156,7 @@ export type UserSettings = {
   model: ModelSettings;
   document: DocumentSettings;
   grammar: GrammarSettings;
+  appearance: AppearanceSettings;
 };
 
 /** PUT /api/settings body: any subset of any group. */
@@ -145,3 +179,9 @@ export type GrammarCheck = {
   corrected: string | null;
   issues: GrammarIssue[];
 };
+
+/** POST /api/chat/follow-ups */
+export type FollowUps = { questions: string[] };
+
+/** POST /api/files/reindex */
+export type ReindexResult = { queued: number };

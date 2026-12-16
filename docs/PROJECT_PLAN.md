@@ -380,16 +380,16 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 **Acceptance:** "she go to school yesterday" → corrected to "She went to school yesterday." with reasons; Tagalog input disables the pane; no flicker while typing.
 
 ### Phase 6: Settings, polish & robustness (day 25–30)
-- [ ] All settings in section 5b: backend model, `/api/settings`, and a tabbed `SettingsDialog`
-- [ ] `build_system_prompt()` uses the level, theme, length, quiz and glossary settings
-- [ ] "Explain simpler" and follow-up suggestion buttons on each answer
-- [ ] Level and theme dropdown above the chat input (per-conversation override)
-- [ ] Accessibility: font size, dyslexia font (bundled), line spacing, read aloud
-- [ ] Error handling: Ollama down, model not pulled (tell the user to run `ollama pull <model>`), upload errors, SSE disconnects
-- [ ] Keyboard: Enter to send, Shift+Enter for a newline, Esc to stop
-- [ ] Dark and light theme; responsive layout (grammar pane becomes a tab on narrow screens)
-- [ ] Empty states and onboarding hint ("Import a file to chat with it")
-- [ ] Export a conversation to Markdown
+- [x] All settings in section 5b: backend model, `/api/settings`, and a tabbed `SettingsDialog`
+- [x] `build_system_prompt()` uses the level, theme, length, quiz and glossary settings
+- [x] "Explain simpler" and follow-up suggestion buttons on each answer
+- [x] Level and theme dropdown above the chat input (per-conversation override)
+- [x] Accessibility: font size, dyslexia font (bundled), line spacing, read aloud
+- [x] Error handling: Ollama down, model not pulled (tell the user to run `ollama pull <model>`), upload errors, SSE disconnects
+- [x] Keyboard: Enter to send, Shift+Enter for a newline, Esc to stop
+- [x] Dark and light theme; responsive layout (grammar pane becomes a tab on narrow screens)
+- [x] Empty states and onboarding hint ("Import a file to chat with it")
+- [x] Export a conversation to Markdown
 
 ### Phase 7: Testing & packaging (day 29–32)
 - [ ] Backend unit tests: parser, chunker, gate logic, grammar JSON parsing, intent

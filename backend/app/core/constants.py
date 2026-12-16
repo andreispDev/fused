@@ -93,6 +93,13 @@ GRAMMAR_MIN_CONFIDENCE = 0.4
 GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh", "ko")
 GRAMMAR_TEMPERATURE = 0.0
 GRAMMAR_CACHE_SIZE = 200
+# Token budget (services/token_budget.py). Measured on qwen3: about 4.2 characters per token
+# for English; 3.5 leaves room for Filipino, code and emoji, which use more tokens.
+PROMPT_CHARS_PER_TOKEN = 3.5  # stricter than CHARS_PER_TOKEN: overflowing costs more than a cut
+MESSAGE_OVERHEAD_TOKENS = 4  # the role markers Ollama adds around every message
+ANSWER_TOKEN_RESERVE = 2048  # room left for the answer itself (a detailed lesson)
+ANSWER_RESERVE_MAX_SHARE = 4  # ...but never more than a quarter of a small context window
+TRIMMED_TEXT_MARKER = "\n\n[... middle of a long message left out ...]\n\n"
 DATE_EXAMPLE_YEAR = 2020  # the worked "how long ago" example in the General prompt
 REWRITE_MAX_CHARS = 1500  # rewrites are for a message, not a whole document
 REWRITE_TEMPERATURE = 0.4  # a little freedom, so the three versions really differ

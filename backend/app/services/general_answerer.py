@@ -10,6 +10,7 @@ from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer
 from app.services.freshness import asks_about_changing_facts
+from app.services.token_budget import fit_to_context
 
 
 class GeneralAnswerer:
@@ -33,4 +34,5 @@ class GeneralAnswerer:
             changing_facts=asks_about_changing_facts(question),
         )
         options = settings.model.generation_options(settings.model.general_temperature)
+        messages = fit_to_context(messages, options.num_ctx)
         return Answer(self._llm.stream(messages, options), ChatMode.GENERAL)

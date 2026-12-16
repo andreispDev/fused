@@ -20,7 +20,7 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
   const [isRenaming, setIsRenaming] = useState(false);
   return (
     <li className="group/folder">
-      <div className="group flex items-center rounded-lg text-fg-muted hover:bg-muted/60 hover:text-fg">
+      <div className="group flex items-center rounded-[8px] text-fg-muted transition-colors hover:bg-muted hover:text-fg">
         {isRenaming ? (
           <div className="flex h-9 flex-1 items-center px-1">
             <InlineNameInput
@@ -39,13 +39,19 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
             type="button"
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
           >
             <ChevronRight
               aria-hidden="true"
-              className={cn("size-3.5 shrink-0 transition-transform", isOpen && "rotate-90")}
+              className={cn(
+                "size-3.5 shrink-0 transition-transform duration-200",
+                isOpen && "rotate-90",
+              )}
             />
-            <FolderIcon className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+            <FolderIcon
+              className="size-4 shrink-0 fill-primary/15 text-primary"
+              aria-hidden="true"
+            />
             <span className="truncate">{folder.name}</span>
             <span className="ml-auto text-xs text-fg-subtle">{count}</span>
           </button>

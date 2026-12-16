@@ -8,9 +8,11 @@ export function DashboardButton() {
     <button
       type="button"
       onClick={open}
-      className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm text-fg-muted transition-colors hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
+      className="group flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2 text-sm text-fg transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <LayoutDashboard className="size-4" aria-hidden="true" />
+      <span className="grid size-6 place-items-center rounded-[6px] bg-tile-orange text-white transition-transform duration-200 group-hover:scale-105">
+        <LayoutDashboard className="size-3.5" aria-hidden="true" />
+      </span>
       Dashboard
     </button>
   );

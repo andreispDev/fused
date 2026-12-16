@@ -1,4 +1,4 @@
-import { FolderInput, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
+import { FolderInput, MessageSquare, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { Menu, type MenuItem } from "../../../shared/components/Menu";
@@ -32,18 +32,10 @@ export function ConversationItem(props: Props) {
   return (
     <li
       className={cn(
-        "group relative flex animate-fade items-center rounded-lg transition-colors",
-        isActive ? "bg-muted text-fg" : "text-fg-muted hover:bg-muted/60 hover:text-fg",
+        "group relative flex animate-enter items-center rounded-[8px] transition-[background-color,color] duration-150",
+        isActive ? "bg-primary-soft text-fg" : "text-fg-muted hover:bg-muted hover:text-fg",
       )}
     >
-      {/* A small bar marks the open chat. */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-fg transition-[opacity,scale] duration-(--duration-base)",
-          isActive ? "opacity-100" : "scale-y-0 opacity-0",
-        )}
-      />
       {isRenaming ? (
         <div className="flex h-9 flex-1 items-center px-1">
           <InlineNameInput
@@ -63,11 +55,19 @@ export function ConversationItem(props: Props) {
           onClick={onSelect}
           onDoubleClick={() => setIsRenaming(true)}
           aria-current={isActive ? "page" : undefined}
-          className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
           title={conversation.title}
         >
-          {conversation.pinned && (
-            <Pin className="size-3 shrink-0 text-fg-subtle" aria-label="Pinned" />
+          {conversation.pinned ? (
+            <Pin className="size-4 shrink-0 text-tile-orange" aria-label="Pinned" />
+          ) : (
+            <MessageSquare
+              className={cn(
+                "size-4 shrink-0 transition-colors",
+                isActive ? "text-primary" : "text-fg-subtle group-hover:text-fg-muted",
+              )}
+              aria-hidden="true"
+            />
           )}
           <span className="truncate">{conversation.title}</span>
         </button>

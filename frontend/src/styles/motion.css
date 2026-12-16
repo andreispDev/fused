@@ -157,7 +157,7 @@ article.message-flash {
   }
 }
 
-/* The "Explain" button pops up over a highlight. */
+/* Small buttons pop in: the "Explain" button over a highlight, Send/Stop in the composer. */
 .explain-pop {
   animation: pop var(--duration-base) var(--ease-out) both;
 }
@@ -172,5 +172,108 @@ article.message-flash {
       opacity: 0;
       scale: 0.85;
     }
+  }
+}
+
+/* Settings panes: rows grouped in one rounded card, like macOS System Settings. */
+.settings-groups {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-mac);
+  background: var(--color-elevated);
+  box-shadow: var(--shadow-mac);
+  > * {
+    padding: 0.875rem 1rem;
+  }
+  > * + * {
+    border-block-start: 1px solid var(--color-border);
+  }
+}
+
+/* Lists rise in one after another (the first ten; the rest come with the tenth). */
+.stagger > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 25ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 50ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 75ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 100ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 125ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 150ms;
+}
+.stagger > :nth-child(8) {
+  animation-delay: 175ms;
+}
+.stagger > :nth-child(9) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(n + 10) {
+  animation-delay: 225ms;
+}
+
+/* The composer glows softly in the accent color while you type. */
+.composer:focus-within {
+  box-shadow:
+    0 0 0 3px light-dark(rgb(0 122 255 / 0.12), rgb(10 132 255 / 0.22)),
+    var(--shadow-mac);
+}
+
+/* The whole app fades in once when it opens. */
+#root > * {
+  animation: fade var(--duration-slow) var(--ease-out) both;
+}
+
+/* Menus open with a small drop from their button. */
+[role="menu"] {
+  transform-origin: top;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: menu-in var(--duration-base) var(--ease-out) both;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -4px;
+  }
+}
+
+/* Links, chips and rows lift a little on hover; pressing pushes them back. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .lift {
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+    &:hover {
+      translate: 0 -1px;
+      box-shadow: var(--shadow-mac);
+    }
+    &:active {
+      translate: 0;
+    }
+  }
+}
+
+/* The welcome icon floats gently. */
+@media (prefers-reduced-motion: no-preference) {
+  .float {
+    animation: float 4s ease-in-out infinite;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -4px;
   }
 }

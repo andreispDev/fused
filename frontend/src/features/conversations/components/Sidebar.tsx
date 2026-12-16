@@ -30,24 +30,24 @@ export function Sidebar({ footer }: Props) {
   return (
     <nav
       aria-label="Conversations"
-      className="flex w-[20vw] min-w-56 shrink-0 flex-col border-r border-border bg-surface"
+      className="sidebar flex w-[350px] max-w-[85vw] shrink-0 flex-col border-r border-border"
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
-        <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-fg">
-          <TrainFront className="size-4" aria-hidden="true" />
+        <span className="app-icon grid size-8 place-items-center rounded-[9px] text-white">
+          <TrainFront className="size-[1.125rem]" aria-hidden="true" />
         </span>
         <span className="text-[0.9375rem] font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="px-3 pb-4">
         <Button variant="secondary" className="w-full justify-center" onClick={sidebar.newChat}>
-          <SquarePen className="size-4" aria-hidden="true" />
+          <SquarePen className="size-4 text-primary" aria-hidden="true" />
           New chat
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {groups.pinned.length > 0 && (
           <Section title="Pinned">
-            <ul className="space-y-0.5">{rows(groups.pinned)}</ul>
+            <ul className="stagger space-y-0.5">{rows(groups.pinned)}</ul>
           </Section>
         )}
         <Section
@@ -56,7 +56,7 @@ export function Sidebar({ footer }: Props) {
             <IconButton icon={FolderPlus} label="New folder" size="sm" onClick={newFolder.start} />
           }
         >
-          <ul className="space-y-0.5">
+          <ul className="stagger space-y-0.5">
             {newFolder.isAdding && (
               <li className="px-1 py-0.5">
                 <InlineNameInput
@@ -85,7 +85,7 @@ export function Sidebar({ footer }: Props) {
           {sidebar.isEmpty && (
             <p className="animate-fade px-3 text-sm text-fg-subtle">No chats yet.</p>
           )}
-          <ul className="space-y-0.5">{rows(groups.recent)}</ul>
+          <ul className="stagger space-y-0.5">{rows(groups.recent)}</ul>
         </Section>
       </div>
       {footer && <div className="border-t border-border p-3">{footer}</div>}
@@ -121,7 +121,7 @@ function Section({ title, action, children }: SectionProps) {
   return (
     <section className="mb-4">
       <div className="flex h-7 items-center justify-between pr-1 pl-3">
-        <h2 className="text-xs font-medium text-fg-subtle">{title}</h2>
+        <h2 className="text-[0.6875rem] font-semibold tracking-wide text-fg-subtle">{title}</h2>
         {action}
       </div>
       {children}

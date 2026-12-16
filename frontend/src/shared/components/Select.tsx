@@ -29,7 +29,7 @@ export function Select({ label, value, options, onChange, hint }: Props) {
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 rounded-lg border border-border bg-elevated px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        className="h-8 rounded-[8px] bg-control px-2.5 text-sm shadow-mac transition-[background-color,box-shadow] hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
       >
         {choices.map((choice) => (
           <option key={choice.value} value={choice.value}>

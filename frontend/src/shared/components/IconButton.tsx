@@ -29,7 +29,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-md text-fg-subtle transition-[background-color,color,scale,opacity] active:scale-90",
+        "inline-flex shrink-0 items-center justify-center rounded-[7px] text-fg-subtle transition-[background-color,color,scale,opacity] duration-150 active:scale-90 [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:scale-110",
         "focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40",
         size === "md" ? "size-8" : "size-7",
         TONE_CLASSES[tone],

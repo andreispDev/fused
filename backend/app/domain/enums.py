@@ -52,6 +52,14 @@ class AnswerFormat(StrEnum):
     PLAIN = "plain"  # always a normal conversational reply
 
 
+class RewriteStyle(StrEnum):
+    """The three "better ways to say it" offered in the grammar pane."""
+
+    FLUENT = "fluent"  # sounds natural, like a native speaker
+    STANDARD = "standard"  # clear, correct, neutral
+    PROFESSIONAL = "professional"  # polished, for work or school
+
+
 class AnswerLength(StrEnum):
     """How long explanations are."""
 

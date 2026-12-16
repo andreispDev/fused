@@ -2,7 +2,8 @@
 
 from pydantic import BaseModel, Field
 
-from app.core.constants import MAX_CHAT_MESSAGE_CHARS
+from app.core.constants import MAX_CHAT_MESSAGE_CHARS, REWRITE_MAX_CHARS
+from app.domain.enums import RewriteStyle
 from app.domain.models import GrammarIssue
 
 
@@ -43,3 +44,23 @@ class GrammarCheckOut(BaseModel):
     language: str | None = None
     corrected: str | None = None
     issues: list[GrammarIssueOut] = []
+
+
+class RewriteIn(BaseModel):
+    """The text in the chat input, to say in better ways."""
+
+    text: str = Field(min_length=1, max_length=REWRITE_MAX_CHARS)
+
+
+class RewriteOut(BaseModel):
+    """One better way to say the text."""
+
+    style: RewriteStyle
+    text: str
+
+
+class RewritesOut(BaseModel):
+    """enabled=False: grammar is off, or the text is not English. Empty list: none this time."""
+
+    enabled: bool
+    rewrites: list[RewriteOut] = []

@@ -38,3 +38,10 @@ def test_grammar_settings_have_defaults(make_client: ClientFactory) -> None:
         "check_answers": False,
         "dictionary": [],
     }
+
+
+def test_rewrite_route_returns_the_shape(make_client: ClientFactory) -> None:
+    response = make_client().post("/api/grammar/rewrite", json={"text": "she go to school"})
+
+    assert response.status_code == 200
+    assert response.json() == {"enabled": True, "rewrites": []}  # the fake LLM's reply isn't JSON

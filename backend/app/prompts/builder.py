@@ -44,6 +44,8 @@ from app.prompts.grammar import (
     TONE_TEXT,
     VARIANT_TEXT,
 )
+from app.prompts.rewrite import REWRITE_SYSTEM, REWRITE_USER
+from app.prompts.rewrite import STYLE_TEXT as REWRITE_STYLE_TEXT
 from app.prompts.summary import (
     STYLE_TEXT,
     SUMMARY_MAP,
@@ -172,6 +174,19 @@ class PromptBuilder:
         return [
             ChatTurn(MessageRole.SYSTEM, system),
             ChatTurn(MessageRole.USER, GRAMMAR_USER.format(text=text)),
+        ]
+
+    def rewrite(self, text: str, grammar: GrammarSettings) -> list[ChatTurn]:
+        """Messages that ask for fluent, standard and professional versions, as JSON."""
+        words = ", ".join(grammar.dictionary)
+        system = REWRITE_SYSTEM.format(
+            variant=VARIANT_TEXT[grammar.english_variant],
+            keep_words=KEEP_WORDS.format(words=words) if words else "",
+            styles="\n".join(REWRITE_STYLE_TEXT.values()),
+        )
+        return [
+            ChatTurn(MessageRole.SYSTEM, system),
+            ChatTurn(MessageRole.USER, REWRITE_USER.format(text=text)),
         ]
 
     def follow_ups(self, question: str, answer: str, *, document: bool) -> list[ChatTurn]:

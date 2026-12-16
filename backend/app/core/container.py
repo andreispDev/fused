@@ -58,6 +58,7 @@ from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
 from app.services.lru_cache import LruCache
 from app.services.model_service import ModelService
+from app.services.rewrite_service import RewriteService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 
@@ -76,6 +77,7 @@ class Container:
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
+    rewrites: RewriteService
     follow_ups: FollowUpService
     maintenance: FileMaintenance
     closers: tuple[Closer, ...] = ()
@@ -136,6 +138,9 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ingestion=ingestion,
         grammar=GrammarService(
             providers.detector, providers.grammar, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
+        ),
+        rewrites=RewriteService(
+            providers.detector, providers.llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
         follow_ups=FollowUpService(providers.llm, history, settings, prompts),
         maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
@@ -207,6 +212,11 @@ def get_ingestion_service(container: ContainerDep) -> IngestionService:
 def get_grammar_service(container: ContainerDep) -> GrammarService:
     """FastAPI dependency for GrammarService."""
     return container.grammar
+
+
+def get_rewrite_service(container: ContainerDep) -> RewriteService:
+    """FastAPI dependency for RewriteService."""
+    return container.rewrites
 
 
 def get_follow_up_service(container: ContainerDep) -> FollowUpService:

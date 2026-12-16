@@ -13,7 +13,7 @@ export function ModelBadge() {
       type="button"
       onClick={open}
       title={isInstalled ? "Change model" : `Not installed: run "ollama pull ${chatModel}"`}
-      className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-[background-color,scale] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-[background-color,scale] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
     >
       {!isInstalled && <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />}
       {chatModel}

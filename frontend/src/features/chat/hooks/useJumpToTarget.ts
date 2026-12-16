@@ -14,6 +14,7 @@ export function useJumpToTarget(messages: Message[]) {
     // After the list's own "scroll to the newest message" ran.
     const timer = setTimeout(() => {
       const element = document.getElementById(messageAnchorId(target));
+      if (element instanceof HTMLDetailsElement) element.open = true; // a folded answer
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       element?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
       element?.classList.add("message-flash");

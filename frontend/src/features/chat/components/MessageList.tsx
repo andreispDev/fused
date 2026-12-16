@@ -1,11 +1,14 @@
 import type { Message, Progress, Source } from "../../../shared/types/api";
 import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useJumpToTarget } from "../hooks/useJumpToTarget";
+import { findRepeats } from "../explainedAgain";
 import { messageAnchorId } from "../jumpStore";
 import { AnswerActions, type AnswerOptions } from "./AnswerActions";
 import { ClarifyPanel } from "./ClarifyPanel";
+import { FoldedAnswer } from "./FoldedAnswer";
 import { FollowUps } from "./FollowUps";
 import { MessageBubble } from "./MessageBubble";
+import { RepeatedQuestion } from "./RepeatedQuestion";
 
 type Props = {
   conversationId: string | null;
@@ -41,6 +44,7 @@ export function MessageList(props: Props) {
   );
   useJumpToTarget(messages);
   const questions = questionsBefore(messages);
+  const repeats = findRepeats(messages);
   const lastAnswer = messages.at(-1)?.role === "assistant" ? messages.at(-1) : undefined;
   const sourcesOf = (sources: Source[]) => (props.showSources ? sources : []);
 
@@ -51,45 +55,58 @@ export function MessageList(props: Props) {
       className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-8 lg:px-8"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
-        {messages.map((message, index) => (
-          <MessageBubble
-            key={message.id}
-            anchorId={messageAnchorId(message.id)}
-            role={message.role}
-            content={message.content}
-            sources={sourcesOf(message.sources)}
-            actions={
-              <AnswerActions
-                answer={message.content}
-                question={questions[index] ?? null}
-                options={props.answerOptions}
-              />
-            }
-            footer={
-              message === lastAnswer &&
-              !pendingQuestion && (
-                <>
-                  {props.answerOptions.canClarify &&
-                    questions[index] &&
-                    message.content.trim() !== NOT_IN_DOCUMENT && (
-                      <ClarifyPanel
-                        onExplainAgain={(again) =>
-                          props.answerOptions.onAskAgain(questions[index] ?? "", again)
-                        }
+        {messages.map((message, index) => {
+          const anchorId = messageAnchorId(message.id);
+          if (repeats.repeatedQuestions.has(index)) {
+            return <RepeatedQuestion key={message.id} anchorId={anchorId} />;
+          }
+          const bubble = (
+            <MessageBubble
+              key={message.id}
+              anchorId={repeats.replacedAnswers.has(index) ? undefined : anchorId}
+              role={message.role}
+              content={message.content}
+              sources={sourcesOf(message.sources)}
+              actions={
+                <AnswerActions
+                  answer={message.content}
+                  question={questions[index] ?? null}
+                  options={props.answerOptions}
+                />
+              }
+              footer={
+                message === lastAnswer &&
+                !pendingQuestion && (
+                  <>
+                    {props.answerOptions.canClarify &&
+                      questions[index] &&
+                      message.content.trim() !== NOT_IN_DOCUMENT && (
+                        <ClarifyPanel
+                          onExplainAgain={(again) =>
+                            props.answerOptions.onAskAgain(questions[index] ?? "", again)
+                          }
+                        />
+                      )}
+                    {props.showFollowUps && conversationId && (
+                      <FollowUps
+                        conversationId={conversationId}
+                        answerId={message.id}
+                        onAsk={props.onAsk}
                       />
                     )}
-                  {props.showFollowUps && conversationId && (
-                    <FollowUps
-                      conversationId={conversationId}
-                      answerId={message.id}
-                      onAsk={props.onAsk}
-                    />
-                  )}
-                </>
-              )
-            }
-          />
-        ))}
+                  </>
+                )
+              }
+            />
+          );
+          return repeats.replacedAnswers.has(index) ? (
+            <FoldedAnswer key={message.id} anchorId={anchorId}>
+              {bubble}
+            </FoldedAnswer>
+          ) : (
+            bubble
+          );
+        })}
         {pendingQuestion && <MessageBubble role="user" content={pendingQuestion} />}
         {isStreaming && (
           <MessageBubble

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useChatDraft } from "../draftStore";
 import { ChatInput } from "./ChatInput";
 
 function setup(isStreaming = false) {
@@ -10,6 +11,8 @@ function setup(isStreaming = false) {
 }
 
 describe("ChatInput", () => {
+  beforeEach(() => useChatDraft.setState({ draft: "" }));
+
   it("sends the trimmed text on Enter and clears the box", () => {
     const { onSend, box } = setup();
 

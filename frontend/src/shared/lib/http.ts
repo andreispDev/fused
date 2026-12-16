@@ -49,9 +49,15 @@ export async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** POST or PUT a JSON body and return the JSON response. */
-export async function sendJson<T>(method: "POST" | "PUT", path: string, body: unknown): Promise<T> {
-  const response = await send(path, { method, headers: JSON_HEADERS, body: JSON.stringify(body) });
+/** POST or PUT a JSON body and return the JSON response. `signal` cancels the request. */
+export async function sendJson<T>(
+  method: "POST" | "PUT",
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const init = { method, headers: JSON_HEADERS, body: JSON.stringify(body), signal };
+  const response = await send(path, init);
   return (await response.json()) as T;
 }
 

@@ -1,4 +1,5 @@
-import { useCallback, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, type FormEvent, type KeyboardEvent } from "react";
+import { useChatDraft } from "../draftStore";
 
 type Options = {
   isStreaming: boolean;
@@ -8,7 +9,7 @@ type Options = {
 
 /** Draft text + keyboard rules: Enter sends, Shift+Enter adds a line, Esc stops. */
 export function useChatInput({ isStreaming, onSend, onStop }: Options) {
-  const [draft, setDraft] = useState("");
+  const { draft, setDraft } = useChatDraft();
 
   const submit = useCallback(
     (event?: FormEvent) => {
@@ -18,7 +19,7 @@ export function useChatInput({ isStreaming, onSend, onStop }: Options) {
       onSend(text);
       setDraft("");
     },
-    [draft, isStreaming, onSend],
+    [draft, isStreaming, onSend, setDraft],
   );
 
   const onKeyDown = useCallback(

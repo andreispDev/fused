@@ -4,6 +4,16 @@ API_PREFIX = "/api"
 
 # Document mode refusal (CLAUDE.md hard rule 2). Never write this string anywhere else.
 NOT_IN_DOCUMENT = "This information is not in the document."
+# Chat memory: older answers are cut to their start (the Quick Answer), so long chats keep more
+# of what was said inside the context window. The newest answer stays whole.
+HISTORY_OLD_ANSWER_CHARS = 700
+HISTORY_CUT_MARKER = " [… rest of this earlier answer left out]"
+# Document mode: earlier questions of the chat help with follow-ups ("and the second one?").
+DOCUMENT_EARLIER_QUESTIONS = 2
+# Some embedding models are trained to be told that a text is a search question; questions then
+# match the right passages more closely (files are stored without it, and still match).
+EMBED_QUERY_PREFIXES = {"nomic-embed-text": "search_query: "}
+VAGUE_FOLLOW_UP_MAX_WORDS = 8  # "explain that more" is searched with the question before it
 FILE_STILL_INDEXING_MESSAGE = "The file is still being read. Ask again in a moment."
 FILE_FAILED_MESSAGE = (
     "This file couldn't be read. Remove it to chat normally, or attach another file."

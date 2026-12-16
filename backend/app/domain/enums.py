@@ -153,3 +153,13 @@ class UsageKind(StrEnum):
     ANSWER = "answer"  # a streamed chat answer
     HELPER = "helper"  # titles, follow-ups, summaries, rewrites
     GRAMMAR = "grammar"  # a grammar check that reached the model (not a cached one)
+
+
+class ClarityExtra(StrEnum):
+    """What the reader ticked under an answer to have it explained again more clearly."""
+
+    SCENARIO = "scenario"  # a real-life scenario
+    TABLE = "table"  # a table that puts the facts side by side
+    STEPS = "steps"  # numbered steps
+    EXAMPLES = "examples"  # a few concrete examples
+    QUIZ = "quiz"  # a few questions to test yourself

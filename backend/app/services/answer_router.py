@@ -2,13 +2,17 @@
 
 from dataclasses import dataclass
 
-from app.core.constants import FILE_FAILED_MESSAGE, FILE_STILL_INDEXING_MESSAGE
+from app.core.constants import (
+    DOCUMENT_EARLIER_QUESTIONS,
+    FILE_FAILED_MESSAGE,
+    FILE_STILL_INDEXING_MESSAGE,
+)
 from app.core.errors import FileNotReady
-from app.domain.enums import ChatMode, FileStatus
+from app.domain.enums import ChatMode, ClarityExtra, FileStatus, MessageRole
 from app.domain.models import ChatTurn
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer
-from app.services.document_answerer import DocumentAnswerer
+from app.services.document_answerer import DocumentAnswerer, DocumentQuestion
 from app.services.file_service import FileService
 from app.services.general_answerer import GeneralAnswerer
 from app.services.intent_classifier import detect_task
@@ -26,6 +30,12 @@ class Question:
     file_id: str | None  # set = Document mode
     needs_title: bool
     simpler: bool = False  # "Explain simpler"
+    extras: tuple[ClarityExtra, ...] = ()  # "Make it clearer"
+
+    def earlier_questions(self) -> tuple[str, ...]:
+        """The user's questions before this one (newest last), for Document-mode follow-ups."""
+        asked = [turn.content for turn in self.history[:-1] if turn.role == MessageRole.USER]
+        return tuple(asked[-DOCUMENT_EARLIER_QUESTIONS:])
 
     @property
     def mode(self) -> ChatMode:
@@ -66,6 +76,12 @@ class AnswerRouter:
             if task:  # "Summarize", "Key points", "Extract tables": the whole file, not top-k
                 return await self._summaries.run(task, question.file_id, question.settings)
             return await self._document.answer(
-                question.text, question.file_id, question.settings, simpler=question.simpler
+                DocumentQuestion(
+                    question.text, question.file_id, question.earlier_questions(), question.extras
+                ),
+                question.settings,
+                simpler=question.simpler,
             )
-        return self._general.answer(question.history, question.settings, simpler=question.simpler)
+        return self._general.answer(
+            question.history, question.settings, simpler=question.simpler, extras=question.extras
+        )

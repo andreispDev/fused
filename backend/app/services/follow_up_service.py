@@ -17,6 +17,7 @@ from app.domain.interfaces import LLM
 from app.domain.models import ChatTurn
 from app.prompts.builder import PromptBuilder
 from app.services.chat_history import ChatHistory
+from app.services.chat_memory import is_refusal
 from app.services.settings_service import SettingsService
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,8 @@ class FollowUpService:
         turns = self._history.recent_turns(conversation_id, 2)
         if not settings.learning.follow_ups or not _is_question_and_answer(turns):
             return []
+        if is_refusal(turns[1]):
+            return []  # suggestions would point at things the file doesn't have
         question, answer = turns[0].content, turns[1].content
         messages = self._prompts.follow_ups(
             question, answer, document=conversation.active_file_id is not None

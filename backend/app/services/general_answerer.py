@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from datetime import date
 
-from app.domain.enums import ChatMode
+from app.domain.enums import ChatMode, ClarityExtra
 from app.domain.interfaces import LLM
 from app.domain.models import ChatTurn
 from app.prompts.builder import PromptBuilder
@@ -30,7 +30,12 @@ class GeneralAnswerer:
         self._memory = memory
 
     def answer(
-        self, history: list[ChatTurn], settings: UserSettings, *, simpler: bool = False
+        self,
+        history: list[ChatTurn],
+        settings: UserSettings,
+        *,
+        simpler: bool = False,
+        extras: tuple[ClarityExtra, ...] = (),
     ) -> Answer:
         """Stream the answer to the last user turn in `history`."""
         question = history[-1].content if history else ""
@@ -39,6 +44,7 @@ class GeneralAnswerer:
             settings.learning,
             self._today(),
             simpler=simpler,
+            extras=extras,
             changing_facts=asks_about_changing_facts(question),
             user_facts=tuple(self._memory.facts()) if settings.model.remember_me else (),
         )

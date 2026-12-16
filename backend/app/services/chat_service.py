@@ -3,7 +3,7 @@
 import json
 from collections.abc import AsyncIterator
 
-from app.core.constants import DEFAULT_CONVERSATION_TITLE
+from app.core.constants import DEFAULT_CONVERSATION_TITLE, NOT_IN_DOCUMENT
 from app.core.errors import AppError, ConversationNotFound
 from app.domain.enums import ChatMode, MessageRole
 from app.domain.models import Progress, StreamEvent
@@ -11,6 +11,7 @@ from app.schemas.chat import ChatRequest, SourceOut
 from app.schemas.settings import UserSettings
 from app.services.answer_router import AnswerRouter, Question
 from app.services.chat_history import ChatHistory
+from app.services.chat_memory import chat_memory
 from app.services.conversation_titler import ConversationTitler
 from app.services.memory_learner import MemoryLearner
 from app.services.settings_service import SettingsService
@@ -54,10 +55,19 @@ class ChatService:
         file_id = self._router.ready_file_id(conversation.active_file_id)
         mode = ChatMode.DOCUMENT if file_id else ChatMode.GENERAL
         self._history.save_message(conversation.id, MessageRole.USER, text, mode)
-        history = self._history.recent_turns(conversation.id, settings.model.memory_messages)
+        history = chat_memory(
+            self._history.recent_turns(conversation.id, settings.model.memory_messages)
+        )
         needs_title = conversation.title == DEFAULT_CONVERSATION_TITLE
         question = Question(
-            conversation.id, text, history, settings, file_id, needs_title, request.simpler
+            conversation.id,
+            text,
+            history,
+            settings,
+            file_id,
+            needs_title,
+            request.simpler,
+            tuple(dict.fromkeys(request.extras)),  # each extra once, in the order ticked
         )
         return self._stream(question)
 
@@ -78,6 +88,8 @@ class ChatService:
             return
         finally:
             # Runs on success, error and Stop (client disconnect), so partial answers are kept.
+            if "".join(parts).strip() == NOT_IN_DOCUMENT:
+                sources = []  # the model found no answer in them: don't show them as sources
             message_id = self._save_answer(question, "".join(parts), sources)
         self._learner.learn_later(question.text, question.settings.model)
         if sources:

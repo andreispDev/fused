@@ -1,6 +1,7 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
 import json
+from dataclasses import replace
 from datetime import date
 
 from app.core.constants import (
@@ -9,7 +10,14 @@ from app.core.constants import (
     MEMORY_MAX_FACTS,
     TITLE_SOURCE_MAX_CHARS,
 )
-from app.domain.enums import AnswerFormat, ChatMode, MessageRole, ScenarioTheme, SummaryStyle
+from app.domain.enums import (
+    AnswerFormat,
+    ChatMode,
+    ClarityExtra,
+    MessageRole,
+    ScenarioTheme,
+    SummaryStyle,
+)
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
     FORMAT_RULE,
@@ -33,11 +41,13 @@ from app.prompts.answer_style import (
     TAKEAWAYS_SECTION,
     THEME_TEXT,
 )
+from app.prompts.clarity import clarity_note
 from app.prompts.document import (
     DOCUMENT_INTRO,
     DOCUMENT_SCENARIO_HEADING,
     DOCUMENT_SCENARIO_RULE,
     DOCUMENT_USER,
+    EARLIER_QUESTION_HINT,
     PASSAGE_BLOCK,
     PASSAGE_SEPARATOR,
 )
@@ -123,6 +133,7 @@ class PromptBuilder:
         today: date,
         *,
         simpler: bool = False,
+        extras: tuple[ClarityExtra, ...] = (),
         changing_facts: bool = False,
         user_facts: tuple[str, ...] = (),
     ) -> list[ChatTurn]:
@@ -141,6 +152,10 @@ class PromptBuilder:
             prompt += USER_FACTS_NOTE.format(facts="\n".join(f"- {fact}" for fact in user_facts))
         if changing_facts:
             prompt += FRESHNESS_NOTE
+        # Next to the question: a small model skips requests at the end of a long system prompt.
+        note = clarity_note(extras, ChatMode.GENERAL, self._theme_text(learning))
+        if note and history:
+            history = [*history[:-1], replace(history[-1], content=history[-1].content + note)]
         return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
 
     def memory_update(self, facts: list[str], message: str) -> list[ChatTurn]:
@@ -152,17 +167,20 @@ class PromptBuilder:
         )
         return [ChatTurn(MessageRole.USER, prompt)]
 
-    def document(
+    def document(  # noqa: PLR0913  (keyword-only switches)
         self,
         question: str,
         passages: list[ScoredChunk],
         settings: UserSettings,
         *,
         simpler: bool = False,
+        extras: tuple[ClarityExtra, ...] = (),
+        earlier_questions: tuple[str, ...] = (),
     ) -> list[ChatTurn]:
         """Messages for a Document-mode answer: strict system prompt, then passages + question.
 
-        No chat history: earlier answers could carry facts that are not in the document.
+        No earlier answers: they could carry facts that are not in the document. Earlier
+        questions only (they hold no facts) so follow-ups like "and the second one?" make sense.
         """
         prompt = self.system(
             ChatMode.DOCUMENT,
@@ -171,7 +189,10 @@ class PromptBuilder:
             simpler=simpler,
         )
         context = self.passages([passage.chunk for passage in passages])
+        if earlier_questions:
+            question += EARLIER_QUESTION_HINT.format(previous=earlier_questions[-1])
         user_text = DOCUMENT_USER.format(passages=context, question=question)
+        user_text += clarity_note(extras, ChatMode.DOCUMENT, self._theme_text(settings.learning))
         return [ChatTurn(MessageRole.SYSTEM, prompt), ChatTurn(MessageRole.USER, user_text)]
 
     def summary_notes(self, section: list[Chunk], learning: LearningSettings) -> list[ChatTurn]:

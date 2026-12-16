@@ -26,6 +26,11 @@ It must not add any new facts, numbers or claims. Do not cite pages in it."""
 PASSAGE_BLOCK = "[p. {page}]\n{text}"
 PASSAGE_SEPARATOR = "\n\n---\n\n"
 
+# After the new question, so words like "that", "it" or "more" point at the right topic.
+EARLIER_QUESTION_HINT = """
+(The question asked just before this one was: "{previous}".
+If the new question says "that", "it", "this", "more" or "why", it is about that topic only.)"""
+
 DOCUMENT_USER = """PASSAGES FROM THE DOCUMENT:
 
 {passages}

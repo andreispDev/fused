@@ -68,6 +68,26 @@ npm run dev
 
 Open <http://localhost:5173>.
 
+## Desktop app (Windows)
+
+The desktop app is one window with no terminals: it starts its own local server and stops it
+when you close the window. **Ollama is still needed** (install it and pull the models as in
+step 1). Your chats are kept in `%LOCALAPPDATA%\dev.trainofthoughts.desktop`, apart from the
+`backend/data/` folder that the development setup uses.
+
+To build the installer you also need [Rust](https://rustup.rs) and the Visual Studio C++ build
+tools (Tauri needs both), plus the backend venv and `npm install` from the setup steps above:
+
+```powershell
+desktop\build.ps1
+```
+
+It builds the screens, bundles the server with PyInstaller (no Python needed on the target
+computer) and wraps both in a [Tauri](https://tauri.app) window. The installer is at
+`desktop\src-tauri\target\release\bundle\nsis\`. It installs for the current user, so no
+admin rights are needed. Most of its size is the language detector, which has models for 75
+languages built in.
+
 ## Tests
 
 ```powershell
@@ -99,6 +119,8 @@ every off-topic question is refused. Last run: **100% right, 100% refused**.
 | The grammar pane says "English only" | Grammar checking works for English. Tagalog and other languages turn it off on purpose. |
 | Answers about news or "the latest" are old | The model only knows what it learned in training and cannot browse the web. It says so in such answers. |
 | Forgot the PIN | Use *Forgot your PIN?* on the lock screen. It resets the app and deletes the encrypted chats. |
+| Desktop app: "already open, or another program uses port 47723" | Close the other Train of Thoughts window. If none is open, another program uses that port. |
+| Desktop app: "The app's local server stopped" | Open the `backend.log` file the message names; the last lines say why. |
 | `pip install` fails on Python 3.14+ | Use Python 3.13: `py -3.13 -m venv .venv`. |
 
 ## Project layout
@@ -106,6 +128,7 @@ every off-topic question is refused. Last run: **100% right, 100% refused**.
 - `backend/`: FastAPI app. Routes → services → domain, with Ollama, Chroma and SQLite
   behind small interfaces. All prompts are in `backend/app/prompts/`.
 - `frontend/`: React + Vite + TypeScript + Tailwind, one folder per feature.
+- `desktop/`: the Windows app: PyInstaller recipe, Tauri window (Rust) and `build.ps1`.
 - `docs/PROJECT_PLAN.md`: what is built, phase by phase.
 - `docs/CODING_STANDARDS.md`: how the code is written.
 

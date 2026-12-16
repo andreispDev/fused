@@ -225,6 +225,9 @@ npm install
 npm run dev                   # http://localhost:5173
 npm run lint && npm run typecheck && npm run test
 npm run build
+
+# Desktop app (Windows installer; needs Rust + VS C++ build tools)
+desktop\build.ps1
 ```
 
 ---

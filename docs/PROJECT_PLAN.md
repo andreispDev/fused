@@ -397,7 +397,7 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 - [x] Grounding eval script `backend/tests/eval/eval_grounding.py` (`@pytest.mark.live`): runs in-scope and out-of-scope question sets against a fixture PDF and reports accuracy and refusal rate
 - [x] Frontend tests: SSE parser, debounce hook, DiffText
 - [x] README with setup, screenshots and troubleshooting
-- [ ] Optional: a Tauri desktop build that bundles the backend (PyInstaller)
+- [x] Optional: a Tauri desktop build that bundles the backend (PyInstaller)
 
 ---
 

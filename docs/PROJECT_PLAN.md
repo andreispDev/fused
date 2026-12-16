@@ -360,10 +360,10 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 - Removing the file → general questions work again
 
 ### Phase 4: Summarization & extraction (day 17–19)
-- [ ] `services/intent_classifier.py`: keyword and regex check first (`summar|overview|tl;?dr|key points|main idea`), with an optional LLM classifier fallback
-- [ ] `services/summary_service.py`: group chunks into ~3k-token sections → map (parallel, limited to 2 concurrent) → reduce; style options short, detailed or bullets
-- [ ] Stream progress events ("Summarizing section 3/8…") and then the final summary
-- [ ] Quick-action buttons above the input when a file is active: **Summarize**, **Key points**, **Extract tables**, **Ask a question**
+- [x] `services/intent_classifier.py`: keyword and regex check first (`summar|overview|tl;?dr|key points|main idea`), with an optional LLM classifier fallback (regex only so far: the fallback was not needed)
+- [x] `services/summary_service.py`: group chunks into ~3k-token sections → map (parallel, limited to 2 concurrent) → reduce; style options short, detailed or bullets
+- [x] Stream progress events ("Summarizing section 3/8…") and then the final summary
+- [x] Quick-action buttons above the input when a file is active: **Summarize**, **Key points**, **Extract tables**, **Ask a question** (they send a chat message, so results are saved in the chat; no separate `/api/files/{id}/summarize` route)
 
 **Acceptance:** an 80-page document gives a coherent summary with no outside facts; progress is visible.
 

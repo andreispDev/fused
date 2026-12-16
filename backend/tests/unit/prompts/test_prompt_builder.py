@@ -132,10 +132,11 @@ def test_section_switches_add_and_remove_sections() -> None:
     plain = builder.system(ChatMode.GENERAL, LearningSettings(outline=False, glossary=True))
 
     assert "Outline" not in plain
-    assert "## 📖 Key Terms" in plain
-    no_emoji = builder.system(ChatMode.GENERAL, LearningSettings(emoji_headers=False))
+    assert "## Key Terms" in plain
+    no_emoji = builder.system(ChatMode.GENERAL, LearningSettings())  # emojis are off by default
     assert "## Quick Answer" in no_emoji
     assert "🧭" not in no_emoji
+    assert "Never use emojis" in no_emoji
 
 
 def test_scenario_can_be_optional_and_document_analogies_can_be_off() -> None:

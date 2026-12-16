@@ -1,6 +1,6 @@
 import { SegmentedControl } from "../../../../shared/components/SegmentedControl";
 import { Toggle } from "../../../../shared/components/Toggle";
-import type { AppearanceSettings, LearningSettings } from "../../../../shared/types/api";
+import type { AppearanceSettings } from "../../../../shared/types/api";
 import type { GroupSaver } from "../../hooks/useSettings";
 import { AppearancePicker } from "../AppearancePicker";
 
@@ -29,13 +29,11 @@ const PANE = [
 
 type Props = {
   appearance: AppearanceSettings;
-  learning: LearningSettings;
   save: GroupSaver<"appearance">;
-  saveLearning: GroupSaver<"learning">;
 };
 
 /** Theme, reading comfort and layout. */
-export function AppearanceTab({ appearance, learning, save, saveLearning }: Props) {
+export function AppearanceTab({ appearance, save }: Props) {
   return (
     <>
       <AppearancePicker />
@@ -62,12 +60,6 @@ export function AppearanceTab({ appearance, learning, save, saveLearning }: Prop
         value={appearance.grammar_pane}
         options={[...PANE]}
         onChange={(grammar_pane) => save({ grammar_pane })}
-      />
-      <Toggle
-        label="Emoji section headers"
-        checked={learning.emoji_headers}
-        onChange={(emoji_headers) => saveLearning({ emoji_headers })}
-        hint="Like 🧭 Quick Answer. Applies to new answers."
       />
       <Toggle
         label="Read answers aloud"

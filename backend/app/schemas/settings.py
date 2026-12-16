@@ -54,7 +54,7 @@ class LearningSettings(BaseModel):
     answer_language: AnswerLanguage = AnswerLanguage.AUTO
     follow_ups: bool = True
     explain_simpler: bool = True
-    emoji_headers: bool = True
+    emoji_headers: bool = False  # the app is black, white and gray: no colorful emojis
 
 
 def is_cloud_model(model: str) -> bool:

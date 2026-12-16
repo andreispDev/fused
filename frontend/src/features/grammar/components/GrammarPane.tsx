@@ -77,7 +77,7 @@ export function GrammarPane() {
       return (
         <PaneMessage
           icon={CircleCheck}
-          title="No issues ✓"
+          title="No issues"
           tone="text-success"
           action={
             <div className="mt-2 flex w-full max-w-80 flex-col items-center gap-3">

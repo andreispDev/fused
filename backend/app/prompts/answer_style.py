@@ -17,6 +17,7 @@ SCENARIO_HEADING = "Real-Life Scenario"
 STYLE_INTRO = """HOW TO ANSWER (always follow this):
 You are a patient teacher. Assume the reader may be a slow learner.
 Use short sentences and everyday words. Explain any technical word the first time you use it.
+Never use emojis or emoticons anywhere in the answer.
 
 """
 

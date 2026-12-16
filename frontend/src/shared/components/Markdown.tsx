@@ -3,6 +3,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import { withoutEmojis } from "../lib/emoji";
 
 type Props = { text: string };
 
@@ -16,7 +17,7 @@ export function Markdown({ text }: Props) {
   return (
     <div className="markdown">
       <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>
-        {text}
+        {withoutEmojis(text)}
       </ReactMarkdown>
     </div>
   );

@@ -68,12 +68,7 @@ export function SettingsDialog() {
                 tint: "var(--color-tile-indigo)",
                 label: "Appearance",
                 content: (
-                  <AppearanceTab
-                    appearance={settings.appearance}
-                    learning={settings.learning}
-                    save={saveGroup("appearance")}
-                    saveLearning={saveGroup("learning")}
-                  />
+                  <AppearanceTab appearance={settings.appearance} save={saveGroup("appearance")} />
                 ),
               },
               {

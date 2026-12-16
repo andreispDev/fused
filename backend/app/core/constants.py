@@ -143,7 +143,7 @@ _COMMON_WORDS = (
 )
 GROUNDING_STOP_WORDS = frozenset(_COMMON_WORDS.split())  # too common to say what a sentence means
 UNSUPPORTED_NOTE_TITLE = (
-    "\n\n> ⚠️ **Double-check:** these were not found in the document, so they may be wrong.\n"
+    "\n\n> **Double-check:** these were not found in the document, so they may be wrong.\n"
 )
 UNSUPPORTED_NUMBER_LINE = "> - Number: **{number}**"
 UNSUPPORTED_CLAIM_LINE = '> - "{sentence}"'

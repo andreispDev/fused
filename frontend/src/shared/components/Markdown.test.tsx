@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { Markdown } from "./Markdown";
 
 describe("Markdown", () => {
-  it("renders the teaching-outline headers", () => {
-    render(<Markdown text={"## 🧭 Quick Answer\nAn API lets programs talk."} />);
+  it("renders the teaching-outline headers without colorful emojis", () => {
+    render(<Markdown text={"## 🧭 Quick Answer\nAn API lets programs talk 😊."} />);
 
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("🧭 Quick Answer");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Quick Answer$/);
+    expect(screen.getByText("An API lets programs talk.")).toBeInTheDocument();
   });
 
   it("turns the quiz answer into a click-to-reveal <details>", () => {

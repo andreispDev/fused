@@ -35,7 +35,7 @@ export function AnswerReview({ answer }: { answer: string }) {
         />
       )}
       {(status === "ok" || status === "idle") && (
-        <PaneMessage icon={CircleCheck} title="No issues ✓" tone="text-success" />
+        <PaneMessage icon={CircleCheck} title="No issues" tone="text-success" />
       )}
       {status === "not-english" && (
         <PaneMessage icon={Languages} title="Grammar check works for English only" />

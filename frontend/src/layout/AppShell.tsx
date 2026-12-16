@@ -58,7 +58,7 @@ function SidebarSlot({ fits }: { fits: boolean }) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-40 flex animate-fade">
-      <div className="flex h-full shadow-2xl">
+      <div className="flex h-full shadow-2xl *:w-[min(18rem,85vw)]">
         <Sidebar footer={sidebarFooter} />
       </div>
       <button

@@ -1,39 +1,48 @@
 import { X } from "lucide-react";
-import { useId, type ReactNode } from "react";
-import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import { closeDialogAnimated } from "../lib/closeDialog";
+import { IconButton } from "./IconButton";
 
 type Props = { title: string; isOpen: boolean; onClose: () => void; children: ReactNode };
 
-/** A centered modal window. Closes with Esc, the × button or a click outside. */
+/** A native modal <dialog>: fades in and out; closes with Esc, the × button or a click outside. */
 export function Dialog({ title, isOpen, onClose, children }: Props) {
   const titleId = useId();
-  useEscapeKey(isOpen, onClose);
-  if (!isOpen) return null;
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog?.showModal) return; // jsdom has no <dialog> methods
+    if (isOpen && !dialog.open) dialog.showModal();
+    if (!isOpen && dialog.open) void closeDialogAnimated(dialog);
+  }, [isOpen]);
+
+  // The dialog box has no padding (the inner div does), so a click on the dialog itself is a
+  // click on the backdrop.
+  const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
-      <div className="absolute inset-0" aria-hidden="true" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-2xl border border-border bg-elevated p-6 shadow-2xl"
-      >
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault(); // close through React state, so the exit animation runs
+        onClose();
+      }}
+      onClick={closeOnBackdrop}
+      className="app-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-elevated p-0 text-fg shadow-2xl"
+    >
+      <div className="p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 id={titleId} className="text-base font-semibold tracking-tight">
+          <h1 id={titleId} className="text-base font-semibold tracking-tight">
             {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="-mr-2 rounded-md p-1.5 text-fg-subtle hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+          </h1>
+          <IconButton icon={X} label="Close" onClick={onClose} className="-mr-2" />
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }

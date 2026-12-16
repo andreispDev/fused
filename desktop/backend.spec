@@ -10,13 +10,16 @@ BACKEND = ROOT / "backend"
 
 # Chroma loads its parts by name at run time, so static analysis can't find them.
 chroma_datas, chroma_binaries, chroma_imports = collect_all("chromadb")
+# python-pptx ships XML templates; the Anthropic SDK imports its sign-in helpers lazily.
+pptx_datas, _, pptx_imports = collect_all("pptx")
+anthropic_imports = collect_submodules("anthropic")
 
 analysis = Analysis(
     [str(BACKEND / "app" / "desktop.py")],
     pathex=[str(BACKEND)],
     binaries=chroma_binaries,
-    datas=[(str(ROOT / "frontend" / "dist"), "dist"), *chroma_datas],
-    hiddenimports=[*chroma_imports, *collect_submodules("app")],
+    datas=[(str(ROOT / "frontend" / "dist"), "dist"), *chroma_datas, *pptx_datas],
+    hiddenimports=[*chroma_imports, *pptx_imports, *anthropic_imports, *collect_submodules("app")],
     # Chroma's own embedding models are never used (Ollama embeds), and tests stay out.
     excludes=["onnxruntime", "tokenizers", "torch", "tensorflow", "pytest", "respx", "tkinter"],
 )

@@ -368,14 +368,14 @@ Each phase ends with a working app. Check the acceptance criteria before moving 
 **Acceptance:** an 80-page document gives a coherent summary with no outside facts; progress is visible.
 
 ### Phase 5: Grammar pane (day 20–24)
-- [ ] `providers/language/lingua_detector.py` (`LanguageDetector`), `providers/ollama/grammar_checker.py` (`GrammarChecker`), `services/grammar_service.py`; lingua detector (English plus common languages such as Tagalog, Spanish, etc.), with a minimum confidence and a minimum of 3 words
-- [ ] Ollama call with `format: "json"`, `temperature: 0`; validate with Pydantic; one retry
-- [ ] Compute `start/end` offsets on the backend by aligning `original` within the text (difflib fallback)
-- [ ] Cache: hash(text) → result (LRU, 200 entries)
-- [ ] `useGrammarCheck`: 600 ms debounce, aborts in-flight requests, skips unchanged text
-- [ ] `GrammarPane` states: *Idle*, *Checking…*, *No issues ✓*, *Issues list*, *Not English → "Grammar check works for English only"*
-- [ ] `DiffText`: red strikethrough for removed text, green for added; `IssueCard` with reason and **Apply** button; **Apply all**
-- [ ] Applying a fix updates the chat input text
+- [x] `providers/language/lingua_detector.py` (`LanguageDetector`), `providers/ollama/grammar_checker.py` (`GrammarChecker`), `services/grammar_service.py`; lingua detector (English plus common languages such as Tagalog, Spanish, etc.), with a minimum confidence and a minimum of 3 words
+- [x] Ollama call with `format: "json"`, `temperature: 0`; validate with Pydantic; one retry
+- [x] Compute `start/end` offsets on the backend by aligning `original` within the text (difflib fallback; the word diff of text vs `corrected` decides the final issues, so Apply all always equals `corrected`)
+- [x] Cache: hash(text) → result (LRU, 200 entries)
+- [x] `useGrammarCheck`: 600 ms debounce, aborts in-flight requests, skips unchanged text
+- [x] `GrammarPane` states: *Idle*, *Checking…*, *No issues ✓*, *Issues list*, *Not English → "Grammar check works for English only"*
+- [x] `DiffText`: red strikethrough for removed text, green for added; `IssueCard` with reason and **Apply** button; **Apply all**
+- [x] Applying a fix updates the chat input text
 
 **Acceptance:** "she go to school yesterday" → corrected to "She went to school yesterday." with reasons; Tagalog input disables the pane; no flicker while typing.
 

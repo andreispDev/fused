@@ -182,6 +182,10 @@ export type GrammarCheck = {
   issues: GrammarIssue[];
 };
 
+/** POST /api/grammar/rewrite: better ways to say the message. */
+export type RewriteStyle = "fluent" | "standard" | "professional";
+export type Rewrites = { enabled: boolean; rewrites: { style: RewriteStyle; text: string }[] };
+
 /** POST /api/chat/follow-ups */
 export type FollowUps = { questions: string[] };
 

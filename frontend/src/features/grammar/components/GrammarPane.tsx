@@ -6,6 +6,7 @@ import { useGrammarCheck } from "../hooks/useGrammarCheck";
 import { AnswerReview } from "./AnswerReview";
 import { IssueList } from "./IssueList";
 import { PaneMessage } from "./PaneMessage";
+import { Rewrites } from "./Rewrites";
 
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
 
@@ -33,6 +34,9 @@ export function GrammarPane() {
       {label}
     </Button>
   );
+
+  // Keyed by the checked text, so a new message starts with the button again.
+  const rewrites = <Rewrites key={check.result?.corrected ?? ""} draft={draft} onUse={setDraft} />;
 
   switch (check.status) {
     case "idle":
@@ -75,7 +79,12 @@ export function GrammarPane() {
           icon={CircleCheck}
           title="No issues ✓"
           tone="text-success"
-          action={check.mode !== "typing" && check.isUpdating && checkButton("Check again")}
+          action={
+            <div className="mt-2 flex w-full max-w-80 flex-col items-center gap-3">
+              {check.mode !== "typing" && check.isUpdating && checkButton("Check again")}
+              {rewrites}
+            </div>
+          }
         >
           Looks good!
         </PaneMessage>
@@ -89,6 +98,7 @@ export function GrammarPane() {
           canApply={check.canApply}
           isUpdating={check.isUpdating}
           action={check.mode !== "typing" && !check.canApply && checkButton("Check again")}
+          footer={rewrites}
         />
       ) : null;
   }

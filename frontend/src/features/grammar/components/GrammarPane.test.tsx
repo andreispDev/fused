@@ -6,6 +6,9 @@ import { GrammarPane } from "./GrammarPane";
 
 const check = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("../hooks/useGrammarCheck", () => ({ useGrammarCheck: () => check.current }));
+const rewrites = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+vi.mock("../hooks/useRewrites", () => ({ useRewrites: () => rewrites.current }));
+const NOT_ASKED = { ask: () => undefined, isAsked: false, isOutdated: false, rewrites: [] };
 
 const TEXT = "she go to school yesterday";
 const RESULT: GrammarCheck = {
@@ -36,7 +39,10 @@ function showIssues(canApply = true) {
 }
 
 describe("GrammarPane", () => {
-  beforeEach(() => useChatDraft.setState({ draft: TEXT }));
+  beforeEach(() => {
+    useChatDraft.setState({ draft: TEXT });
+    rewrites.current = NOT_ASKED;
+  });
 
   it("lists each fix with its reason; Apply changes the message box", () => {
     showIssues();
@@ -77,5 +83,21 @@ describe("GrammarPane", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
 
     expect(useChatDraft.getState().checkRequest).toBe(TEXT);
+  });
+
+  it("offers better ways to say it; Use this puts one in the message box", () => {
+    const professional = "She attended school yesterday.";
+    rewrites.current = {
+      ...NOT_ASKED,
+      isAsked: true,
+      rewrites: [{ style: "professional", text: professional }],
+    };
+    showIssues();
+
+    const list = screen.getByRole("list", { name: "Better ways to say it" });
+    expect(within(list).getByText(/Polished/)).toBeInTheDocument();
+    fireEvent.click(within(list).getByRole("button", { name: "Use this" }));
+
+    expect(useChatDraft.getState().draft).toBe(professional);
   });
 });

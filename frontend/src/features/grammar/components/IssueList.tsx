@@ -16,10 +16,12 @@ type Props = {
   isUpdating: boolean;
   /** Extra header button (e.g. "Check again"). */
   action?: ReactNode;
+  /** Shown under the suggestions, e.g. better ways to say it. */
+  footer?: ReactNode;
 };
 
 /** The suggestions, with Apply on each and Apply all when there are several. */
-export function IssueList({ result, text, onChange, canApply, isUpdating, action }: Props) {
+export function IssueList({ result, text, onChange, canApply, isUpdating, action, footer }: Props) {
   const count = result.issues.length;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -58,6 +60,7 @@ export function IssueList({ result, text, onChange, canApply, isUpdating, action
             onApply={onChange ? () => onChange(applyIssue(text, issue)) : null}
           />
         ))}
+        {footer && <li className="flex flex-col pt-2">{footer}</li>}
       </ul>
     </div>
   );

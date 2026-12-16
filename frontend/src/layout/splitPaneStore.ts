@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
-// Window split: sidebar 30%, chat 40%, grammar 30%. The sidebar takes its 30% first, so the
-// chat is 40 / 70 of the remaining room (about 57%) and the grammar pane the rest.
-export const DEFAULT_LEFT_PERCENT = 57;
+// Window split: sidebar 20%, chat 60%, grammar 20%. The sidebar takes its 20% first, so the
+// chat is 60 / 80 of the remaining room (75%) and the grammar pane the rest.
+export const DEFAULT_LEFT_PERCENT = 75;
 export const MIN_LEFT_PERCENT = 45;
 export const MAX_LEFT_PERCENT = 78;
 

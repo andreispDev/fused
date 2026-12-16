@@ -30,7 +30,7 @@ export function Sidebar({ footer }: Props) {
   return (
     <nav
       aria-label="Conversations"
-      className="flex w-[30vw] min-w-60 shrink-0 flex-col border-r border-border bg-surface"
+      className="flex w-[20vw] min-w-56 shrink-0 flex-col border-r border-border bg-surface"
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
         <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-fg">

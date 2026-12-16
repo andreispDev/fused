@@ -40,7 +40,7 @@ export function Sidebar({ footer }: Props) {
       </div>
       <div className="px-3 pb-4">
         <Button variant="secondary" className="w-full justify-center" onClick={sidebar.newChat}>
-          <SquarePen className="size-4 text-primary" aria-hidden="true" />
+          <SquarePen className="size-4" aria-hidden="true" />
           New chat
         </Button>
       </div>

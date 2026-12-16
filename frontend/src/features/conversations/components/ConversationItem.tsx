@@ -59,12 +59,12 @@ export function ConversationItem(props: Props) {
           title={conversation.title}
         >
           {conversation.pinned ? (
-            <Pin className="size-4 shrink-0 text-tile-orange" aria-label="Pinned" />
+            <Pin className="size-4 shrink-0 fill-current text-fg" aria-label="Pinned" />
           ) : (
             <MessageSquare
               className={cn(
                 "size-4 shrink-0 transition-colors",
-                isActive ? "text-primary" : "text-fg-subtle group-hover:text-fg-muted",
+                isActive ? "fill-current text-fg" : "text-fg-subtle group-hover:text-fg-muted",
               )}
               aria-hidden="true"
             />

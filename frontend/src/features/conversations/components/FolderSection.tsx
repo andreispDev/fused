@@ -48,10 +48,7 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
                 isOpen && "rotate-90",
               )}
             />
-            <FolderIcon
-              className="size-4 shrink-0 fill-primary/15 text-primary"
-              aria-hidden="true"
-            />
+            <FolderIcon className="size-4 shrink-0 fill-current text-fg-muted" aria-hidden="true" />
             <span className="truncate">{folder.name}</span>
             <span className="ml-auto text-xs text-fg-subtle">{count}</span>
           </button>

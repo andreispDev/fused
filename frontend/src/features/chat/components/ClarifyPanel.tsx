@@ -41,7 +41,7 @@ export function ClarifyPanel({ onExplainAgain }: Props) {
   return (
     <details className="disclosure group -ml-2 animate-fade">
       <summary className="inline-flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-xs text-fg-subtle transition-[background-color,color] select-none hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring group-open:text-fg [&::-webkit-details-marker]:hidden">
-        <Sparkles className="size-3.5" aria-hidden="true" />
+        <Sparkles className="size-3.5 fill-current" aria-hidden="true" />
         Make it clearer
         <ChevronDown
           className="size-3 transition-transform duration-200 group-open:rotate-180"

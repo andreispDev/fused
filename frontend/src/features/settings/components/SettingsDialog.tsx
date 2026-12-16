@@ -1,10 +1,10 @@
 import {
   Cpu,
-  Database,
+  HardDrive,
   FileText,
   GraduationCap,
   LockKeyhole,
-  Palette,
+  Contrast,
   SpellCheck,
 } from "lucide-react";
 import { SecurityPanel } from "../../lock";
@@ -64,7 +64,7 @@ export function SettingsDialog() {
               },
               {
                 id: "appearance",
-                icon: Palette,
+                icon: Contrast,
                 tint: "var(--color-tile-indigo)",
                 label: "Appearance",
                 content: (
@@ -80,7 +80,7 @@ export function SettingsDialog() {
               },
               {
                 id: "data",
-                icon: Database,
+                icon: HardDrive,
                 tint: "var(--color-tile-teal)",
                 label: "Data & privacy",
                 content: <DataTab />,

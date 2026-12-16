@@ -29,7 +29,7 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
   return (
     <div className="flex flex-1 animate-enter flex-col items-center justify-center gap-4 p-6 text-center">
       <span className="app-icon float grid size-14 place-items-center rounded-[16px] text-tile-fg">
-        <Sparkles className="size-6" aria-hidden="true" />
+        <Sparkles className="size-6 fill-current" aria-hidden="true" />
       </span>
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         What do you want to learn today?

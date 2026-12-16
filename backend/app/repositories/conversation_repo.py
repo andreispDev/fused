@@ -15,6 +15,8 @@ def _to_domain(row: ConversationRow) -> Conversation:
         created_at=as_utc(row.created_at),
         updated_at=as_utc(row.updated_at),
         active_file_id=row.active_file_id,
+        pinned=row.pinned,
+        folder_id=row.folder_id,
     )
 
 
@@ -25,6 +27,8 @@ def _to_row(conversation: Conversation) -> ConversationRow:
         created_at=conversation.created_at,
         updated_at=conversation.updated_at,
         active_file_id=conversation.active_file_id,
+        pinned=conversation.pinned,
+        folder_id=conversation.folder_id,
     )
 
 

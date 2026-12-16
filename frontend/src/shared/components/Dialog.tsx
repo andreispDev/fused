@@ -21,7 +21,11 @@ export function Dialog({ title, isOpen, onClose, children, size = "default" }: P
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog?.showModal) return; // jsdom has no <dialog> methods
-    if (isOpen && !dialog.open) dialog.showModal();
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      // showModal focuses the first control (the ×); a dialog can name a safer one instead.
+      dialog.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
+    }
     if (!isOpen && dialog.open) void closeDialogAnimated(dialog);
   }, [isOpen]);
 

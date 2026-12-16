@@ -41,6 +41,7 @@ from app.providers.ollama.models import OllamaModelCatalog
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.file_repo import SqlFileRepository
+from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.services.answer_router import AnswerRouter
@@ -52,6 +53,7 @@ from app.services.document_answerer import DocumentAnswerer
 from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService
+from app.services.folder_service import FolderService
 from app.services.follow_up_service import FollowUpService
 from app.services.general_answerer import GeneralAnswerer
 from app.services.grammar_service import GrammarService
@@ -72,6 +74,7 @@ class Container:
 
     health: HealthService
     conversations: ConversationService
+    folders: FolderService
     chat: ChatService
     settings: SettingsService
     models: ModelService
@@ -116,6 +119,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
     reader = UploadedFileReader(_parser_registry(), uploads_dir)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
+    folders = FolderService(SqlFolderRepository(sessions), conversations)
     prompts = PromptBuilder()
     history = ChatHistory(conversations, messages)
     chat = ChatService(
@@ -131,7 +135,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     )
     return Container(
         health=HealthService(providers.ollama_probe),
-        conversations=ConversationService(conversations, messages, files),
+        conversations=ConversationService(conversations, messages, files, folders),
+        folders=folders,
         chat=chat,
         settings=settings,
         models=ModelService(providers.models, providers.loader),
@@ -183,6 +188,11 @@ def get_health_service(container: ContainerDep) -> HealthService:
 def get_conversation_service(container: ContainerDep) -> ConversationService:
     """FastAPI dependency for ConversationService."""
     return container.conversations
+
+
+def get_folder_service(container: ContainerDep) -> FolderService:
+    """FastAPI dependency for FolderService."""
+    return container.folders
 
 
 def get_chat_service(container: ContainerDep) -> ChatService:

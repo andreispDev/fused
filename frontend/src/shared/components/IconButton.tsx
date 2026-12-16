@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { ButtonHTMLAttributes } from "react";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
 type Tone = "neutral" | "danger";
@@ -18,17 +18,13 @@ const TONE_CLASSES: Record<Tone, string> = {
 };
 
 /** The one small square icon-only button of the app (close, delete, hide pane, ...). */
-export function IconButton({
-  icon: Icon,
-  label,
-  tone = "neutral",
-  size = "md",
-  className,
-  type = "button",
-  ...props
-}: Props) {
+export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButton(
+  { icon: Icon, label, tone = "neutral", size = "md", className, type = "button", ...props },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       aria-label={label}
       title={label}
@@ -44,4 +40,4 @@ export function IconButton({
       <Icon className={size === "md" ? "size-4" : "size-3.5"} aria-hidden={true} />
     </button>
   );
-}
+});

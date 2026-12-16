@@ -49,6 +49,17 @@ class Conversation:
     created_at: datetime
     updated_at: datetime
     active_file_id: str | None = None
+    pinned: bool = False
+    folder_id: str | None = None
+
+
+@dataclass(frozen=True)
+class Folder:
+    """A named group of conversations in the sidebar."""
+
+    id: str
+    name: str
+    created_at: datetime
 
 
 @dataclass(frozen=True)

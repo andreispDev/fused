@@ -13,8 +13,20 @@ class ConversationRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     title: str
     active_file_id: str | None = Field(default=None)
+    pinned: bool = Field(default=False)
+    folder_id: str | None = Field(default=None, index=True)
     created_at: datetime
     updated_at: datetime = Field(index=True)
+
+
+class FolderRow(SQLModel, table=True):
+    """A sidebar folder."""
+
+    __tablename__ = "folder"
+
+    id: str = Field(primary_key=True)
+    name: str
+    created_at: datetime
 
 
 class MessageRow(SQLModel, table=True):

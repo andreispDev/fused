@@ -5,7 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.core.container import get_conversation_service, get_file_service
-from app.schemas.conversations import ConversationCreate, ConversationDetail, ConversationOut
+from app.schemas.conversations import (
+    ConversationCreate,
+    ConversationDetail,
+    ConversationOut,
+    ConversationUpdate,
+)
 from app.services.conversation_service import ConversationService
 from app.services.file_service import FileService
 
@@ -37,6 +42,14 @@ def create_conversation(body: ConversationCreate, service: Service) -> Conversat
 def get_conversation(conversation_id: str, service: Service) -> ConversationDetail:
     """One conversation with its messages."""
     return service.detail(conversation_id)
+
+
+@router.patch("/{conversation_id}")
+def update_conversation(
+    conversation_id: str, body: ConversationUpdate, service: Service
+) -> ConversationOut:
+    """Rename, pin/unpin, or move a conversation to a folder (folder_id null = no folder)."""
+    return service.update(conversation_id, body)
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)

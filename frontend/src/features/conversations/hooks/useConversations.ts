@@ -1,9 +1,15 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ApiError } from "../../../shared/lib/http";
-import type { Conversation } from "../../../shared/types/api";
+import type { Conversation, ConversationUpdate } from "../../../shared/types/api";
 import { useActiveConversation } from "../activeConversationStore";
-import { createConversation, deleteConversation, getConversation, listConversations } from "../api";
+import {
+  createConversation,
+  deleteConversation,
+  getConversation,
+  listConversations,
+  updateConversation,
+} from "../api";
 import { conversationKeys } from "../queryKeys";
 
 /** All conversations for the sidebar, most recent first. */
@@ -41,6 +47,18 @@ export function useCreateConversation() {
     mutationFn: () => createConversation(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: conversationKeys.list }),
   });
+}
+
+type UpdateArgs = { id: string; changes: ConversationUpdate };
+
+/** Rename, pin or move a conversation; refreshes the sidebar and the open chat's header. */
+export function useUpdateConversation() {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: ({ id, changes }: UpdateArgs) => updateConversation(id, changes),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: conversationKeys.all }),
+  });
+  return (id: string, changes: ConversationUpdate) => mutation.mutate({ id, changes });
 }
 
 /** Ask in a modal, then delete a conversation; closes it if it was open. */

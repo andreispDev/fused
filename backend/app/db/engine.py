@@ -8,6 +8,7 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from app.core.constants import SQLITE_FILENAME
 from app.db import tables  # noqa: F401  (registers the tables with SQLModel.metadata)
+from app.db.migrations import add_missing_columns
 
 SessionFactory = Callable[[], Session]
 
@@ -23,6 +24,7 @@ def create_db_engine(url: str) -> Engine:
     # FastAPI runs sync code in worker threads, so one connection may be used by several threads.
     engine = create_engine(url, connect_args={"check_same_thread": False})
     SQLModel.metadata.create_all(engine)
+    add_missing_columns(engine)
     return engine
 
 

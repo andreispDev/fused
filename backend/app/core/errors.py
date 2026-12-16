@@ -64,6 +64,23 @@ class ConversationNotFound(AppError):
         super().__init__(f"Conversation '{conversation_id}' was not found.")
 
 
+class FolderNotFound(AppError):
+    """No folder has this id."""
+
+    status_code = 404
+    code = "folder_not_found"
+
+    def __init__(self, folder_id: str) -> None:
+        super().__init__(f"Folder '{folder_id}' was not found.")
+
+
+class InvalidRequest(AppError):
+    """A request value is well-formed but not allowed (e.g. a blank name)."""
+
+    status_code = 422
+    code = "invalid_request"
+
+
 class InvalidSettings(AppError):
     """A settings update did not pass validation."""
 

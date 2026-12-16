@@ -19,7 +19,7 @@ export function ConfirmDialog(props: Props) {
       <p className="text-sm leading-relaxed text-fg-muted">{message}</p>
       <div className="mt-6 flex justify-end gap-2">
         {/* Cancel first and focused: a stray Enter never deletes anything. */}
-        <Button variant="ghost" onClick={onCancel} autoFocus>
+        <Button variant="ghost" onClick={onCancel} data-initial-focus>
           Cancel
         </Button>
         <Button variant="danger" onClick={onConfirm} disabled={props.isPending}>

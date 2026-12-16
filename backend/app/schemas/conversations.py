@@ -25,8 +25,19 @@ class ConversationOut(BaseModel):
     id: str
     title: str
     active_file_id: str | None
+    pinned: bool
+    folder_id: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class ConversationUpdate(BaseModel):
+    """PATCH /api/conversations/{id} body. Only the fields sent are changed."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=MAX_TITLE_LENGTH)
+    pinned: bool | None = None
+    # null moves the chat out of its folder, so "not sent" and "null" differ (see fields_set).
+    folder_id: str | None = None
 
 
 class MessageOut(BaseModel):

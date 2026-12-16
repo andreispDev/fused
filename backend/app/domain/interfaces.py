@@ -9,6 +9,7 @@ from app.domain.models import (
     Conversation,
     DetectedLanguage,
     FileRecord,
+    Folder,
     GenerationOptions,
     GrammarResult,
     Message,
@@ -95,6 +96,18 @@ class ConversationRepository(Protocol):
     def save(self, conversation: Conversation) -> Conversation: ...
 
     def delete(self, conversation_id: str) -> bool: ...
+
+
+class FolderRepository(Protocol):
+    """Stores sidebar folders."""
+
+    def list_all(self) -> list[Folder]: ...
+
+    def get(self, folder_id: str) -> Folder | None: ...
+
+    def save(self, folder: Folder) -> Folder: ...
+
+    def delete(self, folder_id: str) -> bool: ...
 
 
 class MessageRepository(Protocol):

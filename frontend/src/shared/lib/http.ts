@@ -49,9 +49,9 @@ export async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** POST or PUT a JSON body and return the JSON response. `signal` cancels the request. */
+/** POST, PUT or PATCH a JSON body and return the JSON response. `signal` cancels the request. */
 export async function sendJson<T>(
-  method: "POST" | "PUT",
+  method: "POST" | "PUT" | "PATCH",
   path: string,
   body: unknown,
   signal?: AbortSignal,

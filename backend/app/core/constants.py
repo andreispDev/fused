@@ -16,6 +16,7 @@ SQLITE_FILENAME = "app.db"
 # Conversations
 DEFAULT_CONVERSATION_TITLE = "New chat"
 MAX_TITLE_LENGTH = 60
+MAX_FOLDER_NAME_LENGTH = 40
 MAX_CHAT_MESSAGE_CHARS = 20_000
 TITLE_TEMPERATURE = 0.2
 TITLE_MAX_TOKENS = 24  # a 2-6 word title; stops a chatty model from writing a paragraph

@@ -1,22 +1,35 @@
 """Create, list, open and delete conversations."""
 
+from dataclasses import replace
+
 from app.core.constants import DEFAULT_CONVERSATION_TITLE
 from app.core.errors import ConversationNotFound
 from app.domain.interfaces import ConversationRepository, MessageRepository
 from app.domain.models import Conversation, new_id, utc_now
-from app.schemas.conversations import ConversationDetail, ConversationOut, MessageOut
+from app.schemas.conversations import (
+    ConversationDetail,
+    ConversationOut,
+    ConversationUpdate,
+    MessageOut,
+)
 from app.services.file_service import FileService
+from app.services.folder_service import FolderService, clean_name
 
 
 class ConversationService:
     """Conversation CRUD for the sidebar and chat window."""
 
     def __init__(
-        self, conversations: ConversationRepository, messages: MessageRepository, files: FileService
+        self,
+        conversations: ConversationRepository,
+        messages: MessageRepository,
+        files: FileService,
+        folders: FolderService,
     ) -> None:
         self._conversations = conversations
         self._messages = messages
         self._files = files
+        self._folders = folders
 
     def list(self) -> list[ConversationOut]:
         """All conversations, most recent first."""
@@ -33,11 +46,22 @@ class ConversationService:
         )
         return ConversationOut.model_validate(self._conversations.save(conversation))
 
+    def update(self, conversation_id: str, changes: ConversationUpdate) -> ConversationOut:
+        """Rename, pin or move a chat. Doesn't touch updated_at, so the list order stays."""
+        conversation = self._existing(conversation_id)
+        if changes.title is not None:
+            conversation = replace(conversation, title=clean_name(changes.title))
+        if changes.pinned is not None:
+            conversation = replace(conversation, pinned=changes.pinned)
+        if "folder_id" in changes.model_fields_set:
+            if changes.folder_id is not None:
+                self._folders.require(changes.folder_id)
+            conversation = replace(conversation, folder_id=changes.folder_id)
+        return ConversationOut.model_validate(self._conversations.save(conversation))
+
     def detail(self, conversation_id: str) -> ConversationDetail:
         """A conversation with all its messages and its active file."""
-        conversation = self._conversations.get(conversation_id)
-        if conversation is None:
-            raise ConversationNotFound(conversation_id)
+        conversation = self._existing(conversation_id)
         messages = self._messages.list_for_conversation(conversation_id)
         return ConversationDetail(
             **ConversationOut.model_validate(conversation).model_dump(),
@@ -55,3 +79,9 @@ class ConversationService:
         await self._files.detach(conversation_id)  # ConversationNotFound if it doesn't exist
         if not self._conversations.delete(conversation_id):
             raise ConversationNotFound(conversation_id)
+
+    def _existing(self, conversation_id: str) -> Conversation:
+        conversation = self._conversations.get(conversation_id)
+        if conversation is None:
+            raise ConversationNotFound(conversation_id)
+        return conversation

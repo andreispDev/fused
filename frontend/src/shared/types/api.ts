@@ -14,8 +14,24 @@ export type Conversation = {
   id: string;
   title: string;
   active_file_id: string | null;
+  pinned: boolean;
+  folder_id: string | null;
   created_at: string;
   updated_at: string;
+};
+
+/** PATCH /api/conversations/{id} body; folder_id null = out of its folder. */
+export type ConversationUpdate = {
+  title?: string;
+  pinned?: boolean;
+  folder_id?: string | null;
+};
+
+/** A sidebar folder (schemas/folders.py FolderOut). */
+export type Folder = {
+  id: string;
+  name: string;
+  created_at: string;
 };
 
 /** A file passage an answer came from (schemas/chat.py SourceOut). */

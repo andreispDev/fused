@@ -9,7 +9,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.background import delete_expired_files_forever
-from app.api.routes import chat, conversations, files, grammar, health, models, settings
+from app.api.routes import (
+    chat,
+    conversations,
+    files,
+    folders,
+    grammar,
+    health,
+    models,
+    settings,
+)
 from app.core.config import get_config
 from app.core.constants import API_PREFIX, AUTO_DELETE_CHECK_SECONDS
 from app.core.container import get_container
@@ -55,7 +64,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (health, conversations, chat, settings, models, files, grammar):
+    for module in (health, conversations, folders, chat, settings, models, files, grammar):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 

@@ -64,3 +64,19 @@ class ScenarioTheme(StrEnum):
     SCHOOL = "school"
     EVERYDAY = "everyday"
     CUSTOM = "custom"
+
+
+class DocumentTask(StrEnum):
+    """Whole-document jobs in Document mode (anything else is a question)."""
+
+    SUMMARY = "summary"
+    KEY_POINTS = "key_points"
+    TABLES = "tables"
+
+
+class SummaryStyle(StrEnum):
+    """How a document summary is written."""
+
+    SHORT = "short"
+    DETAILED = "detailed"
+    BULLETS = "bullets"

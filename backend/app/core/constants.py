@@ -65,5 +65,9 @@ EMBED_BATCH_SIZE = 32
 CHROMA_DIRNAME = "chroma"
 CHROMA_COLLECTION = "documents"
 
+# Intent: only short requests count as a whole-document job; a longer message that merely
+# mentions "summary" ("what does the summary on page 3 say about X?") is a question.
+INTENT_MAX_WORDS = 12
+
 # Streaming
 INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."

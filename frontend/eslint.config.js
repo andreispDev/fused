@@ -15,6 +15,8 @@ export default defineConfig(
   { ignores: ["dist", "node_modules"] },
   js.configs.recommended,
   tseslint.configs.strict,
+  // Plain scripts copied as-is into the build (they run in the browser).
+  { files: ["public/**/*.js"], languageOptions: { globals: globals.browser } },
   {
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },

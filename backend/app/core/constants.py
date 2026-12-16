@@ -130,6 +130,17 @@ SECURITY_HEADERS: dict[str, str] = {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",  # JSON only
     "Cache-Control": "no-store",  # chats are private: don't keep them in the browser cache
 }
+# The desktop app serves the screens too. They may load files from this server only.
+UI_SECURITY_HEADERS: dict[str, str] = {
+    **SECURITY_HEADERS,
+    "Content-Security-Policy": (
+        "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+}
+DESKTOP_HOST = (
+    "127.0.0.1"  # never 0.0.0.0: the desktop server must not be reachable from the network
+)
 SIGNATURE_BYTES = 1024  # enough to check the type and spot binary bytes in a "text" file
 # File types whose first bytes are fixed. DOCX and XLSX are ZIP files.
 FILE_SIGNATURES: dict[str, tuple[bytes, ...]] = {

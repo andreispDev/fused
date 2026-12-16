@@ -24,6 +24,8 @@ from app.domain.interfaces import (
     LanguageDetector,
     ModelCatalog,
     ModelLoader,
+    ModelRuntime,
+    SystemMonitor,
     VectorStore,
 )
 from app.parsers.docx_parser import DocxParser
@@ -38,12 +40,16 @@ from app.providers.ollama.grammar_checker import OllamaGrammarChecker
 from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
+from app.providers.ollama.runtime import OllamaRuntime
+from app.providers.system.psutil_monitor import PsutilSystemMonitor
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.settings_repo import SqlSettingsRepository
+from app.repositories.stats_repo import SqlAppStatsReader
+from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
@@ -64,6 +70,8 @@ from app.services.model_service import ModelService
 from app.services.rewrite_service import RewriteService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
+from app.services.system_status_service import SystemStatusService
+from app.services.usage_stats_service import UsageStatsService
 
 Closer = Callable[[], Awaitable[None]]
 
@@ -84,6 +92,8 @@ class Container:
     rewrites: RewriteService
     follow_ups: FollowUpService
     maintenance: FileMaintenance
+    usage: UsageStatsService
+    system: SystemStatusService
     closers: tuple[Closer, ...] = ()
 
     async def aclose(self) -> None:
@@ -104,6 +114,8 @@ class Providers:
     store: VectorStore
     detector: LanguageDetector
     grammar: GrammarChecker
+    runtime: ModelRuntime
+    system: SystemMonitor
 
 
 def _parser_registry() -> ParserRegistry:
@@ -150,13 +162,18 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ),
         follow_ups=FollowUpService(providers.llm, history, settings, prompts),
         maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
+        usage=UsageStatsService(
+            SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
+        ),
+        system=SystemStatusService(providers.system, providers.runtime, providers.ollama_probe),
     )
 
 
 def build_container(cfg: EnvConfig) -> Container:
     """Real providers (Ollama, SQLite file)."""
-    http = OllamaHttpClient(cfg.ollama_base_url)
-    llm = OllamaLLM(http)
+    sessions = make_session_factory(create_db_engine(sqlite_url(cfg.data_dir)))
+    http, usage = OllamaHttpClient(cfg.ollama_base_url), SqlUsageRepository(sessions)
+    llm = OllamaLLM(http, usage)
     providers = Providers(
         llm=llm,
         loader=llm,
@@ -165,9 +182,10 @@ def build_container(cfg: EnvConfig) -> Container:
         embedder=OllamaEmbedder(http),
         store=ChromaVectorStore(cfg.data_dir / CHROMA_DIRNAME),
         detector=LinguaLanguageDetector(GRAMMAR_LANGUAGES),
-        grammar=OllamaGrammarChecker(http),
+        grammar=OllamaGrammarChecker(http, usage),
+        runtime=OllamaRuntime(http),
+        system=PsutilSystemMonitor(cfg.data_dir),
     )
-    sessions = make_session_factory(create_db_engine(sqlite_url(cfg.data_dir)))
     return replace(wire_services(sessions, providers, cfg), closers=(http.aclose,))
 
 
@@ -233,6 +251,16 @@ def get_rewrite_service(container: ContainerDep) -> RewriteService:
 def get_follow_up_service(container: ContainerDep) -> FollowUpService:
     """FastAPI dependency for FollowUpService."""
     return container.follow_ups
+
+
+def get_usage_stats_service(container: ContainerDep) -> UsageStatsService:
+    """FastAPI dependency for UsageStatsService."""
+    return container.usage
+
+
+def get_system_status_service(container: ContainerDep) -> SystemStatusService:
+    """FastAPI dependency for SystemStatusService."""
+    return container.system
 
 
 def get_file_maintenance(container: ContainerDep) -> FileMaintenance:

@@ -12,6 +12,7 @@ from app.api.background import delete_expired_files_forever
 from app.api.routes import (
     chat,
     conversations,
+    dashboard,
     files,
     folders,
     grammar,
@@ -64,7 +65,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (health, conversations, folders, chat, settings, models, files, grammar):
+    routers = (health, conversations, folders, chat, settings, models, files, grammar, dashboard)
+    for module in routers:
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 

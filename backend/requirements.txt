@@ -17,11 +17,15 @@ chromadb>=1.0
 # Grammar (Phase 5)
 lingua-language-detector>=2.0
 
+# Dashboard
+psutil>=6.0
+
 # Tests
 pytest>=8.3
 pytest-asyncio>=0.24
 respx>=0.21
 pandas-stubs
+types-psutil
 
 # Quality
 ruff>=0.8

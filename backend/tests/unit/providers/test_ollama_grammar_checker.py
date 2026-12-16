@@ -9,6 +9,7 @@ from app.domain.enums import MessageRole
 from app.domain.models import ChatTurn, GenerationOptions, GrammarSuggestion
 from app.providers.ollama.grammar_checker import OllamaGrammarChecker
 from app.providers.ollama.http_client import OllamaHttpClient
+from tests.fakes.fake_dashboard import FakeUsageRecorder
 
 BASE = "http://ollama.test"
 OPTIONS = GenerationOptions("m", 0.0, 2048, "5m", json_mode=True)
@@ -24,7 +25,9 @@ async def test_valid_json_becomes_suggestions_and_json_mode_is_requested() -> No
     body = {"corrected": "She goes.", "issues": [{"original": "she go", "suggestion": "She goes"}]}
     route = respx.post(f"{BASE}/api/chat").mock(return_value=reply(json.dumps(body)))
 
-    result = await OllamaGrammarChecker(OllamaHttpClient(BASE)).check(MESSAGES, OPTIONS)
+    result = await OllamaGrammarChecker(OllamaHttpClient(BASE), FakeUsageRecorder()).check(
+        MESSAGES, OPTIONS
+    )
 
     assert result.corrected == "She goes."
     assert result.suggestions == [GrammarSuggestion("she go", "She goes", "")]
@@ -38,4 +41,6 @@ async def test_other_shapes_raise(content: str) -> None:
     respx.post(f"{BASE}/api/chat").mock(return_value=reply(content))
 
     with pytest.raises(GrammarReplyInvalid):
-        await OllamaGrammarChecker(OllamaHttpClient(BASE)).check(MESSAGES, OPTIONS)
+        await OllamaGrammarChecker(OllamaHttpClient(BASE), FakeUsageRecorder()).check(
+            MESSAGES, OPTIONS
+        )

@@ -5,8 +5,11 @@ from typing import Any
 
 from app.core.constants import OLLAMA_CHAT_PATH
 from app.core.errors import OllamaError
+from app.domain.enums import UsageKind
+from app.domain.interfaces import UsageRecorder
 from app.domain.models import ChatTurn, GenerationOptions
 from app.providers.ollama.http_client import OllamaHttpClient
+from app.providers.ollama.usage import stats_of
 
 
 def build_chat_payload(
@@ -42,8 +45,9 @@ def content_of(chunk: dict[str, Any]) -> str:
 class OllamaLLM:
     """Implements the LLM protocol."""
 
-    def __init__(self, http: OllamaHttpClient) -> None:
+    def __init__(self, http: OllamaHttpClient, usage: UsageRecorder) -> None:
         self._http = http
+        self._usage = usage
 
     async def stream(
         self, messages: list[ChatTurn], options: GenerationOptions
@@ -55,12 +59,16 @@ class OllamaLLM:
             if token:
                 yield token
             if chunk.get("done"):
+                self._usage.record(stats_of(chunk, UsageKind.ANSWER, options.model))
                 return
 
     async def complete(self, messages: list[ChatTurn], options: GenerationOptions) -> str:
         """Return the whole answer at once."""
         payload = build_chat_payload(messages, options, stream=False)
-        return content_of(await self._http.post_json(OLLAMA_CHAT_PATH, payload))
+        reply = await self._http.post_json(OLLAMA_CHAT_PATH, payload)
+        text = content_of(reply)
+        self._usage.record(stats_of(reply, UsageKind.HELPER, options.model))
+        return text
 
     async def load(self, options: GenerationOptions) -> None:
         """Ollama loads the model and keeps it for `keep_alive` when it gets no messages."""

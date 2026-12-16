@@ -15,6 +15,7 @@ from app.core.container import Container, Providers, get_container, wire_service
 from app.db import tables  # noqa: F401  (registers tables)
 from app.db.engine import SessionFactory, make_session_factory
 from app.main import create_app
+from tests.fakes.fake_dashboard import FakeModelRuntime, FakeSystemMonitor
 from tests.fakes.fake_embedder import FakeEmbedder
 from tests.fakes.fake_grammar_checker import FakeGrammarChecker
 from tests.fakes.fake_health_probe import FakeHealthProbe
@@ -51,6 +52,8 @@ def make_test_container(
         store=store or FakeVectorStore(),
         detector=FakeLanguageDetector(),
         grammar=FakeGrammarChecker(),
+        runtime=FakeModelRuntime(),
+        system=FakeSystemMonitor(),
     )
     cfg = EnvConfig(data_dir=data_dir or Path(tempfile.mkdtemp()), max_upload_mb=1)
     return wire_services(make_sessions(), providers, cfg)

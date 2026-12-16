@@ -1,8 +1,10 @@
 """Small interfaces (Protocols) that services depend on. Providers and repos implement them."""
 
 from collections.abc import AsyncIterator
+from datetime import datetime
 from typing import Protocol
 
+from app.domain.enums import UsageKind
 from app.domain.models import (
     ChatTurn,
     Chunk,
@@ -15,6 +17,14 @@ from app.domain.models import (
     Message,
     Page,
     ScoredChunk,
+)
+from app.domain.stats import (
+    AppCounts,
+    GenerationStats,
+    InstalledModel,
+    LoadedModel,
+    ModelUsage,
+    SystemStats,
 )
 
 
@@ -140,3 +150,39 @@ class FileRepository(Protocol):
     def list_unfinished(self) -> list[FileRecord]: ...
 
     def list_all(self) -> list[FileRecord]: ...
+
+
+class UsageRecorder(Protocol):
+    """Keeps a note of each model call, for the dashboard."""
+
+    def record(self, stats: GenerationStats) -> None: ...
+
+
+class UsageReader(Protocol):
+    """Adds up the recorded model calls."""
+
+    def by_model(self) -> list[ModelUsage]: ...
+
+    def count(self, kind: UsageKind) -> int: ...
+
+
+class AppStatsReader(Protocol):
+    """Counts what the app has stored."""
+
+    def counts(self) -> AppCounts: ...
+
+    def question_times(self, since: datetime) -> list[datetime]: ...
+
+
+class SystemMonitor(Protocol):
+    """Reads CPU, memory and disk use."""
+
+    def snapshot(self) -> SystemStats: ...
+
+
+class ModelRuntime(Protocol):
+    """What Ollama has installed and loaded."""
+
+    async def installed_models(self) -> list[InstalledModel]: ...
+
+    async def loaded_models(self) -> list[LoadedModel]: ...

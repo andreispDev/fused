@@ -2,6 +2,7 @@ import { Menu } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { ChatWindow } from "../features/chat";
 import { ExportButtons, Sidebar, useActiveConversation } from "../features/conversations";
+import { DashboardButton, DashboardDialog } from "../features/dashboard";
 import { ModeBadge } from "../features/files";
 import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
@@ -37,17 +38,24 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
 }
 
 /** The conversation list: a column on wide screens, a drawer over the chat on narrow ones. */
+const sidebarFooter = (
+  <>
+    <DashboardButton />
+    <SettingsButton />
+  </>
+);
+
 function SidebarSlot({ fits }: { fits: boolean }) {
   const { isOpen, setOpen } = useSidebarDrawer();
   const { activeId } = useActiveConversation();
   useEffect(() => setOpen(false), [activeId, setOpen]); // picking a chat closes the drawer
 
-  if (fits) return <Sidebar footer={<SettingsButton />} />;
+  if (fits) return <Sidebar footer={sidebarFooter} />;
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-40 flex animate-fade">
       <div className="flex h-full shadow-2xl">
-        <Sidebar footer={<SettingsButton />} />
+        <Sidebar footer={sidebarFooter} />
       </div>
       <button
         type="button"
@@ -91,6 +99,7 @@ export function AppShell() {
         <div className="min-h-0 flex-1">{windows}</div>
       </main>
       <SettingsDialog />
+      <DashboardDialog />
     </div>
   );
 }

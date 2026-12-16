@@ -67,3 +67,18 @@ class FileRow(SQLModel, table=True):
     chunk_count: int = 0
     error_msg: str | None = Field(default=None)
     created_at: datetime
+
+
+class UsageRow(SQLModel, table=True):
+    """One model call and what it cost (for the dashboard)."""
+
+    __tablename__ = "usage"
+
+    id: int | None = Field(default=None, primary_key=True)
+    kind: str = Field(index=True)
+    model: str
+    prompt_tokens: int
+    output_tokens: int
+    eval_ms: int
+    total_ms: int
+    created_at: datetime = Field(index=True)

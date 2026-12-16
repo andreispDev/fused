@@ -145,3 +145,11 @@ class GrammarCheckMode(StrEnum):
     TYPING = "typing"  # after a pause in typing
     BUTTON = "button"  # when the user presses "Check"
     BEFORE_SEND = "before_send"  # the first Enter checks, the second sends
+
+
+class UsageKind(StrEnum):
+    """What a model call was for, on the dashboard."""
+
+    ANSWER = "answer"  # a streamed chat answer
+    HELPER = "helper"  # titles, follow-ups, summaries, rewrites
+    GRAMMAR = "grammar"  # a grammar check that reached the model (not a cached one)

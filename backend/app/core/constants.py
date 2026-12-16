@@ -29,6 +29,7 @@ FOLLOW_UP_MAX_CHARS = 120
 
 # Ollama
 OLLAMA_TAGS_PATH = "/api/tags"
+OLLAMA_PS_PATH = "/api/ps"
 OLLAMA_CHAT_PATH = "/api/chat"
 OLLAMA_CONNECT_TIMEOUT_SECONDS = 5.0
 # Long: on a CPU a model can take minutes before its first word, more if answers are queued.
@@ -106,3 +107,7 @@ GRAMMAR_UNEXPLAINED_REASON = "A small fix to spelling, capitals or punctuation."
 
 # Streaming
 INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."
+
+# Dashboard
+DASHBOARD_DAYS = 14  # how many days the "messages per day" chart shows
+NANOSECONDS_PER_MS = 1_000_000  # Ollama reports durations in nanoseconds

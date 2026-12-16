@@ -207,3 +207,50 @@ export type FollowUps = { questions: string[] };
 
 /** POST /api/files/reindex */
 export type ReindexResult = { queued: number };
+
+/** Questions asked on one local day (schemas/dashboard.py DayCountOut). */
+export type DayCount = { day: string; count: number };
+
+/** Totals for one model (ModelUsageOut). */
+export type ModelUsage = {
+  model: string;
+  calls: number;
+  prompt_tokens: number;
+  output_tokens: number;
+  tokens_per_second: number | null;
+};
+
+/** GET /api/dashboard/usage (UsageOut). */
+export type UsageStats = {
+  conversations: number;
+  folders: number;
+  files: number;
+  questions: number;
+  answers: number;
+  grammar_checks: number;
+  questions_per_day: DayCount[];
+  models: ModelUsage[];
+};
+
+/** A model Ollama has in memory (LoadedModelOut). */
+export type LoadedModel = {
+  name: string;
+  size_bytes: number;
+  vram_bytes: number;
+  expires_at: string | null;
+};
+
+/** GET /api/dashboard/system (SystemOut). Sizes in bytes. */
+export type SystemStatus = {
+  cpu_percent: number;
+  memory_used: number;
+  memory_total: number;
+  disk_used: number;
+  disk_total: number;
+  app_memory: number;
+  ollama: {
+    reachable: boolean;
+    installed: { name: string; size_bytes: number }[];
+    loaded: LoadedModel[];
+  };
+};

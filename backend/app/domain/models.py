@@ -65,6 +65,15 @@ class Message:
 
 
 @dataclass(frozen=True)
+class Progress:
+    """How far a long job got, e.g. "Summarizing section 3/8…" (done of total steps)."""
+
+    message: str
+    done: int
+    total: int
+
+
+@dataclass(frozen=True)
 class StreamEvent:
     """One server-sent event: a type and a JSON-ready payload."""
 
@@ -85,6 +94,14 @@ class StreamEvent:
     def sources(cls, items: list[dict[str, Any]]) -> "StreamEvent":
         """The file passages the answer came from (Document mode)."""
         return cls(StreamEventType.SOURCES, {"sources": items})
+
+    @classmethod
+    def progress(cls, step: Progress) -> "StreamEvent":
+        """A long job (a summary) moved one step forward."""
+        return cls(
+            StreamEventType.PROGRESS,
+            {"message": step.message, "done": step.done, "total": step.total},
+        )
 
     @classmethod
     def done(cls, message_id: str | None, title: str | None) -> "StreamEvent":

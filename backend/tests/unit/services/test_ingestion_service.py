@@ -53,4 +53,4 @@ async def test_a_file_removed_while_indexing_is_not_brought_back(tmp_path: Path)
     await container.ingestion.ingest(info.id)
 
     assert container.files.info_or_none(info.id) is None
-    assert store.chunks == {}
+    assert store.chunks_by_file == {}

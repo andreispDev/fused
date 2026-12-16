@@ -1,9 +1,10 @@
 """PromptBuilder fills the teaching style from settings."""
 
 from app.core.constants import NOT_IN_DOCUMENT
-from app.domain.enums import ChatMode, ExplanationLevel, MessageRole, ScenarioTheme
+from app.domain.enums import ChatMode, ExplanationLevel, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.builder import PromptBuilder
+from app.prompts.summary import STYLE_TEXT
 from app.schemas.settings import LearningSettings
 
 SECTIONS = [
@@ -86,3 +87,18 @@ def test_document_messages_hold_page_labeled_passages_and_the_question_only() ->
     assert "[p. 7]\nPlants release oxygen." in user
     assert "QUESTION: What does chlorophyll do?" in user
     assert "[p. 2], right after every fact" in user  # reminder comes last, next to the question
+
+
+def test_summary_prompts_are_grounded_and_keep_page_tags() -> None:
+    section = [Chunk("f1", 2, 0, "Lumora has one river."), Chunk("f1", 3, 1, "It is long.")]
+    builder = PromptBuilder()
+    learning = LearningSettings()
+
+    [system, notes] = builder.summary_notes(section, learning)
+    [_, summary] = builder.summary(["note A", "note B"], SummaryStyle.SHORT, learning)
+
+    assert "Never add facts from your own knowledge" in system.content
+    assert "[p. 2]\nLumora has one river." in notes.content
+    assert "[p. 3]\nIt is long." in notes.content
+    assert "note A" in summary.content and "note B" in summary.content
+    assert STYLE_TEXT[SummaryStyle.SHORT] in summary.content

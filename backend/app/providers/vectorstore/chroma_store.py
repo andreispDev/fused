@@ -48,6 +48,19 @@ class ChromaVectorStore:
         """Remove every chunk of a file."""
         await asyncio.to_thread(self._collection.delete, where={"file_id": file_id})
 
+    async def chunks(self, file_id: str) -> list[Chunk]:
+        """Every chunk of a file, in reading order (for whole-document summaries)."""
+        return await asyncio.to_thread(self._chunks, file_id)
+
+    def _chunks(self, file_id: str) -> list[Chunk]:
+        result = self._collection.get(
+            where={"file_id": file_id}, include=["documents", "metadatas"]
+        )
+        texts = result["documents"] or []
+        metas = result["metadatas"] or []
+        chunks = [_scored(t, m, 1.0).chunk for t, m in zip(texts, metas, strict=True)]
+        return sorted(chunks, key=lambda chunk: chunk.chunk_index)
+
     def _add(self, file_id: str, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         for start in range(0, len(chunks), _ADD_BATCH):
             batch = chunks[start : start + _ADD_BATCH]

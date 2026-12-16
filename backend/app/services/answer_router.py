@@ -11,6 +11,8 @@ from app.services.answer import Answer
 from app.services.document_answerer import DocumentAnswerer
 from app.services.file_service import FileService
 from app.services.general_answerer import GeneralAnswerer
+from app.services.intent_classifier import detect_task
+from app.services.summary_service import SummaryService
 
 
 @dataclass(frozen=True)
@@ -31,14 +33,19 @@ class Question:
 
 
 class AnswerRouter:
-    """A chat with a ready file gets Document mode; a chat without one gets General mode."""
+    """Document mode (a question or a whole-file job) with a ready file; General without one."""
 
     def __init__(
-        self, files: FileService, general: GeneralAnswerer, document: DocumentAnswerer
+        self,
+        files: FileService,
+        general: GeneralAnswerer,
+        document: DocumentAnswerer,
+        summaries: SummaryService,
     ) -> None:
         self._files = files
         self._general = general
         self._document = document
+        self._summaries = summaries
 
     def ready_file_id(self, file_id: str | None) -> str | None:
         """The file to answer from (None = General mode); FileNotReady if it can't be used."""
@@ -54,5 +61,8 @@ class AnswerRouter:
     async def answer(self, question: Question) -> Answer:
         """The answer stream from the right answerer."""
         if question.file_id:
+            task = detect_task(question.text)
+            if task:  # "Summarize", "Key points", "Extract tables": the whole file, not top-k
+                return await self._summaries.run(task, question.file_id, question.settings)
             return await self._document.answer(question.text, question.file_id, question.settings)
         return self._general.answer(question.history, question.settings)

@@ -69,5 +69,13 @@ CHROMA_COLLECTION = "documents"
 # mentions "summary" ("what does the summary on page 3 say about X?") is a question.
 INTENT_MAX_WORDS = 12
 
+# Whole-document summaries (map-reduce)
+SUMMARY_SECTION_TOKENS = 3000  # text per map call; fits the default 8k context with room to spare
+SUMMARY_MAP_CONCURRENCY = 2  # parallel map calls: more just queue up on one local GPU
+SUMMARY_SECTION_PROGRESS = "Summarizing section {done}/{total}…"
+SUMMARY_COMBINE_PROGRESS = "Combining the section summaries…"
+TABLES_SECTION_PROGRESS = "Looking for tables in section {done}/{total}…"
+NO_TABLES_MESSAGE = "I didn't find any tables in this document."
+
 # Streaming
 INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."

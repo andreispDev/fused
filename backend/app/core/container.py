@@ -46,6 +46,7 @@ from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
 from app.services.model_service import ModelService
 from app.services.settings_service import SettingsService
+from app.services.summary_service import SummaryService
 
 Closer = Callable[[], Awaitable[None]]
 
@@ -102,6 +103,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
             files,
             GeneralAnswerer(providers.llm, prompts),
             DocumentAnswerer(providers.embedder, providers.store, providers.llm, prompts),
+            SummaryService(providers.store, providers.llm, prompts),
         ),
         ConversationTitler(providers.llm, prompts),
     )

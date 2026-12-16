@@ -71,6 +71,21 @@ def test_off_topic_question_gets_the_fixed_refusal_without_the_llm(
     )
 
 
+def test_summarize_reads_the_whole_file_even_if_retrieval_scores_are_low(
+    make_client: ClientFactory,
+) -> None:
+    llm = FakeLLM(tokens=["# Plants", " use light [p. 1]"])
+    client = make_client(llm=llm, store=FakeVectorStore(scores=[0.1]))  # gate would refuse
+    chat_id = chat_with_file(client)
+
+    events = ask(client, chat_id, "Summarize this document")
+
+    assert [kind for kind, _ in events] == ["token", "token", "done"]
+    assert NOTES.decode() in llm.stream_calls[0][0][-1].content
+    answer = client.get(f"/api/conversations/{chat_id}").json()["messages"][1]
+    assert (answer["content"], answer["mode"]) == ("# Plants use light [p. 1]", "document")
+
+
 def test_removing_the_file_goes_back_to_general_answers(make_client: ClientFactory) -> None:
     llm = FakeLLM(tokens=["General answer"])
     client = make_client(llm=llm, store=FakeVectorStore(scores=[0.1]))

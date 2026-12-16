@@ -22,7 +22,7 @@ async def make(scores: list[float], llm: FakeLLM) -> DocumentAnswerer:
 
 
 async def text_of(answer: Answer) -> str:
-    return "".join([token async for token in answer.tokens])
+    return "".join([part async for part in answer.tokens if isinstance(part, str)])
 
 
 async def test_relevant_passages_are_sent_to_the_llm_with_doc_temperature() -> None:

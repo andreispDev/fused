@@ -8,7 +8,7 @@ from app.core.constants import (
 )
 from app.core.errors import AppError, ConversationNotFound
 from app.domain.enums import ChatMode, MessageRole
-from app.domain.models import StreamEvent
+from app.domain.models import Progress, StreamEvent
 from app.schemas.chat import SourceOut
 from app.services.answer_router import AnswerRouter, Question
 from app.services.chat_history import ChatHistory
@@ -49,9 +49,12 @@ class ChatService:
         try:
             answer = await self._router.answer(question)
             sources = [SourceOut.of(passage) for passage in answer.sources]
-            async for token in answer.tokens:
-                parts.append(token)
-                yield StreamEvent.token(token)
+            async for part in answer.tokens:
+                if isinstance(part, Progress):
+                    yield StreamEvent.progress(part)
+                    continue
+                parts.append(part)
+                yield StreamEvent.token(part)
         except AppError as exc:
             yield StreamEvent.error(exc.code, exc.message)
             return

@@ -61,6 +61,8 @@ class VectorStore(Protocol):
 
     async def delete_file(self, file_id: str) -> None: ...
 
+    async def chunks(self, file_id: str) -> list[Chunk]: ...
+
 
 class FileParser(Protocol):
     """Turns one kind of file into pages of text."""

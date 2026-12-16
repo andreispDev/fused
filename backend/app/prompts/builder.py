@@ -1,8 +1,8 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
 from app.core.constants import TITLE_SOURCE_MAX_CHARS
-from app.domain.enums import ChatMode, MessageRole, ScenarioTheme
-from app.domain.models import ChatTurn, ScoredChunk
+from app.domain.enums import ChatMode, MessageRole, ScenarioTheme, SummaryStyle
+from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
     ANSWER_STYLE,
     LENGTH_TEXT,
@@ -20,6 +20,13 @@ from app.prompts.document import (
     PASSAGE_SEPARATOR,
 )
 from app.prompts.general import GENERAL_INTRO
+from app.prompts.summary import (
+    STYLE_TEXT,
+    SUMMARY_MAP,
+    SUMMARY_REDUCE,
+    SUMMARY_SYSTEM,
+    TABLES_MAP,
+)
 from app.prompts.title import TITLE_SYSTEM, TITLE_USER
 from app.schemas.settings import LearningSettings
 
@@ -63,9 +70,35 @@ class PromptBuilder:
         No chat history: earlier answers could carry facts that are not in the document.
         """
         system = ChatTurn(MessageRole.SYSTEM, self.system(ChatMode.DOCUMENT, learning))
-        blocks = [PASSAGE_BLOCK.format(page=p.chunk.page, text=p.chunk.text) for p in passages]
-        user_text = DOCUMENT_USER.format(passages=PASSAGE_SEPARATOR.join(blocks), question=question)
+        context = self.passages([passage.chunk for passage in passages])
+        user_text = DOCUMENT_USER.format(passages=context, question=question)
         return [system, ChatTurn(MessageRole.USER, user_text)]
+
+    def summary_notes(self, section: list[Chunk], learning: LearningSettings) -> list[ChatTurn]:
+        """Map step: bullet notes on one section of a file."""
+        return self._summary(SUMMARY_MAP.format(passages=self.passages(section)), learning)
+
+    def summary(
+        self, notes: list[str], style: SummaryStyle, learning: LearningSettings
+    ) -> list[ChatTurn]:
+        """Reduce step: one summary of the whole file from its section notes (or raw passages)."""
+        text = SUMMARY_REDUCE.format(style=STYLE_TEXT[style], notes=PASSAGE_SEPARATOR.join(notes))
+        return self._summary(text, learning)
+
+    def tables(self, section: list[Chunk], learning: LearningSettings) -> list[ChatTurn]:
+        """Copy the tables of one section as Markdown tables."""
+        return self._summary(TABLES_MAP.format(passages=self.passages(section)), learning)
+
+    @staticmethod
+    def passages(chunks: list[Chunk]) -> str:
+        """Chunks as page-tagged passages, like Document mode shows them."""
+        blocks = [PASSAGE_BLOCK.format(page=c.page, text=c.text) for c in chunks]
+        return PASSAGE_SEPARATOR.join(blocks)
+
+    @staticmethod
+    def _summary(user_text: str, learning: LearningSettings) -> list[ChatTurn]:
+        system = SUMMARY_SYSTEM.format(level=LEVEL_TEXT[learning.level])
+        return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user_text)]
 
     def title(self, first_message: str) -> list[ChatTurn]:
         """Messages that ask for a short conversation title."""

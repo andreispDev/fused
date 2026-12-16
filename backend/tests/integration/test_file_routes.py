@@ -48,7 +48,7 @@ def test_pdf_is_indexed_and_attached_to_the_chat(
     info = client.get(f"/api/files/{body['file_id']}").json()  # indexing ran in the background
     assert info["status"] == "ready"
     assert info["page_count"] == 30
-    assert info["chunk_count"] == len(store.chunks[str(body["file_id"])]) == 30
+    assert info["chunk_count"] == len(store.chunks_by_file[str(body["file_id"])]) == 30
     assert client.get(f"/api/conversations/{chat_id}").json()["active_file"]["id"] == info["id"]
 
 
@@ -102,7 +102,7 @@ def test_a_new_upload_replaces_the_old_file(make_client: Callable[..., TestClien
     _, second = upload(client, "b.txt", b"Second.", mime="text/plain", conversation_id=chat_id)
 
     assert client.get(f"/api/files/{first['file_id']}").status_code == 404
-    assert list(store.chunks) == [second["file_id"]]
+    assert list(store.chunks_by_file) == [second["file_id"]]
 
 
 def test_detaching_goes_back_to_general_mode_and_deletes_the_file(
@@ -116,7 +116,7 @@ def test_detaching_goes_back_to_general_mode_and_deletes_the_file(
 
     assert client.get(f"/api/conversations/{chat_id}").json()["active_file"] is None
     assert client.get(f"/api/files/{body['file_id']}").status_code == 404
-    assert store.chunks == {}
+    assert store.chunks_by_file == {}
     assert list((tmp_path / "uploads").iterdir()) == []
 
 
@@ -128,7 +128,7 @@ def test_deleting_the_chat_deletes_its_file(make_client: Callable[..., TestClien
     assert client.delete(f"/api/conversations/{chat_id}").status_code == 204
 
     assert client.get(f"/api/files/{body['file_id']}").status_code == 404
-    assert store.chunks == {}
+    assert store.chunks_by_file == {}
 
 
 def test_upload_into_a_missing_chat_is_404(make_client: Callable[..., TestClient]) -> None:

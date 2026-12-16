@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.constants import OLLAMA_KEEP_ALIVE_FOREVER
-from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme
+from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme, SummaryStyle
 from app.domain.models import GenerationOptions
 
 KeepAlive = Literal["1m", "5m", "30m", "always"]
@@ -63,6 +63,8 @@ class DocumentSettings(BaseModel):
     threshold: float = Field(default=0.45, ge=0.2, le=0.8)
     # How many passages of the file the model reads per question.
     top_k: int = Field(default=5, ge=3, le=10)
+    # How "Summarize" writes the summary ("Key points" always uses bullets).
+    summary_style: SummaryStyle = SummaryStyle.DETAILED
     # Tokens per chunk. A change applies to files uploaded afterwards.
     chunk_size: ChunkSize = 800
 

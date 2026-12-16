@@ -214,3 +214,14 @@ article.message-flash {
     translate: 0 -4px;
   }
 }
+
+/* A closed window's layers never take clicks. Saas UI removes them when their fade-out ends;
+   if that end is missed (e.g. animations paused in a background window), an invisible layer
+   would otherwise cover the whole app. */
+[data-scope="dialog"]:is(
+    [data-part="backdrop"],
+    [data-part="positioner"],
+    [data-part="content"]
+  )[data-state="closed"] {
+  pointer-events: none;
+}

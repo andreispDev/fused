@@ -20,6 +20,7 @@ function LockOff() {
   return (
     <div className="flex flex-col gap-4">
       <Intro on={false} />
+      <NotEncrypted />
       <PinField label="New PIN (4 to 12 digits)" value={pin} onChange={setPin} />
       <PinField label="Type it again" value={again} onChange={setAgain} />
       {mismatch && <p className="text-sm text-danger">The two PINs are not the same.</p>}
@@ -44,6 +45,7 @@ function LockOn() {
   return (
     <div className="flex flex-col gap-6">
       <Intro on />
+      <NotEncrypted />
       <Button variant="secondary" className="self-start" onClick={() => lockNow.mutate()}>
         <LockKeyhole className="size-4" aria-hidden="true" />
         Lock now
@@ -92,10 +94,18 @@ function Intro({ on }: { on: boolean }) {
       <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <p>
         {on
-          ? "The lock is on. The app asks for your PIN when it starts, and again after 15 minutes without use."
-          : "Ask for a PIN when the app opens. Keep your PIN safe: there is no way to recover it."}
+          ? "The lock is on. Your chat titles and messages are encrypted on this computer, and the app asks for your PIN when it starts and after 15 minutes without use."
+          : "Ask for a PIN when the app opens, and encrypt your chat titles and messages with it. If you forget the PIN, the chats can't be opened: only deleted."}
       </p>
     </div>
+  );
+}
+
+function NotEncrypted() {
+  return (
+    <p className="text-xs leading-relaxed text-fg-subtle">
+      Not encrypted: imported files and their search index, folder names, and settings.
+    </p>
   );
 }
 

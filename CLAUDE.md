@@ -239,6 +239,7 @@ DATA_DIR=./data
 MAX_UPLOAD_MB=25
 LOG_LEVEL=INFO
 CORS_ORIGINS=http://localhost:5173
+ALLOWED_HOSTS=localhost,127.0.0.1         # other Host headers are refused (DNS rebinding)
 ```
 
 ---

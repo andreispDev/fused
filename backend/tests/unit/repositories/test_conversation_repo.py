@@ -8,6 +8,7 @@ from app.domain.enums import ChatMode, MessageRole
 from app.domain.models import Conversation, Message
 from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.message_repo import SqlMessageRepository
+from tests.fakes.fake_cipher import PlainCipher
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -29,7 +30,7 @@ def message(conversation_id: str, minutes: int, content: str) -> Message:
 
 
 def test_lists_most_recently_used_first(sessions: SessionFactory) -> None:
-    repo = SqlConversationRepository(sessions)
+    repo = SqlConversationRepository(sessions, PlainCipher())
     repo.save(conversation("old", 1))
     repo.save(conversation("new", 2))
     repo.save(replace(conversation("old", 1), updated_at=T0 + timedelta(minutes=5)))
@@ -38,7 +39,7 @@ def test_lists_most_recently_used_first(sessions: SessionFactory) -> None:
 
 
 def test_dates_come_back_in_utc(sessions: SessionFactory) -> None:
-    repo = SqlConversationRepository(sessions)
+    repo = SqlConversationRepository(sessions, PlainCipher())
     repo.save(conversation("a", 1))
 
     loaded = repo.get("a")
@@ -48,8 +49,8 @@ def test_dates_come_back_in_utc(sessions: SessionFactory) -> None:
 
 
 def test_recent_returns_the_last_n_messages_oldest_first(sessions: SessionFactory) -> None:
-    SqlConversationRepository(sessions).save(conversation("a", 0))
-    messages = SqlMessageRepository(sessions)
+    SqlConversationRepository(sessions, PlainCipher()).save(conversation("a", 0))
+    messages = SqlMessageRepository(sessions, PlainCipher())
     for minute, text in enumerate(["one", "two", "three"], start=1):
         messages.save(message("a", minute, text))
 
@@ -57,7 +58,9 @@ def test_recent_returns_the_last_n_messages_oldest_first(sessions: SessionFactor
 
 
 def test_deleting_a_conversation_deletes_its_messages(sessions: SessionFactory) -> None:
-    conversations, messages = SqlConversationRepository(sessions), SqlMessageRepository(sessions)
+    conversations, messages = SqlConversationRepository(
+        sessions, PlainCipher()
+    ), SqlMessageRepository(sessions, PlainCipher())
     conversations.save(conversation("a", 0))
     messages.save(message("a", 1, "hi"))
 

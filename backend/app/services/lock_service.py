@@ -1,26 +1,33 @@
-"""The PIN lock: turn it on or off, unlock, lock, change the PIN, slow down guessing."""
+"""The PIN lock: on/off (encrypting chats), unlock, lock, change PIN, reset, slow guessing."""
 
 from collections.abc import Callable
 from time import monotonic
 
 from app.core.constants import AUTO_LOCK_SECONDS, MAX_PIN_ATTEMPTS, PIN_LOCKOUT_SECONDS
 from app.core.errors import LockStateConflict, TooManyPinAttempts, WrongPin
-from app.domain.interfaces import Crypto, LockStore
+from app.domain.interfaces import Crypto, LockStore, ProtectedData
 from app.domain.security import WrappedKey
 from app.schemas.lock import LockStatusOut
 from app.services.vault import Vault
 
 
 class LockService:
-    """While the lock is on, the app is usable only with the data key in the vault."""
+    """While the lock is on, chats are encrypted and readable only with the key in the vault."""
 
     def __init__(
-        self, store: LockStore, crypto: Crypto, vault: Vault, clock: Callable[[], float] = monotonic
+        self,
+        store: LockStore,
+        crypto: Crypto,
+        vault: Vault,
+        data: ProtectedData,
+        clock: Callable[[], float] = monotonic,
     ) -> None:
         self._store = store
         self._crypto = crypto
         self._vault = vault
+        self._data = data
         self._clock = clock
+        vault.require_encryption(store.get() is not None)
         self._last_activity = clock()
         self._failures = 0
         self._blocked_until = 0.0
@@ -40,12 +47,14 @@ class LockService:
         self._last_activity = self._clock()
 
     def enable(self, pin: str) -> None:
-        """Turn the lock on with a new data key; the app stays unlocked."""
+        """Turn the lock on with a new data key and encrypt every chat; stays unlocked."""
         if self._store.get() is not None:
             raise LockStateConflict("The lock is already on.")
         key = self._crypto.new_key()
-        self._store.save(self._crypto.wrap_key(key, pin))
+        self._store.save(self._crypto.wrap_key(key, pin))  # first, so the key is never lost
         self._vault.open_with(key)
+        self._vault.require_encryption(True)
+        self._data.reseal()
         self.touch()
 
     def unlock(self, pin: str) -> None:
@@ -62,10 +71,22 @@ class LockService:
         self._store.save(self._crypto.wrap_key(self._key_for(old_pin), new_pin))
 
     def disable(self, pin: str) -> None:
-        """Turn the lock off (the PIN is needed)."""
-        self._key_for(pin)
+        """Turn the lock off and decrypt every chat (the PIN is needed)."""
+        self._vault.open_with(self._key_for(pin))
+        self._vault.require_encryption(False)
+        self._data.reseal()
         self._store.clear()
         self._vault.close()
+
+    async def reset(self) -> None:
+        """Forgot the PIN: delete every chat (it can't be decrypted) and turn the lock off."""
+        self._wrapped()  # LockStateConflict if the lock is off
+        self._vault.close()
+        self._vault.forget_unreadable()
+        self._vault.require_encryption(False)
+        await self._data.wipe()
+        self._store.clear()
+        self._failures, self._blocked_until = 0, 0.0
 
     def _key_for(self, pin: str) -> bytes:
         """The data key if the PIN is right; WrongPin or TooManyPinAttempts otherwise."""

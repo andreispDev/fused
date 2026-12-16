@@ -150,6 +150,16 @@ class AppLocked(AppError):
         super().__init__("The app is locked. Enter your PIN to unlock it.")
 
 
+class DecryptionFailed(AppError):
+    """Stored data didn't decrypt: the key is wrong or the data was changed."""
+
+    status_code = 500
+    code = "decryption_failed"
+
+    def __init__(self) -> None:
+        super().__init__("Some saved data couldn't be decrypted. It may be damaged.")
+
+
 class WrongPin(AppError):
     """The PIN doesn't match."""
 

@@ -37,12 +37,13 @@ def make_sessions() -> SessionFactory:
     return make_session_factory(engine)
 
 
-def make_test_container(
+def make_test_container(  # noqa: PLR0913  (one optional fake per provider)
     data_dir: Path | None = None,
     llm: FakeLLM | None = None,
     ollama_up: bool = True,
     embedder: FakeEmbedder | None = None,
     store: FakeVectorStore | None = None,
+    sessions: SessionFactory | None = None,
 ) -> Container:
     """Real services, repositories and parsers; fake providers; uploads in a temp folder."""
     fake_llm = llm or FakeLLM()
@@ -60,7 +61,7 @@ def make_test_container(
         crypto=AesGcmCrypto(),
     )
     cfg = EnvConfig(data_dir=data_dir or Path(tempfile.mkdtemp()), max_upload_mb=1)
-    return wire_services(make_sessions(), providers, cfg)
+    return wire_services(sessions or make_sessions(), providers, cfg)
 
 
 @pytest.fixture
@@ -86,8 +87,9 @@ def make_client(app: FastAPI, tmp_path: Path) -> Callable[..., TestClient]:
         ollama_up: bool = True,
         embedder: FakeEmbedder | None = None,
         store: FakeVectorStore | None = None,
+        sessions: SessionFactory | None = None,
     ) -> TestClient:
-        container = make_test_container(tmp_path, llm, ollama_up, embedder, store)
+        container = make_test_container(tmp_path, llm, ollama_up, embedder, store, sessions)
         app.dependency_overrides[get_container] = lambda: container
         return TestClient(app, base_url=LOCAL_URL)
 

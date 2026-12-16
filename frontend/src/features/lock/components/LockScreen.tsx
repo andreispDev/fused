@@ -1,6 +1,7 @@
 import { LockKeyhole } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../../shared/components/Button";
+import { ConfirmDialog } from "../../../shared/components/ConfirmDialog";
 import { useLockActions } from "../hooks/useLock";
 import { isValidPin } from "../lib/pin";
 import { PinField } from "./PinField";
@@ -8,7 +9,8 @@ import { PinField } from "./PinField";
 /** Shown instead of the app while it's locked. */
 export function LockScreen() {
   const [pin, setPin] = useState("");
-  const { unlock } = useLockActions();
+  const [isResetting, setIsResetting] = useState(false);
+  const { unlock, reset } = useLockActions();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (isValidPin(pin)) unlock.mutate(pin, { onError: () => setPin("") });
@@ -37,7 +39,31 @@ export function LockScreen() {
         >
           {unlock.isPending ? "Unlocking…" : "Unlock"}
         </Button>
+        <button
+          type="button"
+          onClick={() => setIsResetting(true)}
+          className="self-center text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          Forgot your PIN?
+        </button>
+        {reset.error && (
+          <p role="alert" className="text-sm text-danger">
+            {reset.error.message}
+          </p>
+        )}
       </form>
+      <ConfirmDialog
+        title="Reset the lock?"
+        message="Your chats are encrypted with your PIN, so without it nobody can open them, not even this app. Resetting deletes every chat and turns the lock off. Your settings, folders and models stay."
+        confirmLabel="Delete chats and reset"
+        isOpen={isResetting}
+        isPending={reset.isPending}
+        onCancel={() => setIsResetting(false)}
+        onConfirm={() => {
+          reset.mutate();
+          setIsResetting(false);
+        }}
+      />
     </main>
   );
 }

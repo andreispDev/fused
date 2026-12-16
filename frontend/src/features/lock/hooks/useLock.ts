@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { changePin, disableLock, enableLock, getLockStatus, lockNow, unlock } from "../api";
+import {
+  changePin,
+  disableLock,
+  enableLock,
+  getLockStatus,
+  lockNow,
+  resetLock,
+  unlock,
+} from "../api";
 import { lockKeys } from "../queryKeys";
 
 const STATUS_REFRESH_MS = 60_000; // notices the backend's idle auto-lock within a minute
@@ -27,5 +35,6 @@ export function useLockActions() {
         changePin(oldPin, newPin),
     }),
     disable: useMutation({ mutationFn: disableLock, onSuccess: refreshStatus }),
+    reset: useMutation({ mutationFn: resetLock, onSuccess: refreshAll }),
   };
 }

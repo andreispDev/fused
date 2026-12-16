@@ -21,3 +21,6 @@ export const changePin = (oldPin: string, newPin: string) =>
 
 /** POST /api/lock/disable */
 export const disableLock = (pin: string) => postNoContent("/lock/disable", { pin });
+
+/** POST /api/lock/reset: forgot the PIN; deletes every chat and turns the lock off. */
+export const resetLock = () => postNoContent("/lock/reset", {});

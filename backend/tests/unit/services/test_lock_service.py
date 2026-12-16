@@ -21,9 +21,22 @@ class MemoryLockStore:
         self.wrapped = None
 
 
+class NoChatData:
+    """Nothing to re-encrypt or wipe."""
+
+    def reseal(self) -> None:
+        return None
+
+    async def wipe(self) -> None:
+        return None
+
+
 def test_auto_locks_after_idle_time() -> None:
     now = [0.0]
-    service = LockService(MemoryLockStore(), AesGcmCrypto(), Vault(), clock=lambda: now[0])
+    crypto = AesGcmCrypto()
+    service = LockService(
+        MemoryLockStore(), crypto, Vault(crypto), NoChatData(), clock=lambda: now[0]
+    )
     service.enable("2468")
 
     now[0] = AUTO_LOCK_SECONDS - 1

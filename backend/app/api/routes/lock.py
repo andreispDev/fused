@@ -52,3 +52,10 @@ def disable_lock(body: PinIn, service: Service) -> Response:
     """Turn the lock off (the PIN is needed)."""
     service.disable(body.pin)
     return Response(status_code=NO_CONTENT)
+
+
+@router.post("/reset", status_code=NO_CONTENT)
+async def reset_lock(service: Service) -> Response:
+    """Forgot the PIN: delete every chat and turn the lock off."""
+    await service.reset()
+    return Response(status_code=NO_CONTENT)

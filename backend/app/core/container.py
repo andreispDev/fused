@@ -54,6 +54,7 @@ from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
 from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
+from app.services.chat_data import ChatData
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
 from app.services.conversation_service import ConversationService
@@ -132,7 +133,9 @@ def _parser_registry() -> ParserRegistry:
 
 def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig) -> Container:
     """Inject repositories and providers into services."""
-    conversations, messages = SqlConversationRepository(sessions), SqlMessageRepository(sessions)
+    vault = Vault(providers.crypto)  # encrypts chat text while the PIN lock is on
+    conversations = SqlConversationRepository(sessions, vault)
+    messages = SqlMessageRepository(sessions, vault)
     settings = SettingsService(SqlSettingsRepository(sessions))
     uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
     files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
@@ -152,9 +155,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ),
         ConversationTitler(providers.llm, prompts),
     )
+    conversation_service = ConversationService(conversations, messages, files, folders)
+    chat_data = ChatData((conversations, messages), conversation_service)
     return Container(
         health=HealthService(providers.ollama_probe),
-        conversations=ConversationService(conversations, messages, files, folders),
+        conversations=conversation_service,
         folders=folders,
         chat=chat,
         settings=settings,
@@ -173,7 +178,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
             SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
         ),
         system=SystemStatusService(providers.system, providers.runtime, providers.ollama_probe),
-        lock=LockService(SqlLockStore(sessions), providers.crypto, Vault()),
+        lock=LockService(SqlLockStore(sessions), providers.crypto, vault, chat_data),
     )
 
 

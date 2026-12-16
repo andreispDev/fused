@@ -16,6 +16,7 @@ from app.core.constants import (
     SCRYPT_P,
     SCRYPT_R,
 )
+from app.core.errors import DecryptionFailed
 from app.domain.security import WrappedKey
 
 
@@ -69,5 +70,8 @@ class AesGcmCrypto:
         return _b64(_seal(key, text.encode()))
 
     def decrypt(self, key: bytes, token: str) -> str:
-        """The reverse of encrypt. InvalidTag if the key is wrong or the data was changed."""
-        return _unseal(key, _unb64(token)).decode()
+        """The reverse of encrypt. DecryptionFailed if the key is wrong or the data was changed."""
+        try:
+            return _unseal(key, _unb64(token)).decode()
+        except (InvalidTag, ValueError) as exc:
+            raise DecryptionFailed() from exc

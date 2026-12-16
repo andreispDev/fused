@@ -211,3 +211,25 @@ class LockStore(Protocol):
     def save(self, wrapped: WrappedKey) -> None: ...
 
     def clear(self) -> None: ...
+
+
+class Cipher(Protocol):
+    """Encrypts chat text on the way into the database and decrypts it on the way out."""
+
+    def seal(self, text: str) -> str: ...
+
+    def open(self, text: str) -> str: ...
+
+
+class Resealable(Protocol):
+    """Stored text that can be rewritten with the cipher's current state (on/off)."""
+
+    def reseal_all(self) -> int: ...
+
+
+class ProtectedData(Protocol):
+    """All data the PIN lock protects: re-encrypt it (lock on/off) or wipe it (forgot PIN)."""
+
+    def reseal(self) -> None: ...
+
+    async def wipe(self) -> None: ...

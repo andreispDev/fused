@@ -143,3 +143,5 @@ SCRYPT_MAX_MEMORY = 64 * 1024 * 1024
 KEY_BYTES = 32  # AES-256
 SALT_BYTES = 16
 NONCE_BYTES = 12  # the AES-GCM standard
+ENCRYPTED_PREFIX = "enc:v1:"  # marks an encrypted value, so plain older rows still read
+UNREADABLE_PLACEHOLDER = "(encrypted)"  # shown for data that can't be decrypted any more

@@ -91,6 +91,7 @@ GRAMMAR_MIN_CONFIDENCE = 0.4
 GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh", "ko")
 GRAMMAR_TEMPERATURE = 0.0
 GRAMMAR_CACHE_SIZE = 200
+DATE_EXAMPLE_YEAR = 2020  # the worked "how long ago" example in the General prompt
 REWRITE_MAX_CHARS = 1500  # rewrites are for a message, not a whole document
 REWRITE_TEMPERATURE = 0.4  # a little freedom, so the three versions really differ
 REWRITE_MAX_TOKENS = 900

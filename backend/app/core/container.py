@@ -2,6 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
+from datetime import date
 from functools import lru_cache
 from typing import Annotated
 
@@ -122,7 +123,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         settings,
         AnswerRouter(
             files,
-            GeneralAnswerer(providers.llm, prompts),
+            GeneralAnswerer(providers.llm, prompts, date.today),
             DocumentAnswerer(providers.embedder, providers.store, providers.llm, prompts),
             SummaryService(providers.store, providers.llm, prompts),
         ),

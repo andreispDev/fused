@@ -1,6 +1,8 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
-from app.core.constants import FOLLOW_UP_SOURCE_MAX_CHARS, TITLE_SOURCE_MAX_CHARS
+from datetime import date
+
+from app.core.constants import DATE_EXAMPLE_YEAR, FOLLOW_UP_SOURCE_MAX_CHARS, TITLE_SOURCE_MAX_CHARS
 from app.domain.enums import AnswerFormat, ChatMode, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
@@ -34,7 +36,7 @@ from app.prompts.document import (
     PASSAGE_SEPARATOR,
 )
 from app.prompts.follow_ups import FOLLOW_UPS_SCOPE, FOLLOW_UPS_SYSTEM, FOLLOW_UPS_USER
-from app.prompts.general import GENERAL_INTRO
+from app.prompts.general import DATE_NOTE, FRESHNESS_NOTE, GENERAL_INTRO
 from app.prompts.grammar import (
     GRAMMAR_SYSTEM,
     GRAMMAR_USER,
@@ -107,10 +109,27 @@ class PromptBuilder:
         return "\n\n".join(self._section(*section, learning.emoji_headers) for section in sections)
 
     def general(
-        self, history: list[ChatTurn], learning: LearningSettings, *, simpler: bool = False
+        self,
+        history: list[ChatTurn],
+        learning: LearningSettings,
+        today: date,
+        *,
+        simpler: bool = False,
+        changing_facts: bool = False,
     ) -> list[ChatTurn]:
-        """Messages for a General-mode answer: system prompt, then the recent history."""
+        """Messages for a General-mode answer: system prompt with today's date, then history.
+
+        changing_facts: the question is about news, prices, office holders, latest versions...
+        """
         prompt = self.system(ChatMode.GENERAL, learning, simpler=simpler)
+        # Last, so the long teaching style before it stays the same and Ollama can reuse it.
+        prompt += DATE_NOTE.format(
+            today=today.strftime("%A, %B %d, %Y"),
+            year=today.year,
+            since_2020=today.year - DATE_EXAMPLE_YEAR,
+        )
+        if changing_facts:
+            prompt += FRESHNESS_NOTE
         return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
 
     def document(

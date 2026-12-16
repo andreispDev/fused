@@ -158,3 +158,16 @@ async def test_chat_format_choice_overrides_settings() -> None:
     [system, *_] = llm.stream_calls[0][0]
     assert "normal chat message" in system.content
     assert "Quick Answer" not in system.content
+
+
+async def test_only_questions_about_changing_facts_get_the_outdated_warning() -> None:
+    llm = FakeLLM()
+    container = make_test_container(llm=llm)
+    chat = container.conversations.create("x")
+
+    await collect(await container.chat.reply(ask(chat.id, "What is the latest iPhone?")))
+    await collect(await container.chat.reply(ask(chat.id, "What is photosynthesis?")))
+
+    [latest, timeless] = [call[0][0].content for call in llm.stream_calls]
+    assert "may have changed" in latest and "TODAY'S DATE" in latest
+    assert "may have changed" not in timeless and "TODAY'S DATE" in timeless

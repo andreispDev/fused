@@ -1,5 +1,7 @@
 """PromptBuilder fills the teaching style from settings."""
 
+from datetime import date
+
 from app.core.constants import NOT_IN_DOCUMENT
 from app.domain.enums import (
     AnswerFormat,
@@ -64,10 +66,23 @@ def test_custom_theme_uses_the_users_text_and_falls_back_when_empty() -> None:
 def test_general_messages_start_with_the_system_prompt_then_history() -> None:
     history = [ChatTurn(MessageRole.USER, "What is an API?")]
 
-    messages = PromptBuilder().general(history, LearningSettings())
+    messages = PromptBuilder().general(history, LearningSettings(), date(2026, 12, 16))
 
     assert messages[0].role == MessageRole.SYSTEM
     assert messages[1:] == history
+
+
+def test_general_prompt_always_has_the_date_and_warns_only_about_changing_facts() -> None:
+    history = [ChatTurn(MessageRole.USER, "What is the latest iPhone?")]
+    today = date(2026, 12, 16)
+
+    [plain, _] = PromptBuilder().general(history, LearningSettings(), today)
+    [changing, _] = PromptBuilder().general(history, LearningSettings(), today, changing_facts=True)
+
+    assert "Wednesday, December 16, 2026" in plain.content
+    assert "may have changed" not in plain.content
+    assert "may have changed" in changing.content
+    assert "{" not in changing.content
 
 
 def passage(page: int, text: str, score: float = 0.8) -> ScoredChunk:

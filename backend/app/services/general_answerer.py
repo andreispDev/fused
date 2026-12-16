@@ -1,24 +1,36 @@
 """Answers from the model's own knowledge, in the teaching style."""
 
+from collections.abc import Callable
+from datetime import date
+
 from app.domain.enums import ChatMode
 from app.domain.interfaces import LLM
 from app.domain.models import ChatTurn
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer
+from app.services.freshness import asks_about_changing_facts
 
 
 class GeneralAnswerer:
     """General mode: system prompt + recent history -> streamed answer."""
 
-    def __init__(self, llm: LLM, prompts: PromptBuilder) -> None:
+    def __init__(self, llm: LLM, prompts: PromptBuilder, today: Callable[[], date]) -> None:
         self._llm = llm
         self._prompts = prompts
+        self._today = today  # injected, so tests can fix the date
 
     def answer(
         self, history: list[ChatTurn], settings: UserSettings, *, simpler: bool = False
     ) -> Answer:
         """Stream the answer to the last user turn in `history`."""
-        messages = self._prompts.general(history, settings.learning, simpler=simpler)
+        question = history[-1].content if history else ""
+        messages = self._prompts.general(
+            history,
+            settings.learning,
+            self._today(),
+            simpler=simpler,
+            changing_facts=asks_about_changing_facts(question),
+        )
         options = settings.model.generation_options(settings.model.general_temperature)
         return Answer(self._llm.stream(messages, options), ChatMode.GENERAL)

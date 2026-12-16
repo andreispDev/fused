@@ -1,4 +1,4 @@
-﻿"""Document mode prompts: answer ONLY from the file's passages (CLAUDE.md hard rules 2 and 5)."""
+"""Document mode prompts: answer ONLY from the file's passages (CLAUDE.md hard rules 2 and 5)."""
 
 from app.core.constants import NOT_IN_DOCUMENT
 
@@ -18,7 +18,7 @@ STRICT RULES (more important than anything else):
 # Replaces "Real-Life Scenario": an analogy is the one part that is not from the document.
 DOCUMENT_SCENARIO_HEADING = "Analogy (not from the document)"
 DOCUMENT_SCENARIO_RULE = """
-Write this exact heading line: ## 🏀 Analogy (not from the document)
+Use exactly this heading.
 This section is ONLY an analogy to make the document's facts easier to picture.
 It must not add any new facts, numbers or claims. Do not cite pages in it."""
 

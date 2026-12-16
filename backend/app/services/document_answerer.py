@@ -1,4 +1,4 @@
-﻿"""Document mode: answers a question using only the passages of one file."""
+"""Document mode: answers a question using only the passages of one file."""
 
 from app.core.constants import NOT_IN_DOCUMENT
 from app.domain.enums import ChatMode
@@ -18,12 +18,14 @@ class DocumentAnswerer:
         self._llm = llm
         self._prompts = prompts
 
-    async def answer(self, question: str, file_id: str, settings: UserSettings) -> Answer:
+    async def answer(
+        self, question: str, file_id: str, settings: UserSettings, *, simpler: bool = False
+    ) -> Answer:
         """The grounded answer, or the fixed refusal if nothing in the file is relevant."""
         passages = await self._retrieve(question, file_id, settings.document.top_k)
         if not self._is_relevant(passages, settings.document.threshold):
             return Answer.fixed(NOT_IN_DOCUMENT, ChatMode.DOCUMENT)  # the LLM is never called
-        messages = self._prompts.document(question, passages, settings.learning)
+        messages = self._prompts.document(question, passages, settings, simpler=simpler)
         options = settings.model.generation_options(settings.model.doc_temperature)
         return Answer(self._llm.stream(messages, options), ChatMode.DOCUMENT, passages)
 

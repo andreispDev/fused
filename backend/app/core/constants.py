@@ -86,6 +86,8 @@ GRAMMAR_MIN_CONFIDENCE = 0.4
 GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh", "ko")
 GRAMMAR_TEMPERATURE = 0.0
 GRAMMAR_CACHE_SIZE = 200
+MAX_DICTIONARY_WORDS = 200
+MAX_DICTIONARY_WORD_CHARS = 40
 # A suggestion's "original" that isn't found exactly is matched approximately (difflib ratio).
 GRAMMAR_MATCH_MIN_RATIO = 0.6
 # Shown for a change the model made in "corrected" but didn't explain in its issues.

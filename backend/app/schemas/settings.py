@@ -1,18 +1,24 @@
-"""User settings with defaults (PROJECT_PLAN.md section 5b). The single source of defaults.
+"""User settings with defaults (PROJECT_PLAN.md section 5b). The single source of defaults."""
 
-Phase 1 holds the groups that chat needs; later phases add groups here.
-"""
-
-from typing import Literal
+from dataclasses import replace
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.constants import OLLAMA_KEEP_ALIVE_FOREVER
+from app.core.constants import (
+    EMBEDDING_MODEL,
+    MAX_DICTIONARY_WORD_CHARS,
+    MAX_DICTIONARY_WORDS,
+    OLLAMA_KEEP_ALIVE_FOREVER,
+)
 from app.domain.enums import (
+    AnswerLanguage,
     AnswerLength,
     EnglishVariant,
     ExplanationLevel,
+    GrammarCheckMode,
     GrammarStrictness,
+    GrammarTone,
     ScenarioTheme,
     SummaryStyle,
 )
@@ -21,6 +27,8 @@ from app.domain.models import GenerationOptions
 KeepAlive = Literal["1m", "5m", "30m", "always"]
 ContextWindow = Literal[2048, 4096, 8192, 16384]
 ChunkSize = Literal[500, 800, 1200]
+AutoDeleteDays = Literal[0, 1, 7, 30]  # 0 = never
+DictionaryWord = Annotated[str, Field(min_length=1, max_length=MAX_DICTIONARY_WORD_CHARS)]
 
 
 class LearningSettings(BaseModel):
@@ -32,7 +40,14 @@ class LearningSettings(BaseModel):
     theme: ScenarioTheme = ScenarioTheme.AUTO
     custom_theme: str = Field(default="", max_length=80)
     length: AnswerLength = AnswerLength.MEDIUM
+    always_scenario: bool = True
+    outline: bool = True
     quiz: bool = True
+    glossary: bool = False
+    answer_language: AnswerLanguage = AnswerLanguage.AUTO
+    follow_ups: bool = True
+    explain_simpler: bool = True
+    emoji_headers: bool = True
 
 
 class ModelSettings(BaseModel):
@@ -41,6 +56,9 @@ class ModelSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     chat_model: str = Field(default="qwen3:4b-instruct", min_length=1)
+    grammar_model: str = ""  # empty = the chat model (one model in memory is faster)
+    # Changing it re-indexes every file: vectors of different models can't be compared.
+    embedding_model: str = Field(default=EMBEDDING_MODEL, min_length=1)
     general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
     # Low: in Document mode the model should copy facts from the file, not get creative.
     doc_temperature: float = Field(default=0.1, ge=0.0, le=1.0)
@@ -48,12 +66,21 @@ class ModelSettings(BaseModel):
     num_ctx: ContextWindow = 8192
     # Long enough that the model is still loaded between questions (reloading takes seconds).
     keep_alive: KeepAlive = "30m"
+    stream: bool = True  # off: the answer appears all at once when it is done
 
     def generation_options(self, temperature: float) -> GenerationOptions:
         """Options for one LLM call with this model."""
+        return self._options(self.chat_model, temperature)
+
+    def grammar_options(self, temperature: float) -> GenerationOptions:
+        """Options for a grammar check (JSON reply, grammar model)."""
+        options = self._options(self.grammar_model or self.chat_model, temperature)
+        return replace(options, json_mode=True)
+
+    def _options(self, model: str, temperature: float) -> GenerationOptions:
         keep_alive = OLLAMA_KEEP_ALIVE_FOREVER if self.keep_alive == "always" else self.keep_alive
         return GenerationOptions(
-            model=self.chat_model,
+            model=model,
             temperature=temperature,
             num_ctx=self.num_ctx,
             keep_alive=keep_alive,
@@ -72,8 +99,12 @@ class DocumentSettings(BaseModel):
     top_k: int = Field(default=5, ge=3, le=10)
     # How "Summarize" writes the summary ("Key points" always uses bullets).
     summary_style: SummaryStyle = SummaryStyle.DETAILED
-    # Tokens per chunk. A change applies to files uploaded afterwards.
+    # Tokens per chunk. Changing it re-indexes every file.
     chunk_size: ChunkSize = 800
+    show_sources: bool = True
+    # The analogy section of document answers (always labeled "not from the document").
+    analogies: bool = True
+    auto_delete_days: AutoDeleteDays = 0
 
 
 class GrammarSettings(BaseModel):
@@ -86,6 +117,27 @@ class GrammarSettings(BaseModel):
     delay_ms: int = Field(default=600, ge=300, le=1500)
     strictness: GrammarStrictness = GrammarStrictness.BASIC
     english_variant: EnglishVariant = EnglishVariant.US
+    check_mode: GrammarCheckMode = GrammarCheckMode.TYPING
+    tone: GrammarTone = GrammarTone.OFF
+    explain: bool = True  # a one-line "why" for each fix
+    check_answers: bool = False  # a "Check grammar" button on AI answers
+    # Names, slang and other words the checker must leave alone.
+    dictionary: list[DictionaryWord] = Field(default_factory=list, max_length=MAX_DICTIONARY_WORDS)
+
+
+FontSize = Literal["small", "medium", "large", "xlarge"]
+
+
+class AppearanceSettings(BaseModel):
+    """How the app looks and reads (the light/dark theme is kept by the browser)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    font_size: FontSize = "medium"
+    reading_font: Literal["default", "dyslexic"] = "default"
+    line_spacing: Literal["normal", "relaxed"] = "relaxed"
+    grammar_pane: Literal["right", "bottom", "hidden"] = "right"
+    read_aloud: bool = False
 
 
 class UserSettings(BaseModel):
@@ -97,3 +149,4 @@ class UserSettings(BaseModel):
     model: ModelSettings = Field(default_factory=ModelSettings)
     document: DocumentSettings = Field(default_factory=DocumentSettings)
     grammar: GrammarSettings = Field(default_factory=GrammarSettings)
+    appearance: AppearanceSettings = Field(default_factory=AppearanceSettings)

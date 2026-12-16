@@ -1,11 +1,18 @@
 """PromptBuilder fills the teaching style from settings."""
 
 from app.core.constants import NOT_IN_DOCUMENT
-from app.domain.enums import ChatMode, ExplanationLevel, MessageRole, ScenarioTheme, SummaryStyle
+from app.domain.enums import (
+    AnswerLanguage,
+    ChatMode,
+    ExplanationLevel,
+    MessageRole,
+    ScenarioTheme,
+    SummaryStyle,
+)
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.builder import PromptBuilder
 from app.prompts.summary import STYLE_TEXT
-from app.schemas.settings import LearningSettings
+from app.schemas.settings import DocumentSettings, LearningSettings, UserSettings
 
 SECTIONS = [
     "Quick Answer",
@@ -79,7 +86,7 @@ def test_document_prompt_is_strict_and_labels_the_analogy() -> None:
 def test_document_messages_hold_page_labeled_passages_and_the_question_only() -> None:
     passages = [passage(3, "Chlorophyll absorbs light."), passage(7, "Plants release oxygen.")]
 
-    messages = PromptBuilder().document("What does chlorophyll do?", passages, LearningSettings())
+    messages = PromptBuilder().document("What does chlorophyll do?", passages, UserSettings())
 
     assert [m.role for m in messages] == [MessageRole.SYSTEM, MessageRole.USER]
     user = messages[1].content
@@ -102,3 +109,38 @@ def test_summary_prompts_are_grounded_and_keep_page_tags() -> None:
     assert "[p. 3]\nIt is long." in notes.content
     assert "note A" in summary.content and "note B" in summary.content
     assert STYLE_TEXT[SummaryStyle.SHORT] in summary.content
+
+
+def test_section_switches_add_and_remove_sections() -> None:
+    builder = PromptBuilder()
+    plain = builder.system(ChatMode.GENERAL, LearningSettings(outline=False, glossary=True))
+
+    assert "Outline" not in plain
+    assert "## 📖 Key Terms" in plain
+    no_emoji = builder.system(ChatMode.GENERAL, LearningSettings(emoji_headers=False))
+    assert "## Quick Answer" in no_emoji
+    assert "🧭" not in no_emoji
+
+
+def test_scenario_can_be_optional_and_document_analogies_can_be_off() -> None:
+    builder = PromptBuilder()
+    optional = builder.system(ChatMode.GENERAL, LearningSettings(always_scenario=False))
+    assert "only if an analogy really helps" in optional
+
+    settings = UserSettings(document=DocumentSettings(analogies=False))
+    [system, _] = builder.document("Q?", [passage(1, "A.")], settings)
+    assert "Analogy" not in system.content
+
+
+def test_answer_language_and_explain_simpler_are_in_the_prompt() -> None:
+    learning = LearningSettings(answer_language=AnswerLanguage.TAGLISH)
+    prompt = PromptBuilder().system(ChatMode.GENERAL, learning, simpler=True)
+
+    assert "Taglish" in prompt
+    assert "different analogy" in prompt
+
+
+def test_explain_simpler_lowers_the_level_one_step() -> None:
+    assert ExplanationLevel.EXPERT.simpler() == ExplanationLevel.STANDARD
+    assert ExplanationLevel.STANDARD.simpler() == ExplanationLevel.SIMPLE
+    assert ExplanationLevel.SIMPLE.simpler() == ExplanationLevel.SIMPLE

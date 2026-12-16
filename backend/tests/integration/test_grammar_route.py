@@ -32,4 +32,9 @@ def test_grammar_settings_have_defaults(make_client: ClientFactory) -> None:
         "delay_ms": 600,
         "strictness": "basic",
         "english_variant": "us",
+        "check_mode": "typing",
+        "tone": "off",
+        "explain": True,
+        "check_answers": False,
+        "dictionary": [],
     }

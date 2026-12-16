@@ -35,6 +35,14 @@ class ExplanationLevel(StrEnum):
     STANDARD = "standard"
     EXPERT = "expert"
 
+    def simpler(self) -> "ExplanationLevel":
+        """The next easier level, for "Explain simpler"."""
+        return ExplanationLevel(_SIMPLER[self.value])
+
+
+# One step down for "Explain simpler" (the simplest level stays where it is).
+_SIMPLER = {"expert": "standard", "standard": "simple", "simple": "simple"}
+
 
 class AnswerLength(StrEnum):
     """How long explanations are."""
@@ -95,3 +103,29 @@ class EnglishVariant(StrEnum):
     US = "us"
     UK = "uk"
     PH = "ph"
+
+
+class AnswerLanguage(StrEnum):
+    """Which language answers are written in."""
+
+    AUTO = "auto"  # the same language as the question
+    ENGLISH = "english"
+    FILIPINO = "filipino"
+    TAGLISH = "taglish"
+
+
+class GrammarTone(StrEnum):
+    """An optional tone the grammar pane nudges the text towards."""
+
+    OFF = "off"
+    FORMAL = "formal"
+    CASUAL = "casual"
+    FRIENDLY = "friendly"
+
+
+class GrammarCheckMode(StrEnum):
+    """When the grammar pane checks the text."""
+
+    TYPING = "typing"  # after a pause in typing
+    BUTTON = "button"  # when the user presses "Check"
+    BEFORE_SEND = "before_send"  # the first Enter checks, the second sends

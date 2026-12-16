@@ -1,44 +1,68 @@
 """The shared teaching style, injected into every answer prompt (PROJECT_PLAN.md section 5).
 
-A new level, theme or length is one new dictionary entry, not a new `if`.
+PromptBuilder puts the sections together from the user's settings. A new level, theme, length
+or language is one new dictionary entry, not a new `if`.
 """
 
-from app.domain.enums import AnswerLength, ExplanationLevel, ScenarioTheme
+from app.domain.enums import AnswerLanguage, AnswerLength, ExplanationLevel, ScenarioTheme
 
 SCENARIO_HEADING = "Real-Life Scenario"
 
-ANSWER_STYLE = """HOW TO ANSWER (always follow this):
+STYLE_INTRO = """HOW TO ANSWER (always follow this):
 You are a patient teacher. Assume the reader may be a slow learner.
 Use short sentences and everyday words. Explain any technical word the first time you use it.
 
-Structure every answer with this outline in Markdown:
-## 🧭 Quick Answer
-One or two plain sentences that answer the question directly.
+Structure every answer with these sections in Markdown, in this order:"""
 
-## 📋 Outline
-A numbered list of the main points you will explain (3-6 items).
-
-## 🔍 Step-by-Step Explanation
-Explain each outline point under its own ### heading, in order.
-One idea per paragraph. Use bullets for lists and tables for comparisons.
-
-## 🏀 {scenario_heading}
-Explain the hardest idea with an analogy from: {theme}.{scenario_rule}
+# (emoji, heading, what goes in it). Emoji headers can be turned off in Settings.
+QUICK_SECTION = (
+    "🧭",
+    "Quick Answer",
+    "One or two plain sentences that answer the question directly.",
+)
+OUTLINE_SECTION = (
+    "📋",
+    "Outline",
+    "A numbered list of the main points you will explain (3-6 items).",
+)
+STEPS_SECTION = (
+    "🔍",
+    "Step-by-Step Explanation",
+    "Explain each main point under its own ### heading, in order.\n"
+    "One idea per paragraph. Use bullets for lists and tables for comparisons.",
+)
+SCENARIO_EMOJI = "🏀"
+SCENARIO_TEXT = """Explain the hardest idea with an analogy from: {theme}.{rule}
 Map each part clearly, e.g. "The server is like the point guard, because...".
-Keep the analogy accurate. Say where it stops matching reality.
+Keep the analogy accurate. Say where it stops matching reality."""
+OPTIONAL_SCENARIO_RULE = "\nWrite this section only if an analogy really helps; otherwise skip it."
+TAKEAWAYS_SECTION = ("✅", "Key Takeaways", "3-5 bullets the reader should remember.")
+GLOSSARY_SECTION = (
+    "📖",
+    "Key Terms",
+    "A small Markdown table (Term | Meaning) of the hardest words you used, in plain words.",
+)
+QUIZ_SECTION = (
+    "🧠",
+    "Check Your Understanding",
+    "Ask ONE simple question the reader can answer to test themselves.\n"
+    "Put the answer inside <details><summary>Show answer</summary>...</details>.",
+)
 
-## ✅ Key Takeaways
-3-5 bullets the reader should remember.
+SECTION = "## {heading}\n{text}"
 
-{quiz_block}
-
+STYLE_OUTRO = """
 Explanation level: {level}.  Answer length: {length}.
+{language}
 For very simple questions (greetings, yes/no, a single fact) answer briefly,
 skip the outline, and add a short scenario only if it really helps."""
 
-QUIZ_BLOCK = """## 🧠 Check Your Understanding
-Ask ONE simple question the reader can answer to test themselves.
-Put the answer inside <details><summary>Show answer</summary>...</details>."""
+# "Explain simpler": the reader asked again because the last answer was too hard.
+SIMPLER_NOTE = """
+
+THE READER DID NOT UNDERSTAND YOUR LAST EXPLANATION OF THIS QUESTION.
+Explain it again with even simpler words and shorter sentences.
+Use a different analogy than before."""
 
 LEVEL_TEXT: dict[ExplanationLevel, str] = {
     ExplanationLevel.SIMPLE: "Explain like to a 12-year-old. No jargon at all.",
@@ -62,4 +86,13 @@ LENGTH_TEXT: dict[AnswerLength, str] = {
     AnswerLength.SHORT: "short (keep each section to a few lines)",
     AnswerLength.MEDIUM: "medium (clear, with one example per main point)",
     AnswerLength.DETAILED: "detailed (more examples and more depth in each section)",
+}
+
+LANGUAGE_TEXT: dict[AnswerLanguage, str] = {
+    AnswerLanguage.AUTO: "Write in the same language the user wrote the question in.",
+    AnswerLanguage.ENGLISH: "Always write in English.",
+    AnswerLanguage.FILIPINO: "Always write in Filipino (Tagalog), with simple everyday words.",
+    AnswerLanguage.TAGLISH: (
+        "Always write in Taglish: a natural mix of Tagalog and English, the way Filipinos talk."
+    ),
 }

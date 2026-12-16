@@ -115,3 +115,35 @@ async def test_the_same_text_is_answered_from_the_cache(sessions: SessionFactory
     first = await service.check(TEXT)
     assert await service.check(TEXT) == first
     assert len(checker.calls) == 1
+
+
+async def test_personal_dictionary_words_are_kept_and_named_in_the_prompt(
+    sessions: SessionFactory,
+) -> None:
+    text = "i play mlbb with friends"
+    checker = FakeGrammarChecker(GrammarResult("I play MLBB with friends.", []))
+    service, settings = make(sessions, checker)
+    settings.update({"grammar": {"dictionary": ["mlbb"]}})
+
+    result = await service.check(text)
+
+    assert [(i.original, i.suggestion) for i in result.issues] == [
+        ("i", "I"),
+        ("friends", "friends."),
+    ]
+    [(messages, _)] = checker.calls
+    assert "mlbb" in messages[0].content
+
+
+async def test_reasons_can_be_turned_off_and_a_grammar_model_chosen(
+    sessions: SessionFactory,
+) -> None:
+    checker = FakeGrammarChecker(FIXED)
+    service, settings = make(sessions, checker)
+    settings.update({"grammar": {"explain": False}, "model": {"grammar_model": "small:1b"}})
+
+    result = await service.check(TEXT)
+
+    assert result.issues and all(issue.reason == "" for issue in result.issues)
+    [(_, options)] = checker.calls
+    assert options.model == "small:1b"

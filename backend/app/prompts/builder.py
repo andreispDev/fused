@@ -4,11 +4,23 @@ from app.core.constants import TITLE_SOURCE_MAX_CHARS
 from app.domain.enums import ChatMode, MessageRole, ScenarioTheme, SummaryStyle
 from app.domain.models import ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
-    ANSWER_STYLE,
+    GLOSSARY_SECTION,
+    LANGUAGE_TEXT,
     LENGTH_TEXT,
     LEVEL_TEXT,
-    QUIZ_BLOCK,
+    OPTIONAL_SCENARIO_RULE,
+    OUTLINE_SECTION,
+    QUICK_SECTION,
+    QUIZ_SECTION,
+    SCENARIO_EMOJI,
     SCENARIO_HEADING,
+    SCENARIO_TEXT,
+    SECTION,
+    SIMPLER_NOTE,
+    STEPS_SECTION,
+    STYLE_INTRO,
+    STYLE_OUTRO,
+    TAKEAWAYS_SECTION,
     THEME_TEXT,
 )
 from app.prompts.document import (
@@ -20,7 +32,15 @@ from app.prompts.document import (
     PASSAGE_SEPARATOR,
 )
 from app.prompts.general import GENERAL_INTRO
-from app.prompts.grammar import GRAMMAR_SYSTEM, GRAMMAR_USER, SCOPE_TEXT, VARIANT_TEXT
+from app.prompts.grammar import (
+    GRAMMAR_SYSTEM,
+    GRAMMAR_USER,
+    KEEP_WORDS,
+    REASON_TEXT,
+    SCOPE_TEXT,
+    TONE_TEXT,
+    VARIANT_TEXT,
+)
 from app.prompts.summary import (
     STYLE_TEXT,
     SUMMARY_MAP,
@@ -29,7 +49,7 @@ from app.prompts.summary import (
     TABLES_MAP,
 )
 from app.prompts.title import TITLE_SYSTEM, TITLE_USER
-from app.schemas.settings import GrammarSettings, LearningSettings
+from app.schemas.settings import GrammarSettings, LearningSettings, UserSettings
 
 # Per mode: the intro, and how the scenario section is labeled (heading, extra rule).
 MODE_INTROS: dict[ChatMode, str] = {
@@ -45,35 +65,62 @@ MODE_SCENARIOS: dict[ChatMode, tuple[str, str]] = {
 class PromptBuilder:
     """Builds every prompt from the user's settings, on every request."""
 
-    def system(self, mode: ChatMode, learning: LearningSettings) -> str:
-        """The system prompt for a mode, with the teaching style filled in."""
-        heading, rule = MODE_SCENARIOS[mode]
-        style = ANSWER_STYLE.format(
-            scenario_heading=heading,
-            scenario_rule=rule,
-            theme=self._theme_text(learning),
-            quiz_block=QUIZ_BLOCK if learning.quiz else "",
+    def system(
+        self,
+        mode: ChatMode,
+        learning: LearningSettings,
+        *,
+        analogies: bool = True,
+        simpler: bool = False,
+    ) -> str:
+        """The system prompt for a mode, with the teaching style built from the settings."""
+        sections = [QUICK_SECTION, OUTLINE_SECTION, STEPS_SECTION]
+        if not learning.outline:
+            sections.remove(OUTLINE_SECTION)
+        if analogies:
+            sections.append(self._scenario(mode, learning))
+        sections.append(TAKEAWAYS_SECTION)
+        if learning.glossary:
+            sections.append(GLOSSARY_SECTION)
+        if learning.quiz:
+            sections.append(QUIZ_SECTION)
+        body = "\n\n".join(self._section(*section, learning.emoji_headers) for section in sections)
+        outro = STYLE_OUTRO.format(
             level=LEVEL_TEXT[learning.level],
             length=LENGTH_TEXT[learning.length],
+            language=LANGUAGE_TEXT[learning.answer_language],
         )
-        return MODE_INTROS[mode] + style
+        note = SIMPLER_NOTE if simpler else ""
+        return f"{MODE_INTROS[mode]}{STYLE_INTRO}\n\n{body}\n{outro}{note}"
 
-    def general(self, history: list[ChatTurn], learning: LearningSettings) -> list[ChatTurn]:
+    def general(
+        self, history: list[ChatTurn], learning: LearningSettings, *, simpler: bool = False
+    ) -> list[ChatTurn]:
         """Messages for a General-mode answer: system prompt, then the recent history."""
-        system = ChatTurn(MessageRole.SYSTEM, self.system(ChatMode.GENERAL, learning))
-        return [system, *history]
+        prompt = self.system(ChatMode.GENERAL, learning, simpler=simpler)
+        return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
 
     def document(
-        self, question: str, passages: list[ScoredChunk], learning: LearningSettings
+        self,
+        question: str,
+        passages: list[ScoredChunk],
+        settings: UserSettings,
+        *,
+        simpler: bool = False,
     ) -> list[ChatTurn]:
         """Messages for a Document-mode answer: strict system prompt, then passages + question.
 
         No chat history: earlier answers could carry facts that are not in the document.
         """
-        system = ChatTurn(MessageRole.SYSTEM, self.system(ChatMode.DOCUMENT, learning))
+        prompt = self.system(
+            ChatMode.DOCUMENT,
+            settings.learning,
+            analogies=settings.document.analogies,
+            simpler=simpler,
+        )
         context = self.passages([passage.chunk for passage in passages])
         user_text = DOCUMENT_USER.format(passages=context, question=question)
-        return [system, ChatTurn(MessageRole.USER, user_text)]
+        return [ChatTurn(MessageRole.SYSTEM, prompt), ChatTurn(MessageRole.USER, user_text)]
 
     def summary_notes(self, section: list[Chunk], learning: LearningSettings) -> list[ChatTurn]:
         """Map step: bullet notes on one section of a file."""
@@ -103,8 +150,13 @@ class PromptBuilder:
 
     def grammar(self, text: str, grammar: GrammarSettings) -> list[ChatTurn]:
         """Messages that ask for English corrections of the user's text, as JSON."""
+        words = ", ".join(grammar.dictionary)
         system = GRAMMAR_SYSTEM.format(
-            scope=SCOPE_TEXT[grammar.strictness], variant=VARIANT_TEXT[grammar.english_variant]
+            scope=SCOPE_TEXT[grammar.strictness],
+            tone=TONE_TEXT[grammar.tone],
+            variant=VARIANT_TEXT[grammar.english_variant],
+            reason=REASON_TEXT[grammar.explain],
+            keep_words=KEEP_WORDS.format(words=words) if words else "",
         )
         return [
             ChatTurn(MessageRole.SYSTEM, system),
@@ -115,6 +167,20 @@ class PromptBuilder:
         """Messages that ask for a short conversation title."""
         user_text = TITLE_USER.format(message=first_message[:TITLE_SOURCE_MAX_CHARS])
         return [ChatTurn(MessageRole.SYSTEM, TITLE_SYSTEM), ChatTurn(MessageRole.USER, user_text)]
+
+    def _scenario(self, mode: ChatMode, learning: LearningSettings) -> tuple[str, str, str]:
+        heading, rule = MODE_SCENARIOS[mode]
+        if not learning.always_scenario:
+            rule += OPTIONAL_SCENARIO_RULE
+        return (
+            SCENARIO_EMOJI,
+            heading,
+            SCENARIO_TEXT.format(theme=self._theme_text(learning), rule=rule),
+        )
+
+    @staticmethod
+    def _section(emoji: str, heading: str, text: str, with_emoji: bool) -> str:
+        return SECTION.format(heading=f"{emoji} {heading}" if with_emoji else heading, text=text)
 
     @staticmethod
     def _theme_text(learning: LearningSettings) -> str:

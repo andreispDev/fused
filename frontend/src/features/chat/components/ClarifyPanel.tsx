@@ -13,6 +13,7 @@ import {
 import { useState } from "react";
 import type { ClarityExtra } from "../../../shared/types/api";
 import type { AskAgain } from "../api";
+import { Chip } from "../../../shared/components/Chip";
 
 /** The choices, in the order they show. "simpler" is the Explain-simpler switch, not an extra. */
 const CHOICES: { value: ClarityExtra | "simpler"; label: string; icon: LucideIcon }[] = [
@@ -48,14 +49,14 @@ export function ClarifyPanel({ onExplainAgain }: Props) {
           aria-hidden="true"
         />
       </summary>
-      <fieldset className="ml-2 flex flex-wrap items-center gap-1.5 pt-2">
+      <fieldset className="ml-2 flex flex-wrap items-center gap-2 pt-2">
         <legend className="sr-only">Add to the explanation</legend>
         {CHOICES.map(({ value, label, icon: Icon }) => {
           const isOn = ticked.includes(value);
           return (
             <label
               key={value}
-              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs text-fg-muted transition-[background-color,color,scale] select-none hover:text-fg active:scale-95 has-checked:bg-primary has-checked:text-primary-fg has-focus-visible:outline-2 has-focus-visible:outline-ring"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 text-chip text-fg-muted transition-[background-color,color,border-color,scale] select-none hover:border-border-strong hover:bg-muted hover:text-fg active:scale-95 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-focus-visible:outline-2 has-focus-visible:outline-ring"
             >
               <input
                 type="checkbox"
@@ -72,14 +73,9 @@ export function ClarifyPanel({ onExplainAgain }: Props) {
             </label>
           );
         })}
-        <button
-          type="button"
-          disabled={ticked.length === 0}
-          onClick={explainAgain}
-          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-fg transition-[opacity,color,scale] hover:underline focus-visible:outline-2 focus-visible:outline-ring active:scale-95 disabled:pointer-events-none disabled:opacity-40"
-        >
+        <Chip tone="solid" disabled={ticked.length === 0} onClick={explainAgain}>
           Explain again <span aria-hidden="true">→</span>
-        </button>
+        </Chip>
       </fieldset>
     </details>
   );

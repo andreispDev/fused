@@ -4,6 +4,9 @@ import { defaultConfig } from "@saas-ui/chakra-preset";
 /** A token whose value is one of the app's CSS colors (index.css), so light/dark follow it. */
 const token = (cssVar: string) => ({ value: `var(${cssVar})` });
 
+/** The same corner for every size Saas UI asks for. */
+const eachSize = <T>(value: T) => ({ DEFAULT: value, sm: value, md: value, lg: value });
+
 /** One palette, all grays: black on white in light mode, white on dark gray in dark mode. */
 const grayPalette = {
   solid: token("--color-primary"),
@@ -44,15 +47,28 @@ const grayscale = defineConfig({
   preflight: false,
   globalCss: { body: { colorPalette: "accent" } },
   theme: {
-    // Saas UI's corners use the app's scale: l1 small marks, l2 controls, l3 cards and windows.
+    // Saas UI's control heights on the app's scale: small 28px, standard 32px, large 36px.
     tokens: {
-      radii: {
-        l1: { value: "var(--radius-md)" },
-        l2: { value: "var(--radius-lg)" },
-        l3: { value: "var(--radius-xl)" },
+      sizes: {
+        control: {
+          xs: { value: "1.75rem" },
+          sm: { value: "2rem" },
+          md: { value: "2.25rem" },
+          lg: { value: "2.5rem" },
+          xl: { value: "3rem" },
+        },
       },
     },
     semanticTokens: {
+      // Saas UI's corners on the app's scale: marks 6px, controls 8px, cards and windows 12px.
+      radii: {
+        l1: token("--radius-md"),
+        l2: token("--radius-lg"),
+        l3: token("--radius-xl"),
+        control: eachSize(token("--radius-lg")),
+        panel: eachSize(token("--radius-xl")),
+        indicator: eachSize(token("--radius-md")),
+      },
       colors: {
         bg: {
           DEFAULT: token("--color-bg"),

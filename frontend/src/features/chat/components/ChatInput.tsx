@@ -15,7 +15,7 @@ type Props = {
   inputRef?: Ref<HTMLTextAreaElement>;
 };
 
-/** Message box with a round Send / Stop button. */
+/** Message box with a Send / Stop button. */
 export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef }: Props) {
   const { draft, setDraft, submit, onKeyDown, awaitsSecondEnter } = useChatInput({
     isStreaming,
@@ -55,7 +55,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           {isStreaming ? (
             <Button
               size="icon"
-              className="explain-pop size-8 justify-center rounded-full"
+              className="explain-pop size-8 justify-center"
               onClick={onStop}
               aria-label="Stop"
               title="Stop (Esc)"
@@ -66,7 +66,7 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
             <Button
               type="submit"
               size="icon"
-              className="explain-pop size-8 justify-center rounded-full transition-[scale,opacity,filter] enabled:hover:scale-105"
+              className="explain-pop size-8 justify-center transition-[scale,opacity,filter] enabled:hover:scale-105"
               disabled={!draft.trim()}
               aria-label="Send"
               title="Send (Enter)"

@@ -18,7 +18,6 @@ export function ActionButton({ icon: Icon, label, onClick, pressed, highlight }:
     <Button
       variant="ghost"
       size="xs"
-      h={7}
       px={2}
       gap={1.5}
       fontWeight="normal"

@@ -20,7 +20,7 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
   return (
     <Input
       autoFocus
-      size="xs"
+      size="sm"
       aria-label={label}
       value={value}
       maxLength={maxLength}
@@ -34,7 +34,6 @@ export function InlineNameInput({ initial, label, maxLength, onSave, onCancel }:
           onCancel();
         }
       }}
-      h={8}
       fontSize="sm"
     />
   );

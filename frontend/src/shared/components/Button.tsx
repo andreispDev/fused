@@ -13,7 +13,8 @@ const VARIANTS = {
   ghost: "ghost",
 } as const;
 
-const SIZES = { md: "sm", sm: "xs", icon: "sm" } as const;
+// One height for every labelled button (32px), the same as text boxes and dropdowns.
+const SIZES = { md: "sm", sm: "sm", icon: "sm" } as const;
 
 /** The one button of the app: a Saas UI button with the app's variant names. */
 export function Button({ variant = "primary", size = "md", type = "button", ...props }: Props) {

@@ -56,7 +56,6 @@ export function SearchDialog() {
           placeholder="Words to find…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          size="md"
         />
         {activeId && (
           <SegmentedControl

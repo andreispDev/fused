@@ -21,7 +21,7 @@ export function Chip({
   return (
     <Button
       type="button"
-      size="xs"
+      size="sm"
       variant={outline ? "outline" : "solid"}
       fontWeight={outline ? "normal" : "medium"}
       color={outline ? "fg.muted" : undefined}

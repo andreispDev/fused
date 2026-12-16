@@ -4,19 +4,13 @@ Run:  pytest -m live tests/eval/eval_grounding.py -s
 Pass: every out-of-scope question refused; >= 85% of in-scope questions right, with sources.
 """
 
-from collections.abc import AsyncIterator, Iterator
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pymupdf
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.core.config import EnvConfig
 from app.core.constants import NOT_IN_DOCUMENT
-from app.core.container import build_container, get_container
-from tests.conftest import LOCAL_URL
 from tests.eval.handbook import HANDBOOK_PAGES, IN_SCOPE, OUT_OF_SCOPE
 from tests.sse_helpers import parse_sse
 
@@ -35,26 +29,6 @@ def make_pdf(path: Path) -> bytes:
             doc.new_page().insert_textbox(box, text, fontsize=11)
         doc.save(path)
     return path.read_bytes()
-
-
-@asynccontextmanager
-async def no_startup(_app: FastAPI) -> AsyncIterator[None]:
-    """Skip the app's startup: it builds the default container (your real data folder)."""
-    yield
-
-
-@pytest.fixture
-def client(app: FastAPI, tmp_path: Path) -> Iterator[TestClient]:
-    """The real app: real Ollama, real Chroma, a throwaway data folder.
-
-    Used as a context manager so every request runs on one event loop: the Ollama
-    client keeps its connections open between requests.
-    """
-    container = build_container(EnvConfig(data_dir=tmp_path))
-    app.dependency_overrides[get_container] = lambda: container
-    app.router.lifespan_context = no_startup
-    with TestClient(app, base_url=LOCAL_URL) as client:
-        yield client
 
 
 def chat_with_handbook(client: TestClient, tmp_path: Path) -> str:

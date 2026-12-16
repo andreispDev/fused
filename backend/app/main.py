@@ -7,8 +7,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.background import delete_expired_files_forever
+from app.api.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
+from app.api.rate_limit import FixedWindowLimiter
 from app.api.routes import (
     chat,
     conversations,
@@ -20,8 +23,14 @@ from app.api.routes import (
     models,
     settings,
 )
-from app.core.config import get_config
-from app.core.constants import API_PREFIX, AUTO_DELETE_CHECK_SECONDS
+from app.core.config import EnvConfig, get_config
+from app.core.constants import (
+    API_PREFIX,
+    AUTO_DELETE_CHECK_SECONDS,
+    RATE_LIMIT_REQUESTS,
+    RATE_LIMIT_WINDOW_SECONDS,
+    SECURITY_HEADERS,
+)
 from app.core.container import get_container
 from app.core.errors import AppError
 from app.core.logging import configure_logging
@@ -53,17 +62,26 @@ def register_error_handlers(app: FastAPI) -> None:
         )
 
 
+def add_middleware(app: FastAPI, cfg: EnvConfig) -> None:
+    """The last one added runs first: unknown hosts are refused before anything else."""
+    app.add_middleware(SecurityHeadersMiddleware, headers=SECURITY_HEADERS)
+    limiter = FixedWindowLimiter(RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS)
+    app.add_middleware(RateLimitMiddleware, limiter=limiter)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origin_list,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "Accept"],
+    )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=cfg.allowed_host_list)
+
+
 def create_app() -> FastAPI:
     """Build the FastAPI application."""
     cfg = get_config()
     configure_logging(cfg.log_level)
     app = FastAPI(title="Train of Thoughts", lifespan=lifespan)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=cfg.cors_origin_list,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    add_middleware(app, cfg)
     register_error_handlers(app)
     routers = (health, conversations, folders, chat, settings, models, files, grammar, dashboard)
     for module in routers:

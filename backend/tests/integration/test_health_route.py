@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.errors import OllamaUnavailable
+from tests.conftest import LOCAL_URL
 
 
 def test_health_reports_ollama_true_when_up(make_client: Callable[..., TestClient]) -> None:
@@ -27,7 +28,7 @@ def test_app_error_becomes_json_with_its_status_code(app: FastAPI) -> None:
     async def boom() -> None:
         raise OllamaUnavailable()
 
-    response = TestClient(app).get("/api/_boom")
+    response = TestClient(app, base_url=LOCAL_URL).get("/api/_boom")
 
     assert response.status_code == 503
     assert response.json()["error"] == "ollama_unavailable"

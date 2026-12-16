@@ -111,3 +111,22 @@ INTERNAL_ERROR_MESSAGE = "Something went wrong on the server. Please try again."
 # Dashboard
 DASHBOARD_DAYS = 14  # how many days the "messages per day" chart shows
 NANOSECONDS_PER_MS = 1_000_000  # Ollama reports durations in nanoseconds
+
+# Security
+# A generous per-client budget: typing with live grammar checks is ~100 requests a minute.
+RATE_LIMIT_REQUESTS = 600
+RATE_LIMIT_WINDOW_SECONDS = 60
+SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",  # never guess a file type from its content
+    "X-Frame-Options": "DENY",  # no other page may frame the API
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",  # JSON only
+    "Cache-Control": "no-store",  # chats are private: don't keep them in the browser cache
+}
+SIGNATURE_BYTES = 1024  # enough to check the type and spot binary bytes in a "text" file
+# File types whose first bytes are fixed. DOCX and XLSX are ZIP files.
+FILE_SIGNATURES: dict[str, tuple[bytes, ...]] = {
+    ".pdf": (b"%PDF-",),
+    ".docx": (b"PK\x03\x04",),
+    ".xlsx": (b"PK\x03\x04",),
+}

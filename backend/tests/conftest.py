@@ -24,6 +24,8 @@ from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_model_catalog import FakeModelCatalog
 from tests.fakes.fake_vector_store import FakeVectorStore
 
+LOCAL_URL = "http://localhost"  # TrustedHostMiddleware refuses TestClient's default "testserver"
+
 
 def make_sessions() -> SessionFactory:
     """A fresh in-memory SQLite database shared by all threads of one test."""
@@ -85,6 +87,6 @@ def make_client(app: FastAPI, tmp_path: Path) -> Callable[..., TestClient]:
     ) -> TestClient:
         container = make_test_container(tmp_path, llm, ollama_up, embedder, store)
         app.dependency_overrides[get_container] = lambda: container
-        return TestClient(app)
+        return TestClient(app, base_url=LOCAL_URL)
 
     return _make

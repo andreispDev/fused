@@ -18,11 +18,23 @@ class EnvConfig(BaseSettings):
     max_upload_mb: int = 25
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:5173"
+    # Host names the server answers to. Anything else (a web page that points its own domain
+    # at 127.0.0.1, "DNS rebinding") is refused, so other sites can't read your chats.
+    allowed_hosts: str = "localhost,127.0.0.1"
 
     @property
     def cors_origin_list(self) -> list[str]:
         """CORS origins as a list; the env var is comma-separated."""
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return _split(self.cors_origins)
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        """Allowed host names as a list; the env var is comma-separated."""
+        return _split(self.allowed_hosts)
+
+
+def _split(value: str) -> list[str]:
+    return [part.strip() for part in value.split(",") if part.strip()]
 
 
 @lru_cache

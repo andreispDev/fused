@@ -118,6 +118,28 @@ class FileTooLarge(AppError):
         super().__init__(f"The file is larger than {max_mb} MB. Pick a smaller file.")
 
 
+class FileContentMismatch(AppError):
+    """The file's content doesn't match its extension (e.g. a renamed program)."""
+
+    status_code = 415
+    code = "file_content_mismatch"
+
+    def __init__(self, filename: str) -> None:
+        super().__init__(
+            f"“{filename}” doesn't look like a real {filename.rsplit('.', 1)[-1]} file."
+        )
+
+
+class RateLimited(AppError):
+    """Too many requests in a short time."""
+
+    status_code = 429
+    code = "rate_limited"
+
+    def __init__(self) -> None:
+        super().__init__("Too many requests at once. Wait a moment and try again.")
+
+
 class FileUnreadable(AppError):
     """The file has the right type but its content can't be read (damaged, locked, empty)."""
 

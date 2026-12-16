@@ -4,8 +4,14 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from pathlib import Path
 
-from app.core.constants import ALLOWED_FILE_TYPES
-from app.core.errors import ConversationNotFound, FileNotFound, FileTooLarge, UnsupportedFileType
+from app.core.constants import ALLOWED_FILE_TYPES, FILE_SIGNATURES, SIGNATURE_BYTES
+from app.core.errors import (
+    ConversationNotFound,
+    FileContentMismatch,
+    FileNotFound,
+    FileTooLarge,
+    UnsupportedFileType,
+)
 from app.domain.enums import FileStatus
 from app.domain.interfaces import ConversationRepository, FileRepository, VectorStore
 from app.domain.models import FileRecord, new_id, utc_now
@@ -26,6 +32,14 @@ def validated_extension(filename: str, mime: str) -> str:
     if base_mime not in ALLOWED_FILE_TYPES.get(extension, ()):
         raise UnsupportedFileType(filename or "this file", sorted(ALLOWED_FILE_TYPES))
     return extension
+
+
+def content_matches(extension: str, head: bytes) -> bool:
+    """True if the file's first bytes fit its type: a known signature, or text with no NUL."""
+    signatures = FILE_SIGNATURES.get(extension)
+    if signatures is not None:
+        return head.startswith(signatures)
+    return b"\x00" not in head
 
 
 class FileService:
@@ -62,7 +76,9 @@ class FileService:
             status=FileStatus.UPLOADED,
             created_at=utc_now(),
         )
-        size = await self._write(upload_path(self._uploads_dir, record), content)
+        path = upload_path(self._uploads_dir, record)
+        size = await self._write(path, content)
+        self._check_content(path, record)
         saved = self._files.save(replace(record, size_bytes=size))
         if conversation.active_file_id:
             await self.discard(conversation.active_file_id)
@@ -97,6 +113,14 @@ class FileService:
         if record:
             upload_path(self._uploads_dir, record).unlink(missing_ok=True)
         self._files.delete(file_id)
+
+    def _check_content(self, path: Path, record: FileRecord) -> None:
+        """Refuse (and delete) a file whose bytes don't match its extension."""
+        with path.open("rb") as file:
+            head = file.read(SIGNATURE_BYTES)
+        if not content_matches(record.extension, head):
+            path.unlink(missing_ok=True)
+            raise FileContentMismatch(record.original_name)
 
     async def _write(self, path: Path, content: AsyncIterator[bytes]) -> int:
         """Stream to disk, stopping as soon as the size limit is passed."""

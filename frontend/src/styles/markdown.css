@@ -1,7 +1,7 @@
 /* Answers (shared/components/Markdown.tsx). Uses the tokens from index.css. */
 .markdown {
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 0.9375rem;
+  line-height: var(--reading-leading, 1.75);
   overflow-wrap: anywhere;
 }
 .markdown > * + * {
@@ -59,7 +59,7 @@
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .markdown th,
 .markdown td {
@@ -92,7 +92,7 @@
   border-radius: 0.75rem;
   background: var(--color-surface);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 .markdown pre code {

@@ -33,10 +33,10 @@ export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef 
           onKeyDown={onKeyDown}
           rows={1}
           placeholder="Ask anything…"
-          className="block max-h-60 min-h-13 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-relaxed [field-sizing:content] placeholder:text-fg-subtle focus:outline-none"
+          className="block max-h-60 min-h-13 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[0.9375rem] leading-relaxed [field-sizing:content] placeholder:text-fg-subtle focus:outline-none"
         />
         <div className="flex items-center justify-between gap-3 px-3 pb-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             {tools}
             <p className="hidden text-xs whitespace-nowrap text-fg-subtle 2xl:block">
               <kbd className="font-sans">Enter</kbd> to send ·{" "}

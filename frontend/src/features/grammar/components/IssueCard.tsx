@@ -10,7 +10,9 @@ export function IssueCard({ issue, canApply, onApply }: Props) {
   return (
     <li className="flex animate-enter flex-col gap-2 rounded-xl border border-border bg-elevated p-3 shadow-xs">
       <DiffText before={issue.original} after={issue.suggestion} />
-      {issue.reason && <p className="text-[13px] leading-relaxed text-fg-muted">{issue.reason}</p>}
+      {issue.reason && (
+        <p className="text-[0.8125rem] leading-relaxed text-fg-muted">{issue.reason}</p>
+      )}
       <div className="flex justify-end">
         <Button variant="secondary" size="sm" onClick={onApply} disabled={!canApply}>
           <Check className="size-3.5" aria-hidden="true" />

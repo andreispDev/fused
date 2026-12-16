@@ -1,15 +1,32 @@
+import { Menu } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 import { ChatWindow } from "../features/chat";
-import { Sidebar } from "../features/conversations";
+import { Sidebar, useActiveConversation } from "../features/conversations";
 import { ModeBadge } from "../features/files";
 import { GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
-import { ModelBadge, SettingsButton, SettingsDialog } from "../features/settings";
+import {
+  ModelBadge,
+  SettingsButton,
+  SettingsDialog,
+  useApplyAppearance,
+} from "../features/settings";
+import { IconButton } from "../shared/components/IconButton";
+import { useMediaQuery } from "../shared/hooks/useMediaQuery";
+import { PaneTabs } from "./PaneTabs";
+import { useSidebarDrawer } from "./sidebarDrawerStore";
 import { SplitPane } from "./SplitPane";
+import { StackedPanes } from "./StackedPanes";
 
-function ChatColumn() {
+// Below these widths the sidebar becomes a drawer and the grammar pane a tab.
+const SIDEBAR_FITS = "(min-width: 48rem)";
+const PANES_FIT = "(min-width: 60rem)";
+
+function ChatColumn({ menu }: { menu: ReactNode }) {
   return (
     <>
       <div className="flex h-14 shrink-0 items-center gap-2 px-3">
+        {menu}
         <ModelBadge />
         <ModeBadge />
       </div>
@@ -18,16 +35,59 @@ function ChatColumn() {
   );
 }
 
-/** Page frame: history sidebar, Ollama status, and the two windows side by side. */
+/** The conversation list: a column on wide screens, a drawer over the chat on narrow ones. */
+function SidebarSlot({ fits }: { fits: boolean }) {
+  const { isOpen, setOpen } = useSidebarDrawer();
+  const { activeId } = useActiveConversation();
+  useEffect(() => setOpen(false), [activeId, setOpen]); // picking a chat closes the drawer
+
+  if (fits) return <Sidebar footer={<SettingsButton />} />;
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-40 flex animate-fade">
+      <div className="flex h-full shadow-2xl">
+        <Sidebar footer={<SettingsButton />} />
+      </div>
+      <button
+        type="button"
+        aria-label="Close the conversation list"
+        className="flex-1 bg-black/40"
+        onClick={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+
+/** Page frame: history sidebar, Ollama status, and the chat and grammar windows. */
 export function AppShell() {
+  const position = useApplyAppearance();
+  const sidebarFits = useMediaQuery(SIDEBAR_FITS);
+  const panesFit = useMediaQuery(PANES_FIT);
+  const setDrawerOpen = useSidebarDrawer((state) => state.setOpen);
+  const menu = !sidebarFits && (
+    <IconButton
+      icon={Menu}
+      label="Conversations"
+      onClick={() => setDrawerOpen(true)}
+      className="-ml-1"
+    />
+  );
+  const chat = <ChatColumn menu={menu} />;
+
+  let windows: ReactNode = chat;
+  if (position !== "hidden" && !panesFit)
+    windows = <PaneTabs chat={chat} grammar={<GrammarPane />} />;
+  else if (position === "bottom")
+    windows = <StackedPanes top={chat} bottom={<GrammarPane />} bottomLabel="Grammar" />;
+  else if (position === "right")
+    windows = <SplitPane left={chat} right={<GrammarPane />} rightLabel="Grammar" />;
+
   return (
     <div className="flex h-full bg-bg text-fg">
-      <Sidebar footer={<SettingsButton />} />
+      <SidebarSlot fits={sidebarFits} />
       <main className="flex min-w-0 flex-1 flex-col">
         <OllamaStatusBanner />
-        <div className="min-h-0 flex-1">
-          <SplitPane left={<ChatColumn />} right={<GrammarPane />} rightLabel="Grammar" />
-        </div>
+        <div className="min-h-0 flex-1">{windows}</div>
       </main>
       <SettingsDialog />
     </div>

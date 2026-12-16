@@ -15,7 +15,7 @@ const ACTIONS: { label: string; message: string; icon: LucideIcon }[] = [
 ];
 
 const CHIP =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 text-[13px] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-elevated px-3 text-[0.8125rem] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95 disabled:pointer-events-none disabled:opacity-50";
 
 type Props = {
   /** Sends a message as if the user typed it. */

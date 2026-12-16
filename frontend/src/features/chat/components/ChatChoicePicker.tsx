@@ -50,7 +50,7 @@ export function ChatChoicePicker() {
   if (!learning) return null;
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <Picker
         icon={GraduationCap}
         label="Explanation level for this chat"

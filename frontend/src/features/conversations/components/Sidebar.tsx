@@ -22,7 +22,7 @@ export function Sidebar({ footer }: Props) {
         <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-fg">
           <TrainFront className="size-4" aria-hidden="true" />
         </span>
-        <span className="text-[15px] font-semibold tracking-tight">Train of Thoughts</span>
+        <span className="text-[0.9375rem] font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="px-3 pb-4">
         <Button

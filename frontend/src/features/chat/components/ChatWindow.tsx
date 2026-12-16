@@ -32,7 +32,7 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         What do you want to learn today?
       </h2>
-      <p className="max-w-md text-[15px] leading-relaxed text-pretty text-fg-muted">
+      <p className="max-w-md text-[0.9375rem] leading-relaxed text-pretty text-fg-muted">
         Ask anything. You'll get a quick answer, a step-by-step explanation and a real-life example.
       </p>
       <ul className="mt-2 flex flex-wrap justify-center gap-2">
@@ -41,7 +41,7 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
             <button
               type="button"
               onClick={() => onPick(question)}
-              className="h-8 rounded-full border border-border px-3.5 text-[13px] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
+              className="h-8 rounded-full border border-border px-3.5 text-[0.8125rem] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
             >
               {question}
             </button>

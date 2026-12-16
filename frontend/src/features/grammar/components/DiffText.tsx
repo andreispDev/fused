@@ -13,7 +13,7 @@ const KIND_CLASSES = {
 export function DiffText({ before, after }: Props) {
   const parts = diffWords(before, after);
   return (
-    <p className="text-[15px] leading-relaxed">
+    <p className="text-[0.9375rem] leading-relaxed">
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 && " "}

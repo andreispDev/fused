@@ -2,6 +2,9 @@
 /* Fonts are bundled by Vite from node_modules: no CDN, works offline (CLAUDE.md hard rule 7). */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+/* Settings → Appearance → Dyslexia-friendly (OFL font, bundled). */
+@import "@fontsource/opendyslexic/400.css";
+@import "@fontsource/opendyslexic/700.css";
 @import "./markdown.css";
 @import "./motion.css";
 
@@ -147,4 +150,21 @@ body {
   outline: 2px solid var(--color-ring);
   outline-offset: -4px;
   border-radius: 0.5rem;
+}
+
+/* Settings → Appearance. Every size is in rem, so the root size scales the whole app. */
+:root[data-font-size="small"] {
+  font-size: 93.75%;
+}
+:root[data-font-size="large"] {
+  font-size: 112.5%;
+}
+:root[data-font-size="xlarge"] {
+  font-size: 125%;
+}
+:root[data-reading-font="dyslexic"] {
+  --font-sans: "OpenDyslexic", ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-line-spacing="normal"] {
+  --reading-leading: 1.5;
 }

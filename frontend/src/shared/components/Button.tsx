@@ -14,7 +14,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 
 const SIZE_CLASSES: Record<Size, string> = {
   md: "h-9 gap-2 px-3.5 text-sm",
-  sm: "h-8 gap-1.5 px-2.5 text-[13px]",
+  sm: "h-8 gap-1.5 px-2.5 text-[0.8125rem]",
   icon: "size-9 justify-center",
 };
 

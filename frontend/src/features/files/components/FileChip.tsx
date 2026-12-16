@@ -37,14 +37,14 @@ export function FileChip({ name, file, onRemove }: Props) {
         isError ? "border-danger/40 bg-danger-soft" : "border-border bg-surface",
       )}
     >
-      <span
+      <Icon
         className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-lg",
-          isError ? "bg-danger/10 text-danger" : "bg-muted text-fg-muted",
+          "size-5 shrink-0",
+          isError ? "text-danger" : "text-fg-muted",
+          isBusy && "animate-spin",
         )}
-      >
-        <Icon className={cn("size-4", isBusy && "animate-spin")} aria-hidden="true" />
-      </span>
+        aria-hidden="true"
+      />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium" title={name}>
           {name}

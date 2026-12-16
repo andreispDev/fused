@@ -28,9 +28,7 @@ export function ExplainDialog({ term, context, onClose }: Props) {
   return (
     <Dialog title="Explain" isOpen={term !== null} onClose={onClose}>
       <p className="mb-4 flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
-          <BookOpen className="size-4" aria-hidden="true" />
-        </span>
+        <BookOpen className="size-5 shrink-0 text-fg-muted" aria-hidden="true" />
         <span className="line-clamp-2">{term}</span>
       </p>
       {explanation.isPending && <Loading />}

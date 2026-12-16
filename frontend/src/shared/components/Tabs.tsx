@@ -6,10 +6,8 @@ export type Tab = {
   id: string;
   label: string;
   content: ReactNode;
-  /** Shown in a gray tile before the label (vertical tabs, like macOS System Settings). */
+  /** Shown before the label. */
   icon?: LucideIcon;
-  /** The tile's shade, e.g. "var(--color-tile-blue)". */
-  tint?: string;
 };
 type Props = { label: string; tabs: Tab[]; orientation?: "horizontal" | "vertical" };
 
@@ -17,14 +15,7 @@ function TabLabel({ tab }: { tab: Tab }) {
   const Icon = tab.icon;
   return (
     <>
-      {Icon && (
-        <span
-          className="grid size-[1.375rem] shrink-0 place-items-center rounded-md text-tile-fg"
-          style={{ background: tab.tint ?? "var(--color-tile-gray)" }}
-        >
-          <Icon className="size-3.5" aria-hidden="true" />
-        </span>
-      )}
+      {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
       {tab.label}
     </>
   );

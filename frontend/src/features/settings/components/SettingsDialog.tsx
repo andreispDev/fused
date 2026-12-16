@@ -37,35 +37,30 @@ export function SettingsDialog() {
               {
                 id: "learning",
                 icon: GraduationCap,
-                tint: "var(--color-tile-blue)",
                 label: "Learning",
                 content: <LearningTab learning={settings.learning} save={saveGroup("learning")} />,
               },
               {
                 id: "document",
                 icon: FileText,
-                tint: "var(--color-tile-orange)",
                 label: "Documents",
                 content: <DocumentTab document={settings.document} save={saveGroup("document")} />,
               },
               {
                 id: "grammar",
                 icon: SpellCheck,
-                tint: "var(--color-tile-green)",
                 label: "Grammar",
                 content: <GrammarTab grammar={settings.grammar} save={saveGroup("grammar")} />,
               },
               {
                 id: "model",
                 icon: Cpu,
-                tint: "var(--color-tile-purple)",
                 label: "Model",
                 content: <ModelTab model={settings.model} save={saveGroup("model")} />,
               },
               {
                 id: "appearance",
                 icon: Contrast,
-                tint: "var(--color-tile-indigo)",
                 label: "Appearance",
                 content: (
                   <AppearanceTab appearance={settings.appearance} save={saveGroup("appearance")} />
@@ -74,14 +69,12 @@ export function SettingsDialog() {
               {
                 id: "security",
                 icon: LockKeyhole,
-                tint: "var(--color-tile-gray)",
                 label: "Security",
                 content: <SecurityPanel />,
               },
               {
                 id: "data",
                 icon: HardDrive,
-                tint: "var(--color-tile-teal)",
                 label: "Data & privacy",
                 content: <DataTab />,
               },

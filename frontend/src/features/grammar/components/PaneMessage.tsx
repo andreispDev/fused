@@ -23,9 +23,7 @@ export function PaneMessage({
       role="status"
       className="flex flex-1 animate-fade flex-col items-center justify-center gap-3 p-6 text-center"
     >
-      <span className="grid size-11 place-items-center rounded-xl border border-border bg-elevated">
-        <Icon className={cn("size-5", tone)} aria-hidden="true" />
-      </span>
+      <Icon className={cn("size-6", tone)} aria-hidden="true" />
       <p className="text-sm font-medium">{title}</p>
       {children && <p className="max-w-60 text-sm leading-relaxed text-fg-muted">{children}</p>}
       {action}

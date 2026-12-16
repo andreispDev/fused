@@ -10,9 +10,10 @@ export function SettingsButton() {
       onClick={open}
       className="group flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-sm text-fg transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <span className="grid size-6 place-items-center rounded-md bg-tile-gray text-tile-fg transition-transform duration-200 group-hover:scale-105">
-        <Settings className="size-3.5" aria-hidden="true" />
-      </span>
+      <Settings
+        className="size-4 text-fg-muted transition-colors group-hover:text-fg"
+        aria-hidden="true"
+      />
       Settings
     </button>
   );

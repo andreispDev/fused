@@ -33,9 +33,7 @@ export function Sidebar({ footer }: Props) {
       className="sidebar flex w-[17vw] min-w-52 shrink-0 flex-col border-r border-border"
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
-        <span className="app-icon grid size-8 place-items-center rounded-[9px] text-tile-fg">
-          <TrainFront className="size-[1.125rem]" aria-hidden="true" />
-        </span>
+        <TrainFront className="size-5 shrink-0" aria-hidden="true" />
         <span className="text-[0.9375rem] font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="px-3 pb-4">

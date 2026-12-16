@@ -1,6 +1,9 @@
 """Pictures for the vision model: an image file, or the pages of a scanned PDF, as PNG."""
 
+import io
+
 import pymupdf
+from PIL import Image
 
 from app.core.constants import SCAN_RENDER_DPI, UNREADABLE_FILE_MESSAGE, VISION_MAX_SIDE_PX
 from app.core.errors import FileUnreadable
@@ -13,12 +16,29 @@ def _fit(width: float, height: float, zoom: float) -> float:
     return min(zoom, VISION_MAX_SIDE_PX / max(width, height, 1))
 
 
+def _webp_as_png(path: str) -> bytes:
+    """PyMuPDF can't read WebP, so Pillow turns it into a PNG first."""
+    try:
+        with Image.open(path) as picture:
+            output = io.BytesIO()
+            picture.convert("RGB").save(output, format="PNG")
+            return output.getvalue()
+    except (OSError, ValueError) as exc:  # Pillow's "not a picture" errors
+        raise FileUnreadable(UNREADABLE_FILE_MESSAGE) from exc
+
+
 class PageImager:
-    """Renders with PyMuPDF, which reads PNG, JPEG, GIF, BMP and PDF alike (not WebP)."""
+    """Renders with PyMuPDF, which reads PNG, JPEG, GIF, BMP and PDF alike; WebP via Pillow."""
 
     def image(self, path: str) -> bytes:
         """The picture as one PNG, scaled down if it is very large."""
+        if path.lower().endswith(".webp"):
+            return self._render_stream(_webp_as_png(path))
         return self._render(path, max_pages=1, zoom=1.0)[0]
+
+    def _render_stream(self, png: bytes) -> bytes:
+        with pymupdf.open(stream=png, filetype="png") as document:  # type: ignore[no-untyped-call]
+            return self._png(document[0], zoom=1.0)
 
     def pdf_pages(self, path: str, max_pages: int) -> list[bytes]:
         """The first `max_pages` pages of a PDF, as PNGs."""

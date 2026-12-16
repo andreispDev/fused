@@ -65,6 +65,7 @@ IMAGE_MIMES: dict[str, str] = {
     ".jpeg": "image/jpeg",
     ".gif": "image/gif",
     ".bmp": "image/bmp",
+    ".webp": "image/webp",
 }
 # Files: extension -> MIME types browsers send for it. The only allow-list.
 # Empty / octet-stream are accepted for plain-text types because Windows often sends those.
@@ -261,6 +262,7 @@ FILE_SIGNATURES: dict[str, tuple[bytes, ...]] = {
     ".jpeg": (b"\xff\xd8\xff",),
     ".gif": (b"GIF87a", b"GIF89a"),
     ".bmp": (b"BM",),
+    ".webp": (b"RIFF",),  # "RIFF....WEBP"; Pillow refuses any other RIFF file
 }
 
 # App lock (PIN). scrypt makes each PIN guess slow (~0.1 s) and memory-hungry (32 MB).

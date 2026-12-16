@@ -7,6 +7,7 @@ import pandas as pd
 import pymupdf
 import pytest
 from docx.enum.section import WD_SECTION
+from PIL import Image
 from pptx import Presentation
 from pptx.util import Inches
 
@@ -167,3 +168,21 @@ def test_pdf_pages_are_rendered_up_to_the_limit(tmp_path: Path) -> None:
     path = make_pdf(tmp_path / "scan.pdf", ["", "", ""])
 
     assert len(PageImager().pdf_pages(path, max_pages=2)) == 2
+
+
+def test_a_webp_picture_becomes_a_scaled_png(tmp_path: Path) -> None:
+    path = tmp_path / "photo.webp"
+    Image.new("RGB", (4000, 1000), (200, 10, 10)).save(path, format="WEBP")
+
+    png = PageImager().image(str(path))
+
+    picture = pymupdf.Pixmap(png)  # type: ignore[no-untyped-call]
+    assert (picture.width, picture.height) == (VISION_MAX_SIDE_PX, VISION_MAX_SIDE_PX // 4)
+
+
+def test_a_file_named_webp_that_is_not_a_picture_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "fake.webp"
+    path.write_bytes(b"RIFF\x00\x00\x00\x00WAVEfmt ")
+
+    with pytest.raises(FileUnreadable):
+        PageImager().image(str(path))

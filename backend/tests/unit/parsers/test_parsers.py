@@ -7,10 +7,15 @@ import pandas as pd
 import pymupdf
 import pytest
 from docx.enum.section import WD_SECTION
+from pptx import Presentation
+from pptx.util import Inches
 
+from app.core.constants import VISION_MAX_SIDE_PX
 from app.core.errors import FileUnreadable, UnsupportedFileType
 from app.parsers.docx_parser import DocxParser
+from app.parsers.page_imager import PageImager
 from app.parsers.pdf_parser import PdfParser
+from app.parsers.pptx_parser import PptxParser
 from app.parsers.registry import ParserRegistry
 from app.parsers.table_parser import TableParser
 from app.parsers.text_parser import TextParser
@@ -107,9 +112,58 @@ def test_registry_picks_by_extension_ignoring_case() -> None:
     registry = ParserRegistry([PdfParser(), TextParser()])
 
     assert isinstance(registry.for_file("Report.PDF"), PdfParser)
-    assert registry.extensions == [".md", ".pdf", ".txt"]
+    assert {".md", ".pdf", ".txt", ".py", ".json", ".html"} <= set(registry.extensions)
 
 
 def test_registry_rejects_unknown_types() -> None:
     with pytest.raises(UnsupportedFileType, match=r"\.pdf"):
         ParserRegistry([PdfParser()]).for_file("virus.exe")
+
+
+def test_pptx_gives_one_page_per_slide_with_tables_and_notes(tmp_path: Path) -> None:
+    deck = Presentation()
+    first = deck.slides.add_slide(deck.slide_layouts[1])  # title and content
+    first.shapes.title.text = "Water cycle"
+    first.placeholders[1].text = "Evaporation, then rain"
+    first.notes_slide.notes_text_frame.text = "Ask who has seen fog."
+    deck.slides.add_slide(deck.slide_layouts[6])  # blank: only pictures, no text
+    third = deck.slides.add_slide(deck.slide_layouts[6])
+    table = third.shapes.add_table(2, 2, Inches(1), Inches(1), Inches(4), Inches(1)).table
+    for (row, col), text in {(0, 0): "Month", (0, 1): "Rain", (1, 0): "June", (1, 1): "90"}.items():
+        table.cell(row, col).text = text
+    path = tmp_path / "lesson.pptx"
+    deck.save(str(path))
+
+    pages = PptxParser().parse(str(path))
+
+    assert [page.number for page in pages] == [1, 3]
+    assert pages[0].text == (
+        "Water cycle\nEvaporation, then rain\nSpeaker notes: Ask who has seen fog."
+    )
+    assert pages[1].text == "Month | Rain\nJune | 90"
+
+
+def test_pptx_that_is_not_a_presentation_is_unreadable(tmp_path: Path) -> None:
+    path = tmp_path / "broken.pptx"
+    path.write_bytes(b"PK\x03\x04 not really a zip")
+
+    with pytest.raises(FileUnreadable):
+        PptxParser().parse(str(path))
+
+
+def test_big_picture_is_scaled_down_for_the_vision_model(tmp_path: Path) -> None:
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 4000, 1000), False)  # type: ignore
+    pixmap.clear_with(200)  # type: ignore[no-untyped-call]
+    path = tmp_path / "photo.png"
+    pixmap.save(str(path))  # type: ignore[no-untyped-call]
+
+    png = PageImager().image(str(path))
+
+    picture = pymupdf.Pixmap(png)  # type: ignore[no-untyped-call]
+    assert (picture.width, picture.height) == (VISION_MAX_SIDE_PX, VISION_MAX_SIDE_PX // 4)
+
+
+def test_pdf_pages_are_rendered_up_to_the_limit(tmp_path: Path) -> None:
+    path = make_pdf(tmp_path / "scan.pdf", ["", "", ""])
+
+    assert len(PageImager().pdf_pages(path, max_pages=2)) == 2

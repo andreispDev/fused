@@ -145,3 +145,16 @@ async def test_stream_records_tokens_and_speed_from_the_last_chunk() -> None:
         40,
     )
     assert (stats.eval_ms, stats.total_ms) == (2000, 3500)
+
+
+@respx.mock
+async def test_pictures_are_sent_as_base64_images() -> None:
+    route = respx.post(CHAT_URL).mock(
+        return_value=httpx.Response(200, json=stream_chunk("A cat.", done=True))
+    )
+    picture = [ChatTurn(MessageRole.USER, "What is this?", images=(b"\x89PNG-bytes",))]
+
+    await OllamaLLM(OllamaHttpClient(BASE_URL), FakeUsageRecorder()).complete(picture, OPTIONS)
+
+    message = json.loads(route.calls[0].request.content)["messages"][0]
+    assert message == {"role": "user", "content": "What is this?", "images": ["iVBORy1ieXRlcw=="]}

@@ -30,7 +30,9 @@ from app.domain.interfaces import (
     VectorStore,
 )
 from app.parsers.docx_parser import DocxParser
+from app.parsers.page_imager import PageImager
 from app.parsers.pdf_parser import PdfParser
+from app.parsers.pptx_parser import PptxParser
 from app.parsers.registry import ParserRegistry
 from app.parsers.table_parser import TableParser
 from app.parsers.text_parser import TextParser
@@ -72,6 +74,7 @@ from app.services.ingestion_service import IngestionService
 from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
 from app.services.model_service import ModelService
+from app.services.picture_reader import PictureReader
 from app.services.rewrite_service import RewriteService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
@@ -128,7 +131,7 @@ class Providers:
 
 def _parser_registry() -> ParserRegistry:
     """Every file type the app reads. A new type = a new parser here (Open/Closed)."""
-    return ParserRegistry([PdfParser(), DocxParser(), TextParser(), TableParser()])
+    return ParserRegistry([PdfParser(), DocxParser(), PptxParser(), TextParser(), TableParser()])
 
 
 def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig) -> Container:
@@ -139,10 +142,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     settings = SettingsService(SqlSettingsRepository(sessions))
     uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
     files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
-    reader = UploadedFileReader(_parser_registry(), uploads_dir)
+    prompts = PromptBuilder()
+    pictures = PictureReader(providers.llm, prompts, settings)
+    reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
     folders = FolderService(SqlFolderRepository(sessions), conversations)
-    prompts = PromptBuilder()
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,

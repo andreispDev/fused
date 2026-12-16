@@ -26,6 +26,7 @@ class ChatTurn:
 
     role: MessageRole
     content: str
+    images: tuple[bytes, ...] = ()  # PNG pictures for a vision model
 
 
 @dataclass(frozen=True)

@@ -6,9 +6,11 @@ from pathlib import Path
 import pymupdf
 from fastapi.testclient import TestClient
 
-from app.core.constants import NO_TEXT_PDF_MESSAGE
+from app.core.constants import NO_TEXT_PDF_MESSAGE, VISION_MODEL
 from app.core.errors import ModelNotPulled
+from app.domain.models import ChatTurn
 from tests.fakes.fake_embedder import FakeEmbedder
+from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_vector_store import FakeVectorStore
 
 PDF = "application/pdf"
@@ -52,13 +54,64 @@ def test_pdf_is_indexed_and_attached_to_the_chat(
     assert client.get(f"/api/conversations/{chat_id}").json()["active_file"]["id"] == info["id"]
 
 
-def test_scanned_pdf_ends_in_a_clear_error(make_client: Callable[..., TestClient]) -> None:
-    client = make_client()
+def read_pictures(messages: list[ChatTurn]) -> str:
+    """A fake vision model: it 'reads' any message that carries a picture."""
+    return "Text read from the picture." if messages[-1].images else "Fake Title"
+
+
+def test_scanned_pdf_is_read_by_the_vision_model(make_client: Callable[..., TestClient]) -> None:
+    llm = FakeLLM(complete_with=read_pictures)
+    client = make_client(llm=llm)
+
+    _, body = upload(client, "scan.pdf", pdf_bytes(["", ""]))
+
+    info = client.get(f"/api/files/{body['file_id']}").json()
+    assert (info["status"], info["page_count"]) == ("ready", 2)
+    vision_calls = [options for messages, options in llm.complete_calls if messages[-1].images]
+    assert [options.model for options in vision_calls] == [VISION_MODEL, VISION_MODEL]
+
+
+def test_scan_with_nothing_on_it_ends_in_a_clear_error(
+    make_client: Callable[..., TestClient],
+) -> None:
+    client = make_client(llm=FakeLLM(completion=""))
 
     _, body = upload(client, "scan.pdf", pdf_bytes(["", ""]))
 
     info = client.get(f"/api/files/{body['file_id']}").json()
     assert (info["status"], info["error_msg"]) == ("error", NO_TEXT_PDF_MESSAGE)
+
+
+def png_bytes() -> bytes:
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20), False)  # type: ignore
+    pixmap.clear_with(255)  # type: ignore[no-untyped-call]
+    return bytes(pixmap.tobytes("png"))  # type: ignore[no-untyped-call]
+
+
+def test_picture_is_read_by_the_vision_model(make_client: Callable[..., TestClient]) -> None:
+    llm = FakeLLM(complete_with=read_pictures)
+    client = make_client(llm=llm)
+
+    _, body = upload(client, "notes.png", png_bytes(), mime="image/png")
+
+    info = client.get(f"/api/files/{body['file_id']}").json()
+    assert (info["status"], info["page_count"], info["chunk_count"]) == ("ready", 1, 1)
+
+
+def test_code_file_is_read_as_text(make_client: Callable[..., TestClient]) -> None:
+    client = make_client()
+
+    _, body = upload(client, "app.py", b"def add(a, b):\n    return a + b\n", mime="text/x-python")
+
+    assert client.get(f"/api/files/{body['file_id']}").json()["status"] == "ready"
+
+
+def test_picture_whose_bytes_are_not_an_image_is_refused(
+    make_client: Callable[..., TestClient],
+) -> None:
+    _, body = upload(make_client(), "fake.png", b"MZ\x90\x00 not a picture", mime="image/png")
+
+    assert body["status_code"] == 415
 
 
 def test_missing_embedding_model_is_reported_on_the_file(

@@ -42,9 +42,33 @@ OLLAMA_TIMEOUT_MESSAGE = (
     "for this computer. Try again, or pick a smaller model in Settings."
 )
 
+# Code, config and web files are read as plain text.
+CODE_EXTENSIONS = (
+    ".json", ".html", ".htm", ".xml", ".css", ".js", ".jsx", ".ts", ".tsx", ".py", ".java",
+    ".c", ".h", ".cpp", ".cs", ".go", ".rs", ".rb", ".php", ".kt", ".swift", ".sql", ".sh",
+    ".ps1", ".bat", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".log",
+)  # fmt: skip
+# Pictures are read by a vision model (it copies the text in them and describes the rest).
+IMAGE_MIMES: dict[str, str] = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".bmp": "image/bmp",
+}
 # Files: extension -> MIME types browsers send for it. The only allow-list.
 # Empty / octet-stream are accepted for plain-text types because Windows often sends those.
 _ANY_TEXT = ("text/plain", "application/octet-stream", "")
+# Browsers guess these from the extension, and not always the same way (".ts" can even come
+# as a video type), so a code file may arrive as any of them.
+_CODE_MIMES = (
+    "text/html", "text/xml", "text/css", "text/javascript", "text/x-python", "text/x-sh",
+    "text/x-java-source", "text/x-c", "text/x-csrc", "text/x-c++src", "text/x-csharp",
+    "text/yaml", "text/x-yaml", "application/json", "application/xml", "application/javascript",
+    "application/x-javascript", "application/x-sh", "application/x-yaml", "application/toml",
+    "application/sql", "application/x-sql", "application/x-python-code", "video/mp2t",
+    "text/x-log", *_ANY_TEXT,
+)  # fmt: skip
 ALLOWED_FILE_TYPES: dict[str, tuple[str, ...]] = {
     ".pdf": ("application/pdf",),
     ".docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document",),
@@ -52,11 +76,22 @@ ALLOWED_FILE_TYPES: dict[str, tuple[str, ...]] = {
     ".md": ("text/markdown", "text/x-markdown", *_ANY_TEXT),
     ".csv": ("text/csv", "application/vnd.ms-excel", *_ANY_TEXT),
     ".xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",),
+    ".pptx": ("application/vnd.openxmlformats-officedocument.presentationml.presentation",),
+    **{ext: _CODE_MIMES for ext in CODE_EXTENSIONS},
+    **{ext: (mime, "application/octet-stream", "") for ext, mime in IMAGE_MIMES.items()},
 }
+# Vision: pictures and scanned PDF pages
+VISION_MODEL = "qwen2.5vl:3b"
+VISION_MAX_PAGES = 30  # scanned PDF pages read per file (each takes several seconds)
+VISION_MAX_SIDE_PX = 1600  # bigger pictures are scaled down: enough to read text, much faster
+SCAN_RENDER_DPI = 150
+VISION_MAX_TOKENS = 1500
+VISION_TEMPERATURE = 0.1
+NO_TEXT_IN_IMAGE_MESSAGE = "The vision model found nothing to read or describe in this picture."
 UPLOADS_DIRNAME = "uploads"
 UPLOAD_READ_BYTES = 1024 * 1024  # read uploads 1 MB at a time to enforce the size limit early
 TABLE_ROWS_PER_PAGE = 50  # CSV/XLSX rows per "page" (rendered as one Markdown table)
-NO_TEXT_PDF_MESSAGE = "This PDF has no selectable text (scanned?)"
+NO_TEXT_PDF_MESSAGE = "This PDF has no text, not even when read as pictures."
 NO_TEXT_MESSAGE = "This file has no text to read."
 UNREADABLE_FILE_MESSAGE = "Couldn't read this file. It may be damaged or password-protected."
 INTERRUPTED_INDEXING_MESSAGE = "Indexing was interrupted (the app was closed). Upload it again."
@@ -147,6 +182,12 @@ FILE_SIGNATURES: dict[str, tuple[bytes, ...]] = {
     ".pdf": (b"%PDF-",),
     ".docx": (b"PK\x03\x04",),
     ".xlsx": (b"PK\x03\x04",),
+    ".pptx": (b"PK\x03\x04",),
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".gif": (b"GIF87a", b"GIF89a"),
+    ".bmp": (b"BM",),
 }
 
 # App lock (PIN). scrypt makes each PIN guess slow (~0.1 s) and memory-hungry (32 MB).

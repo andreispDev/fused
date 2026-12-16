@@ -16,7 +16,9 @@ export function FileDropzone({ onFile, children }: Props) {
             <FileUp className="size-5 text-fg-muted" aria-hidden="true" />
           </span>
           <p className="text-sm font-medium">Drop the file to read it</p>
-          <p className="text-xs text-fg-subtle">PDF, Word, text, Markdown, CSV or Excel</p>
+          <p className="text-xs text-fg-subtle">
+            PDF, Word, PowerPoint, Excel, CSV, pictures, code or text
+          </p>
         </div>
       )}
     </div>

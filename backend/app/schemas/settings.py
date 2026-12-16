@@ -10,6 +10,9 @@ from app.core.constants import (
     MAX_DICTIONARY_WORD_CHARS,
     MAX_DICTIONARY_WORDS,
     OLLAMA_KEEP_ALIVE_FOREVER,
+    VISION_MAX_TOKENS,
+    VISION_MODEL,
+    VISION_TEMPERATURE,
 )
 from app.domain.enums import (
     AnswerFormat,
@@ -61,6 +64,8 @@ class ModelSettings(BaseModel):
     grammar_model: str = ""  # empty = the chat model (one model in memory is faster)
     # Changing it re-indexes every file: vectors of different models can't be compared.
     embedding_model: str = Field(default=EMBEDDING_MODEL, min_length=1)
+    # Reads pictures and scanned PDF pages (Ollama models with vision, e.g. qwen2.5vl).
+    vision_model: str = Field(default=VISION_MODEL, min_length=1)
     general_temperature: float = Field(default=0.6, ge=0.0, le=1.0)
     # Low: in Document mode the model should copy facts from the file, not get creative.
     doc_temperature: float = Field(default=0.1, ge=0.0, le=1.0)
@@ -78,6 +83,11 @@ class ModelSettings(BaseModel):
         """Options for a grammar check (JSON reply, grammar model)."""
         options = self._options(self.grammar_model or self.chat_model, temperature)
         return replace(options, json_mode=True)
+
+    def vision_options(self) -> GenerationOptions:
+        """Options for reading one picture (vision model, a long enough reply)."""
+        options = self._options(self.vision_model, VISION_TEMPERATURE)
+        return replace(options, max_tokens=VISION_MAX_TOKENS)
 
     def _options(self, model: str, temperature: float) -> GenerationOptions:
         keep_alive = OLLAMA_KEEP_ALIVE_FOREVER if self.keep_alive == "always" else self.keep_alive

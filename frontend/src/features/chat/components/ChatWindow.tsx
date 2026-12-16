@@ -51,7 +51,7 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
       </ul>
       <p className="mt-6 flex max-w-md items-center justify-center gap-2 text-[0.8125rem] text-fg-subtle">
         <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
-        Import a file to chat with it (PDF, Word, Excel or text).
+        Import a file to chat with it (PDF, Word, PowerPoint, Excel, a picture, code or text).
       </p>
     </div>
   );

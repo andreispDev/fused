@@ -1,5 +1,6 @@
 """LLM implementation backed by Ollama's /api/chat."""
 
+import base64
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -12,6 +13,13 @@ from app.providers.ollama.http_client import OllamaHttpClient
 from app.providers.ollama.usage import stats_of
 
 
+def _message(turn: ChatTurn) -> dict[str, Any]:
+    message: dict[str, Any] = {"role": turn.role.value, "content": turn.content}
+    if turn.images:
+        message["images"] = [base64.b64encode(image).decode("ascii") for image in turn.images]
+    return message
+
+
 def build_chat_payload(
     messages: list[ChatTurn], options: GenerationOptions, *, stream: bool
 ) -> dict[str, Any]:
@@ -21,7 +29,7 @@ def build_chat_payload(
         model_options["num_predict"] = options.max_tokens
     payload: dict[str, Any] = {
         "model": options.model,
-        "messages": [{"role": turn.role.value, "content": turn.content} for turn in messages],
+        "messages": [_message(turn) for turn in messages],
         "stream": stream,
         "keep_alive": options.keep_alive,
         # Hybrid thinking models would reason silently for a long time before the first visible

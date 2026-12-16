@@ -56,6 +56,7 @@ from app.prompts.summary import (
     TABLES_MAP,
 )
 from app.prompts.title import TITLE_SYSTEM, TITLE_USER
+from app.prompts.vision import VISION_PROMPT
 from app.schemas.settings import GrammarSettings, LearningSettings, UserSettings
 
 # Per mode: the intro, and how the scenario section is labeled (heading, extra rule).
@@ -214,6 +215,10 @@ class PromptBuilder:
         limit = FOLLOW_UP_SOURCE_MAX_CHARS
         user = FOLLOW_UPS_USER.format(question=question[:limit], answer=answer[:limit])
         return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user)]
+
+    def read_picture(self, png: bytes) -> list[ChatTurn]:
+        """Messages that ask a vision model to copy and describe one picture."""
+        return [ChatTurn(MessageRole.USER, VISION_PROMPT, images=(png,))]
 
     def title(self, first_message: str) -> list[ChatTurn]:
         """Messages that ask for a short conversation title."""

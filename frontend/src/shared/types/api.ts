@@ -119,6 +119,8 @@ export type ModelSettings = {
   /** "" = the chat model. */
   grammar_model: string;
   embedding_model: string;
+  /** Reads pictures and scanned PDF pages. */
+  vision_model: string;
   general_temperature: number;
   doc_temperature: number;
   memory_messages: number;

@@ -35,6 +35,13 @@ export function ModelTab({ model, save }: Props) {
         onChange={(grammar_model) => save({ grammar_model })}
         hint="A small model checks faster. One model for both uses less memory."
       />
+      <Select
+        label="Vision model"
+        value={model.vision_model}
+        options={installed.chat}
+        onChange={(vision_model) => save({ vision_model })}
+        hint="Reads pictures and scanned PDFs. Needs a model with vision, e.g. qwen2.5vl:3b."
+      />
       <div className="flex flex-col gap-2">
         <Select
           label="Embedding model"

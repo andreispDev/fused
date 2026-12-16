@@ -1,4 +1,4 @@
-import { FolderInput, MessageSquare, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
+import { FolderInput, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { Menu, type MenuItem } from "../../../shared/components/Menu";
@@ -58,16 +58,8 @@ export function ConversationItem(props: Props) {
           className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
           title={conversation.title}
         >
-          {conversation.pinned ? (
-            <Pin className="size-4 shrink-0 fill-current text-fg" aria-label="Pinned" />
-          ) : (
-            <MessageSquare
-              className={cn(
-                "size-4 shrink-0 transition-colors",
-                isActive ? "fill-current text-fg" : "text-fg-subtle group-hover:text-fg-muted",
-              )}
-              aria-hidden="true"
-            />
+          {conversation.pinned && (
+            <Pin className="size-3.5 shrink-0 fill-current text-fg" aria-label="Pinned" />
           )}
           <span className="truncate">{conversation.title}</span>
         </button>

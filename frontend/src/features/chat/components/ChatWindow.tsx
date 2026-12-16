@@ -1,7 +1,14 @@
 import { Sparkles } from "lucide-react";
 import { Banner } from "../../../shared/components/Banner";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
-import { ActiveFileChip, AttachButton, FileDropzone, useFileUpload } from "../../files";
+import { useRef } from "react";
+import {
+  ActiveFileChip,
+  AttachButton,
+  FileDropzone,
+  QuickActions,
+  useFileUpload,
+} from "../../files";
 import { useChatStream } from "../hooks/useChatStream";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
@@ -48,6 +55,7 @@ export function ChatWindow() {
   const { data } = useConversationDetail(activeId);
   const chat = useChatStream();
   const upload = useFileUpload();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = data?.messages ?? [];
   const pendingQuestion = chat.isActiveChat ? chat.pendingQuestion : null;
   const isEmpty = messages.length === 0 && !pendingQuestion;
@@ -62,6 +70,7 @@ export function ChatWindow() {
           pendingQuestion={pendingQuestion}
           answerSoFar={chat.answerSoFar}
           sources={chat.sources}
+          progress={chat.progress}
           isStreaming={chat.isStreaming && chat.isActiveChat}
         />
       )}
@@ -79,7 +88,17 @@ export function ChatWindow() {
         isStreaming={chat.isStreaming}
         onSend={chat.send}
         onStop={chat.stop}
-        above={<ActiveFileChip uploadingName={upload.uploadingName} />}
+        inputRef={inputRef}
+        above={
+          <>
+            <ActiveFileChip uploadingName={upload.uploadingName} />
+            <QuickActions
+              onSend={chat.send}
+              onAsk={() => inputRef.current?.focus()}
+              disabled={chat.isStreaming}
+            />
+          </>
+        }
         tools={<AttachButton onFile={upload.upload} disabled={upload.uploadingName !== null} />}
       />
     </FileDropzone>

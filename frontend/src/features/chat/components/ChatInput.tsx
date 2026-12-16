@@ -1,5 +1,5 @@
 import { ArrowUp, Square } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Button } from "../../../shared/components/Button";
 import { useChatInput } from "../hooks/useChatInput";
 
@@ -11,17 +11,22 @@ type Props = {
   tools?: ReactNode;
   /** Shown above the box (e.g. the attached file). */
   above?: ReactNode;
+  /** Lets the parent put the cursor in the box. */
+  inputRef?: Ref<HTMLTextAreaElement>;
 };
 
 /** Message box with a round Send / Stop button. */
-export function ChatInput({ isStreaming, onSend, onStop, tools, above }: Props) {
+export function ChatInput({ isStreaming, onSend, onStop, tools, above, inputRef }: Props) {
   const { draft, setDraft, submit, onKeyDown } = useChatInput({ isStreaming, onSend, onStop });
 
   return (
     <form onSubmit={submit} className="px-4 pt-2 pb-4">
-      {above && <div className="mx-auto mb-2 max-w-3xl empty:hidden">{above}</div>}
+      {above && (
+        <div className="mx-auto mb-2 flex max-w-3xl flex-col gap-2 empty:hidden">{above}</div>
+      )}
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-elevated shadow-sm transition-[border-color,box-shadow] duration-(--duration-base) focus-within:border-border-strong focus-within:shadow-md">
         <textarea
+          ref={inputRef}
           aria-label="Message"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}

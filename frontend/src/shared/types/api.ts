@@ -63,8 +63,12 @@ export type ConversationDetail = Conversation & {
 };
 
 /** Events of POST /api/chat (server-sent events). */
+/** A step of a long job, e.g. "Summarizing section 3/8…" (done of total). */
+export type Progress = { message: string; done: number; total: number };
+
 export type ChatStreamEvent =
   | { type: "token"; text: string }
+  | ({ type: "progress" } & Progress)
   | { type: "sources"; sources: Source[] }
   | { type: "done"; message_id: string | null; title: string | null }
   | { type: "error"; error: string; message: string };
@@ -91,12 +95,16 @@ export type ModelSettings = {
   keep_alive: "1m" | "5m" | "30m" | "always";
 };
 
+export type SummaryStyle = "short" | "detailed" | "bullets";
+
 /** schemas/settings.py DocumentSettings */
 export type DocumentSettings = {
   /** Relevance threshold 0.2–0.8: below it Document mode refuses without asking the model. */
   threshold: number;
   /** Passages read per question, 3–10. */
   top_k: number;
+  /** How "Summarize" writes ("Key points" are always bullets). */
+  summary_style: SummaryStyle;
   chunk_size: 500 | 800 | 1200;
 };
 

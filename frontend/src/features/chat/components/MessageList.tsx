@@ -1,4 +1,4 @@
-import type { Message, Source } from "../../../shared/types/api";
+import type { Message, Progress, Source } from "../../../shared/types/api";
 import { useAutoScroll } from "../hooks/useAutoScroll";
 import { MessageBubble } from "./MessageBubble";
 
@@ -7,6 +7,7 @@ type Props = {
   pendingQuestion: string | null;
   answerSoFar: string;
   sources: Source[];
+  progress: Progress | null;
   isStreaming: boolean;
 };
 
@@ -16,10 +17,11 @@ export function MessageList({
   pendingQuestion,
   answerSoFar,
   sources,
+  progress,
   isStreaming,
 }: Props) {
   const { ref, onScroll } = useAutoScroll<HTMLDivElement>(
-    `${messages.length}:${pendingQuestion ?? ""}:${answerSoFar.length}`,
+    `${messages.length}:${pendingQuestion ?? ""}:${answerSoFar.length}:${progress?.done ?? 0}`,
   );
 
   return (
@@ -35,7 +37,13 @@ export function MessageList({
         ))}
         {pendingQuestion && <MessageBubble role="user" content={pendingQuestion} />}
         {isStreaming && (
-          <MessageBubble role="assistant" content={answerSoFar} sources={sources} isStreaming />
+          <MessageBubble
+            role="assistant"
+            content={answerSoFar}
+            sources={sources}
+            progress={progress}
+            isStreaming
+          />
         )}
       </div>
     </div>

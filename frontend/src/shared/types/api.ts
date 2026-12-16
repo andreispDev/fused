@@ -287,3 +287,6 @@ export type SearchResponse = { hits: SearchHit[]; has_more: boolean };
 
 /** schemas/memory.py MemoryOut: what the app remembers about the user across chats. */
 export type MemoryOut = { facts: string[] };
+
+/** domain/enums.py ClarityExtra: what can be added when an answer is explained again. */
+export type ClarityExtra = "scenario" | "table" | "steps" | "examples" | "quiz";

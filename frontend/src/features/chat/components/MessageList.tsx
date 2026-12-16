@@ -3,6 +3,7 @@ import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useJumpToTarget } from "../hooks/useJumpToTarget";
 import { messageAnchorId } from "../jumpStore";
 import { AnswerActions, type AnswerOptions } from "./AnswerActions";
+import { ClarifyPanel } from "./ClarifyPanel";
 import { FollowUps } from "./FollowUps";
 import { MessageBubble } from "./MessageBubble";
 
@@ -19,6 +20,9 @@ type Props = {
   showFollowUps: boolean;
   onAsk: (question: string) => void;
 };
+
+/** The fixed reply of Document mode when the file has no answer (core/constants.py). */
+const NOT_IN_DOCUMENT = "This information is not in the document.";
 
 /** The question each answer replied to (for "Explain simpler"). */
 function questionsBefore(messages: Message[]): (string | null)[] {
@@ -62,15 +66,26 @@ export function MessageList(props: Props) {
               />
             }
             footer={
-              props.showFollowUps &&
-              conversationId &&
               message === lastAnswer &&
               !pendingQuestion && (
-                <FollowUps
-                  conversationId={conversationId}
-                  answerId={message.id}
-                  onAsk={props.onAsk}
-                />
+                <>
+                  {props.answerOptions.canClarify &&
+                    questions[index] &&
+                    message.content.trim() !== NOT_IN_DOCUMENT && (
+                      <ClarifyPanel
+                        onExplainAgain={(again) =>
+                          props.answerOptions.onAskAgain(questions[index] ?? "", again)
+                        }
+                      />
+                    )}
+                  {props.showFollowUps && conversationId && (
+                    <FollowUps
+                      conversationId={conversationId}
+                      answerId={message.id}
+                      onAsk={props.onAsk}
+                    />
+                  )}
+                </>
               )
             }
           />

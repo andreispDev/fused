@@ -1,10 +1,18 @@
 import { postForStream, sendJson } from "../../shared/lib/http";
 import { readSseMessages } from "../../shared/lib/sse";
-import type { ChatStreamEvent, FollowUps } from "../../shared/types/api";
+import type { ChatStreamEvent, ClarityExtra, FollowUps } from "../../shared/types/api";
 import type { ChatChoice } from "./chatChoicesStore";
 
-/** What to ask: the text, this chat's level/theme, and whether it is "Explain simpler". */
-export type ChatAsk = { message: string; choice: ChatChoice; simpler: boolean };
+/** How to ask again: "Explain simpler" and/or the extras ticked under "Make it clearer". */
+export type AskAgain = { simpler?: boolean; extras?: ClarityExtra[] };
+
+/** What to ask: the text, this chat's level/theme, and how to ask it again (if at all). */
+export type ChatAsk = {
+  message: string;
+  choice: ChatChoice;
+  simpler: boolean;
+  extras: ClarityExtra[];
+};
 
 /** POST /api/chat and yield token / sources / progress / done / error events as they arrive. */
 export async function* streamChat(
@@ -19,6 +27,7 @@ export async function* streamChat(
     theme: ask.choice.theme ?? null,
     answer_format: ask.choice.format ?? null,
     simpler: ask.simpler,
+    extras: ask.extras,
   };
   const stream = await postForStream("/chat", body, signal);
   for await (const sse of readSseMessages(stream)) {

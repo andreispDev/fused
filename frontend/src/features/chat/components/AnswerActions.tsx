@@ -1,6 +1,7 @@
 import { Square, Volume2, Wand2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSpeech } from "../../../shared/hooks/useSpeech";
+import type { AskAgain } from "../api";
 import { ActionButton } from "./ActionButton";
 import { CopyButton } from "./CopyButton";
 
@@ -8,7 +9,10 @@ import { CopyButton } from "./CopyButton";
 export type AnswerOptions = {
   canSimplify: boolean;
   canListen: boolean;
+  /** "Make it clearer" under the latest answer (off while an answer is streaming). */
+  canClarify: boolean;
   onSimpler: (question: string) => void;
+  onAskAgain: (question: string, again: AskAgain) => void;
   /** Extra buttons from other features (e.g. "Check grammar"). */
   extra?: (answer: string) => ReactNode;
 };

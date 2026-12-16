@@ -92,7 +92,9 @@ export function ChatWindow({ answerExtra }: Props) {
           answerOptions={{
             canSimplify: view.canSimplify && !chat.isStreaming,
             canListen: view.canListen,
+            canClarify: !chat.isStreaming,
             onSimpler: (question) => void chat.send(question, { simpler: true }),
+            onAskAgain: (question, again) => void chat.send(question, again),
             extra: answerExtra,
           }}
           showSources={view.showSources}

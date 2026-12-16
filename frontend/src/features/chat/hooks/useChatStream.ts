@@ -8,7 +8,7 @@ import {
   useActiveConversation,
   useCreateConversation,
 } from "../../conversations";
-import { streamChat, type ChatAsk } from "../api";
+import { streamChat, type AskAgain, type ChatAsk } from "../api";
 import { choiceFor, useChatChoices } from "../chatChoicesStore";
 
 export type ChatStreamState = {
@@ -80,15 +80,15 @@ export function useChatStream() {
   const [state, setState] = useState<ChatStreamState>(IDLE);
   const { choices, adopt } = useChatChoices();
 
-  /** Ask a question; `simpler` re-asks it one level easier with a new example. */
+  /** Ask a question; `again` re-asks it simpler and/or with ticked extras (table, scenario...). */
   const send = useCallback(
-    async (question: string, { simpler = false }: { simpler?: boolean } = {}) => {
+    async (question: string, { simpler = false, extras = [] }: AskAgain = {}) => {
       if (controllerRef.current) return;
       const controller = new AbortController();
       controllerRef.current = controller;
       setState({ ...IDLE, conversationId: activeId, pendingQuestion: question, isStreaming: true });
       try {
-        const ask = { message: question, choice: choiceFor(choices, activeId), simpler };
+        const ask = { message: question, choice: choiceFor(choices, activeId), simpler, extras };
         const conversationId = activeId ?? (await createConversation()).id;
         if (!activeId) adopt(conversationId);
         setState((s) => ({ ...s, conversationId }));

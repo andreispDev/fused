@@ -17,6 +17,7 @@ import { notYetSaved } from "../pendingQuestion";
 import { ChatChoicePicker } from "./ChatChoicePicker";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
+import { Chip } from "../../../shared/components/Chip";
 
 const STARTERS = [
   "How does the internet work?",
@@ -32,23 +33,19 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         What do you want to learn today?
       </h2>
-      <p className="max-w-md text-[0.9375rem] leading-relaxed text-pretty text-fg-muted">
+      <p className="max-w-md text-body text-pretty text-fg-muted">
         Ask anything. You'll get a quick answer, a step-by-step explanation and a real-life example.
       </p>
       <ul className="mt-2 flex flex-wrap justify-center gap-2">
         {STARTERS.map((question) => (
           <li key={question}>
-            <button
-              type="button"
-              onClick={() => onPick(question)}
-              className="lift h-8 rounded-full border border-border px-3.5 text-[0.8125rem] text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-95"
-            >
+            <Chip className="lift" onClick={() => onPick(question)}>
               {question}
-            </button>
+            </Chip>
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex max-w-md items-center justify-center gap-2 text-[0.8125rem] text-fg-subtle">
+      <p className="mt-6 flex max-w-md items-center justify-center gap-2 text-xs text-fg-subtle">
         <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
         Import a file to chat with it (PDF, Word, PowerPoint, Excel, a picture, code or text).
       </p>

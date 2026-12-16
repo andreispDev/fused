@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { Chip } from "../../../shared/components/Chip";
 import { useState, type RefObject } from "react";
 import { useSelectedTerm } from "../hooks/useSelectedTerm";
 import { ExplainDialog } from "./ExplainDialog";
@@ -31,8 +32,9 @@ export function ExplainSelection({ container }: Props) {
   return (
     <>
       {selected && (
-        <button
-          type="button"
+        <Chip
+          tone="solid"
+          icon={Sparkles}
           // Keep the highlight: a mousedown here would otherwise clear the selection first.
           onPointerDown={(event) => event.preventDefault()}
           onClick={open}
@@ -40,11 +42,10 @@ export function ExplainSelection({ container }: Props) {
             left: insideWindow(selected.x),
             top: isBelow ? selected.y + 28 : selected.y - 8,
           }}
-          className="explain-pop fixed z-40 flex h-8 whitespace-nowrap -translate-x-1/2 -translate-y-full items-center gap-1.5 rounded-full bg-primary px-3 text-[0.8125rem] font-medium text-primary-fg shadow-lg transition-[scale,opacity] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95"
+          className="explain-pop fixed z-40 -translate-x-1/2 -translate-y-full whitespace-nowrap shadow-lg"
         >
-          <Sparkles className="size-3.5 fill-current" aria-hidden="true" />
           Explain “{selected.term.length > 24 ? `${selected.term.slice(0, 24)}…` : selected.term}”
-        </button>
+        </Chip>
       )}
       <ExplainDialog
         term={asked?.term ?? null}

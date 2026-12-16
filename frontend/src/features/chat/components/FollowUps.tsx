@@ -1,5 +1,6 @@
 import { CornerDownRight } from "lucide-react";
 import { useFollowUps } from "../hooks/useFollowUps";
+import { Chip } from "../../../shared/components/Chip";
 
 type Props = { conversationId: string; answerId: string; onAsk: (question: string) => void };
 
@@ -21,14 +22,9 @@ export function FollowUps({ conversationId, answerId, onAsk }: Props) {
       <ul className="flex flex-col items-start gap-1.5">
         {questions.map((question) => (
           <li key={question}>
-            <button
-              type="button"
-              onClick={() => onAsk(question)}
-              className="lift inline-flex items-start gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-[0.8125rem] leading-snug text-fg-muted transition-[background-color,color,border-color,scale] hover:border-border-strong hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.98]"
-            >
-              <CornerDownRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <Chip className="lift" multiline icon={CornerDownRight} onClick={() => onAsk(question)}>
               {question}
-            </button>
+            </Chip>
           </li>
         ))}
       </ul>

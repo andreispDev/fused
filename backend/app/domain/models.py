@@ -49,7 +49,6 @@ class Conversation:
     title: str
     created_at: datetime
     updated_at: datetime
-    active_file_id: str | None = None
     pinned: bool = False
     folder_id: str | None = None
 
@@ -201,3 +200,5 @@ class FileRecord:
     page_count: int = 0
     chunk_count: int = 0
     error_msg: str | None = None
+    conversation_id: str | None = None  # the chat it belongs to
+    content_hash: str = ""  # SHA-256 of the bytes, to spot the same file twice

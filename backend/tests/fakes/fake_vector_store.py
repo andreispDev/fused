@@ -1,5 +1,7 @@
 """Fake VectorStore: keeps chunks in a dict; search returns them with scripted scores."""
 
+from collections.abc import Sequence
+
 from app.domain.models import Chunk, ScoredChunk
 
 
@@ -16,9 +18,11 @@ class FakeVectorStore:
         self.chunks_by_file.setdefault(file_id, []).extend(chunks)
         self.vectors.setdefault(file_id, []).extend(vectors)
 
-    async def search(self, file_id: str, vector: list[float], top_k: int) -> list[ScoredChunk]:
-        """The file's first chunks, paired with the scripted scores."""
-        stored = self.chunks_by_file.get(file_id, [])[:top_k]
+    async def search(
+        self, file_ids: Sequence[str], vector: list[float], top_k: int
+    ) -> list[ScoredChunk]:
+        """The files' first chunks (in the order given), paired with the scripted scores."""
+        stored = [c for file_id in file_ids for c in self.chunks_by_file.get(file_id, [])][:top_k]
         return [ScoredChunk(c, s) for c, s in zip(stored, self.scores, strict=False)]
 
     async def chunks(self, file_id: str) -> list[Chunk]:

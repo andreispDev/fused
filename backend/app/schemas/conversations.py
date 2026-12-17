@@ -24,7 +24,6 @@ class ConversationOut(BaseModel):
 
     id: str
     title: str
-    active_file_id: str | None
     pinned: bool
     folder_id: str | None
     created_at: datetime
@@ -63,7 +62,7 @@ _SOURCES = TypeAdapter(list[SourceOut])
 
 
 class ConversationDetail(ConversationOut):
-    """A conversation with all its messages and the file it answers from (if any)."""
+    """A conversation with all its messages and the files it answers from (none = General)."""
 
     messages: list[MessageOut]
-    active_file: FileInfo | None = None
+    files: list[FileInfo] = Field(default_factory=list)

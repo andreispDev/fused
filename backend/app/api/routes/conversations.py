@@ -59,8 +59,15 @@ async def delete_conversation(conversation_id: str, service: Service) -> Respons
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.delete("/{conversation_id}/file", status_code=status.HTTP_204_NO_CONTENT)
-async def detach_file(conversation_id: str, files: Files) -> Response:
-    """Remove the conversation's file and go back to General mode."""
-    await files.detach(conversation_id)
+@router.delete("/{conversation_id}/files", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_all_files(conversation_id: str, files: Files) -> Response:
+    """Remove every file of the chat and go back to General mode."""
+    await files.remove_all(conversation_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/{conversation_id}/files/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_file(conversation_id: str, file_id: str, files: Files) -> Response:
+    """Remove one file from the chat (General mode again if it was the last)."""
+    await files.remove(conversation_id, file_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

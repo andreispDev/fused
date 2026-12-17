@@ -1,5 +1,6 @@
 """Chooses the answer mode for a chat (General or Document) and the answerer for it."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from app.core.constants import (
@@ -7,7 +8,7 @@ from app.core.constants import (
     FILE_FAILED_MESSAGE,
     FILE_STILL_INDEXING_MESSAGE,
 )
-from app.core.errors import FileNotReady
+from app.core.errors import FileNotFound, FileNotReady
 from app.domain.enums import ChatMode, ClarityExtra, FileStatus, MessageRole
 from app.domain.models import ChatTurn
 from app.schemas.settings import UserSettings
@@ -27,7 +28,7 @@ class Question:
     text: str
     history: list[ChatTurn]
     settings: UserSettings
-    file_id: str | None  # set = Document mode
+    files: Mapping[str, str]  # the ready files to answer from (id -> name); empty = General
     needs_title: bool
     simpler: bool = False  # "Explain simpler"
     extras: tuple[ClarityExtra, ...] = ()  # "Make it clearer"
@@ -40,7 +41,7 @@ class Question:
     @property
     def mode(self) -> ChatMode:
         """Document mode when the chat has a ready file, General otherwise."""
-        return ChatMode.DOCUMENT if self.file_id else ChatMode.GENERAL
+        return ChatMode.DOCUMENT if self.files else ChatMode.GENERAL
 
 
 class AnswerRouter:
@@ -58,26 +59,34 @@ class AnswerRouter:
         self._document = document
         self._summaries = summaries
 
-    def ready_file_id(self, file_id: str | None) -> str | None:
-        """The file to answer from (None = General mode); FileNotReady if it can't be used."""
-        info = self._files.info_or_none(file_id)
-        if info is None:
-            return None
-        if info.status == FileStatus.READY:
-            return info.id
-        # Never fall back to General mode silently: the user expects answers from the file.
-        failed = info.status == FileStatus.ERROR
+    def ready_files(self, conversation_id: str, only: str | None = None) -> dict[str, str]:
+        """The chat's ready files (id -> name), or only one of them; empty = General mode.
+
+        Files still being read, or that failed, are left out while others are ready. If none is
+        ready, FileNotReady: never fall back to General silently when the chat has files.
+        """
+        files = self._files.files_of(conversation_id)
+        if only is not None:
+            files = [info for info in files if info.id == only]
+            if not files:
+                raise FileNotFound(only)
+        if not files:
+            return {}
+        ready = {info.id: info.original_name for info in files if info.status == FileStatus.READY}
+        if ready:
+            return ready
+        failed = all(info.status == FileStatus.ERROR for info in files)
         raise FileNotReady(FILE_FAILED_MESSAGE if failed else FILE_STILL_INDEXING_MESSAGE)
 
     async def answer(self, question: Question) -> Answer:
         """The answer stream from the right answerer."""
-        if question.file_id:
+        if question.files:
             task = detect_task(question.text)
-            if task:  # "Summarize", "Key points", "Extract tables": the whole file, not top-k
-                return await self._summaries.run(task, question.file_id, question.settings)
+            if task:  # "Summarize", "Key points", "Extract tables": whole files, not top-k
+                return await self._summaries.run(task, question.files, question.settings)
             return await self._document.answer(
                 DocumentQuestion(
-                    question.text, question.file_id, question.earlier_questions(), question.extras
+                    question.text, question.files, question.earlier_questions(), question.extras
                 ),
                 question.settings,
                 simpler=question.simpler,

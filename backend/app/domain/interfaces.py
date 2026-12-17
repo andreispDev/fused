@@ -1,6 +1,6 @@
 """Small interfaces (Protocols) that services depend on. Providers and repos implement them."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -68,7 +68,9 @@ class VectorStore(Protocol):
 
     async def add(self, file_id: str, chunks: list[Chunk], vectors: list[list[float]]) -> None: ...
 
-    async def search(self, file_id: str, vector: list[float], top_k: int) -> list[ScoredChunk]: ...
+    async def search(
+        self, file_ids: Sequence[str], vector: list[float], top_k: int
+    ) -> list[ScoredChunk]: ...
 
     async def delete_file(self, file_id: str) -> None: ...
 
@@ -163,6 +165,8 @@ class FileRepository(Protocol):
     def list_unfinished(self) -> list[FileRecord]: ...
 
     def list_all(self) -> list[FileRecord]: ...
+
+    def list_for_conversation(self, conversation_id: str) -> list[FileRecord]: ...
 
 
 class UsageRecorder(Protocol):

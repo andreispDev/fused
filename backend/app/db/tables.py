@@ -12,7 +12,6 @@ class ConversationRow(SQLModel, table=True):
 
     id: str = Field(primary_key=True)
     title: str
-    active_file_id: str | None = Field(default=None)
     pinned: bool = Field(default=False)
     folder_id: str | None = Field(default=None, index=True)
     created_at: datetime
@@ -58,7 +57,11 @@ class FileRow(SQLModel, table=True):
     __tablename__ = "file"
 
     id: str = Field(primary_key=True)
+    # The chat it belongs to (a chat can hold many files).
+    conversation_id: str | None = Field(default=None, index=True)
     original_name: str
+    # SHA-256 of the bytes, to skip a file already in the chat.
+    content_hash: str = Field(default="")
     extension: str
     mime: str
     size_bytes: int

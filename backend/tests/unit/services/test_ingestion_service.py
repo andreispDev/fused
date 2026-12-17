@@ -52,5 +52,5 @@ async def test_a_file_removed_while_indexing_is_not_brought_back(tmp_path: Path)
     store.add = add_then_remove  # type: ignore[method-assign]
     await container.ingestion.ingest(info.id)
 
-    assert container.files.info_or_none(info.id) is None
+    assert container.files.files_of(chat.id) == []
     assert store.chunks_by_file == {}

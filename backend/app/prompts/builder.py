@@ -1,6 +1,7 @@
 """PromptBuilder: turns settings + conversation into LLM messages. Services never write prompts."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import date
 
@@ -48,6 +49,8 @@ from app.prompts.document import (
     DOCUMENT_SCENARIO_RULE,
     DOCUMENT_USER,
     EARLIER_QUESTION_HINT,
+    FILE_NOTES_LABEL,
+    FILE_PASSAGE_BLOCK,
     PASSAGE_BLOCK,
     PASSAGE_SEPARATOR,
 )
@@ -185,6 +188,7 @@ class PromptBuilder:
         simpler: bool = False,
         extras: tuple[ClarityExtra, ...] = (),
         earlier_questions: tuple[str, ...] = (),
+        file_names: Mapping[str, str] | None = None,
     ) -> list[ChatTurn]:
         """Messages for a Document-mode answer: strict system prompt, then passages + question.
 
@@ -197,7 +201,7 @@ class PromptBuilder:
             analogies=settings.document.analogies,
             simpler=simpler,
         )
-        context = self.passages([passage.chunk for passage in passages])
+        context = self.passages([passage.chunk for passage in passages], file_names)
         if earlier_questions:
             question += EARLIER_QUESTION_HINT.format(previous=earlier_questions[-1])
         user_text = DOCUMENT_USER.format(passages=context, question=question)
@@ -220,10 +224,23 @@ class PromptBuilder:
         return self._summary(TABLES_MAP.format(passages=self.passages(section)), learning)
 
     @staticmethod
-    def passages(chunks: list[Chunk]) -> str:
-        """Chunks as page-tagged passages, like Document mode shows them."""
-        blocks = [PASSAGE_BLOCK.format(page=c.page, text=c.text) for c in chunks]
+    def passages(chunks: list[Chunk], file_names: Mapping[str, str] | None = None) -> str:
+        """Chunks as page-tagged passages; with several files, each also names its file."""
+        if not file_names or len(file_names) < 2:
+            blocks = [PASSAGE_BLOCK.format(page=c.page, text=c.text) for c in chunks]
+        else:
+            blocks = [
+                FILE_PASSAGE_BLOCK.format(
+                    file=file_names.get(c.file_id, ""), page=c.page, text=c.text
+                )
+                for c in chunks
+            ]
         return PASSAGE_SEPARATOR.join(blocks)
+
+    @staticmethod
+    def file_notes(file_name: str, notes: str) -> str:
+        """Summary notes of one section, labeled with its file (chats with several files)."""
+        return FILE_NOTES_LABEL.format(file=file_name, text=notes)
 
     @staticmethod
     def _summary(user_text: str, learning: LearningSettings) -> list[ChatTurn]:

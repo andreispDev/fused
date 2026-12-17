@@ -63,7 +63,6 @@ class SqlConversationRepository(BaseRepository[ConversationRow]):
             title=self._cipher.open(row.title),
             created_at=as_utc(row.created_at),
             updated_at=as_utc(row.updated_at),
-            active_file_id=row.active_file_id,
             pinned=row.pinned,
             folder_id=row.folder_id,
         )
@@ -74,7 +73,6 @@ class SqlConversationRepository(BaseRepository[ConversationRow]):
             title=self._cipher.seal(conversation.title),
             created_at=conversation.created_at,
             updated_at=conversation.updated_at,
-            active_file_id=conversation.active_file_id,
             pinned=conversation.pinned,
             folder_id=conversation.folder_id,
         )

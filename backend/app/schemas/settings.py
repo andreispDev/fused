@@ -134,6 +134,8 @@ class DocumentSettings(BaseModel):
     # The analogy section of document answers (always labeled "not from the document").
     analogies: bool = True
     auto_delete_days: AutoDeleteDays = 0
+    # Total size of the files one chat can hold (each file also has MAX_UPLOAD_MB).
+    max_chat_files_mb: int = Field(default=200, ge=25, le=1000)
 
 
 class GrammarSettings(BaseModel):

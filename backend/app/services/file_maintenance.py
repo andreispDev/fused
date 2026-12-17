@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import timedelta
 
 from app.domain.enums import FileStatus
-from app.domain.interfaces import ConversationRepository, FileRepository, VectorStore
+from app.domain.interfaces import FileRepository, VectorStore
 from app.domain.models import utc_now
 from app.services.file_service import FileService
 from app.services.settings_service import SettingsService
@@ -19,13 +19,11 @@ class FileMaintenance:
     def __init__(
         self,
         files: FileRepository,
-        conversations: ConversationRepository,
         file_service: FileService,
         store: VectorStore,
         settings: SettingsService,
     ) -> None:
         self._files = files
-        self._conversations = conversations
         self._file_service = file_service
         self._store = store
         self._settings = settings
@@ -58,9 +56,6 @@ class FileMaintenance:
         return queued
 
     async def _delete(self, file_ids: set[str]) -> int:
-        for conversation in self._conversations.list_recent():
-            if conversation.active_file_id in file_ids:
-                self._conversations.save(replace(conversation, active_file_id=None))
         for file_id in file_ids:
             await self._file_service.discard(file_id)
         return len(file_ids)

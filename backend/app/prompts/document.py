@@ -24,6 +24,9 @@ This section is ONLY an analogy to make the document's facts easier to picture.
 It must not add any new facts, numbers or claims. Do not cite pages in it."""
 
 PASSAGE_BLOCK = "[p. {page}]\n{text}"
+# With several files in the chat, each passage and summary note also names its file.
+FILE_PASSAGE_BLOCK = "File: {file}\n[p. {page}]\n{text}"
+FILE_NOTES_LABEL = "Notes from the file {file}:\n{text}"
 PASSAGE_SEPARATOR = "\n\n---\n\n"
 
 # After the new question, so words like "that", "it" or "more" point at the right topic.

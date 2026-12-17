@@ -15,6 +15,8 @@ from app.services.summary_service import SummaryService, group_by_size
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_vector_store import FakeVectorStore
 
+FILES = {"f1": "a.pdf"}  # file id -> name
+
 SECTION_CHARS = 3000 * 4  # default settings: 3000 tokens per section
 
 
@@ -53,7 +55,7 @@ async def test_a_short_file_is_summarized_in_one_call() -> None:
     llm = FakeLLM(tokens=["# Title"])
     service = await make([chunk(1), chunk(2)], llm)
 
-    steps, text = await drain(await service.run(DocumentTask.SUMMARY, "f1", UserSettings()))
+    steps, text = await drain(await service.run(DocumentTask.SUMMARY, FILES, UserSettings()))
 
     assert (steps, text) == ([], "# Title")
     assert llm.complete_calls == []
@@ -69,7 +71,7 @@ async def test_a_long_file_is_mapped_per_section_with_progress_then_reduced() ->
     service = await make(chunks, llm)
 
     settings = UserSettings(model=ModelSettings(num_ctx=8192))  # sections of SECTION_CHARS
-    steps, text = await drain(await service.run(DocumentTask.SUMMARY, "f1", settings))
+    steps, text = await drain(await service.run(DocumentTask.SUMMARY, FILES, settings))
 
     assert text == "Summary"
     assert [(s.done, s.total) for s in steps] == [(1, 3), (2, 3), (3, 3), (3, 3)]
@@ -86,7 +88,7 @@ async def test_key_points_are_always_bullets() -> None:
     service = await make([chunk(1)], llm)
     settings = UserSettings(document=DocumentSettings(summary_style=SummaryStyle.SHORT))
 
-    await drain(await service.run(DocumentTask.KEY_POINTS, "f1", settings))
+    await drain(await service.run(DocumentTask.KEY_POINTS, FILES, settings))
 
     assert STYLE_TEXT[SummaryStyle.BULLETS] in llm.stream_calls[0][0][-1].content
 
@@ -96,7 +98,7 @@ async def test_notes_too_long_for_one_call_are_merged_first() -> None:
     settings = UserSettings(model=ModelSettings(num_ctx=2048))  # 1024 tokens = 4096 chars
     service = await make([chunk(page, 4000) for page in range(1, 4)], llm)
 
-    await drain(await service.run(DocumentTask.SUMMARY, "f1", settings))
+    await drain(await service.run(DocumentTask.SUMMARY, FILES, settings))
 
     assert len(llm.complete_calls) == 3 + 2  # 3 sections, then 2 merges of the notes
 
@@ -106,7 +108,7 @@ async def test_tables_are_copied_in_order_and_sections_without_tables_skipped() 
     llm = FakeLLM(complete_with=lambda m: answers[note_for_pages(m).split()[1]])
     service = await make([chunk(page, SECTION_CHARS) for page in range(1, 4)], llm)
 
-    steps, text = await drain(await service.run(DocumentTask.TABLES, "f1", UserSettings()))
+    steps, text = await drain(await service.run(DocumentTask.TABLES, FILES, UserSettings()))
 
     assert text == answers["1"] + "\n\n" + answers["3"]
     assert [s.done for s in steps] == [1, 2, 3]
@@ -117,7 +119,7 @@ async def test_no_tables_found() -> None:
     llm = FakeLLM(completion="NONE")
     service = await make([chunk(1)], llm)
 
-    _, text = await drain(await service.run(DocumentTask.TABLES, "f1", UserSettings()))
+    _, text = await drain(await service.run(DocumentTask.TABLES, FILES, UserSettings()))
 
     assert text == NO_TABLES_MESSAGE
 
@@ -126,7 +128,7 @@ async def test_a_file_without_chunks_gets_the_refusal() -> None:
     llm = FakeLLM()
     service = await make([], llm)
 
-    _, text = await drain(await service.run(DocumentTask.SUMMARY, "f1", UserSettings()))
+    _, text = await drain(await service.run(DocumentTask.SUMMARY, FILES, UserSettings()))
 
     assert text == NOT_IN_DOCUMENT
     assert llm.stream_calls == llm.complete_calls == []

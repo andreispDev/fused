@@ -21,7 +21,7 @@ async def test_search_returns_closest_chunks_of_that_file_only(store: ChromaVect
     await store.add("f1", [chunk("f1", 0, "cats"), chunk("f1", 1, "dogs")], [[1, 0], [0, 1]])
     await store.add("f2", [chunk("f2", 0, "other cats")], [[1, 0]])
 
-    results = await store.search("f1", [0.9, 0.1], top_k=5)
+    results = await store.search(["f1"], [0.9, 0.1], top_k=5)
 
     assert [r.chunk.text for r in results] == ["cats", "dogs"]
     assert results[0].chunk == chunk("f1", 0, "cats")
@@ -34,13 +34,13 @@ async def test_delete_file_removes_only_its_chunks(store: ChromaVectorStore) -> 
 
     await store.delete_file("f1")
 
-    assert await store.search("f1", [1, 0], top_k=5) == []
-    assert len(await store.search("f2", [1, 0], top_k=5)) == 1
+    assert await store.search(["f1"], [1, 0], top_k=5) == []
+    assert len(await store.search(["f2"], [1, 0], top_k=5)) == 1
 
 
 async def test_data_survives_reopening(tmp_path: Path) -> None:
     await ChromaVectorStore(tmp_path / "chroma").add("f1", [chunk("f1", 0, "kept")], [[1, 0]])
 
-    results = await ChromaVectorStore(tmp_path / "chroma").search("f1", [1, 0], top_k=1)
+    results = await ChromaVectorStore(tmp_path / "chroma").search(["f1"], [1, 0], top_k=1)
 
     assert [r.chunk.text for r in results] == ["kept"]

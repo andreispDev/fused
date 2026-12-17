@@ -51,7 +51,7 @@ def test_pdf_is_indexed_and_attached_to_the_chat(
     assert info["status"] == "ready"
     assert info["page_count"] == 30
     assert info["chunk_count"] == len(store.chunks_by_file[str(body["file_id"])]) == 30
-    assert client.get(f"/api/conversations/{chat_id}").json()["active_file"]["id"] == info["id"]
+    assert client.get(f"/api/conversations/{chat_id}").json()["files"][0]["id"] == info["id"]
 
 
 def read_pictures(messages: list[ChatTurn]) -> str:
@@ -147,15 +147,79 @@ def test_file_over_the_size_limit_is_rejected_and_not_kept(
     assert list((tmp_path / "uploads").iterdir()) == []
 
 
-def test_a_new_upload_replaces_the_old_file(make_client: Callable[..., TestClient]) -> None:
+def test_a_new_upload_is_added_beside_the_others(make_client: Callable[..., TestClient]) -> None:
     store = FakeVectorStore()
     client = make_client(store=store)
     chat_id, first = upload(client, "a.txt", b"First.", mime="text/plain")
 
     _, second = upload(client, "b.txt", b"Second.", mime="text/plain", conversation_id=chat_id)
 
-    assert client.get(f"/api/files/{first['file_id']}").status_code == 404
+    files = client.get(f"/api/conversations/{chat_id}").json()["files"]
+    assert [f["id"] for f in files] == [first["file_id"], second["file_id"]]
+    assert set(store.chunks_by_file) == {first["file_id"], second["file_id"]}
+
+
+def test_twenty_files_are_all_read_one_after_another(
+    make_client: Callable[..., TestClient],
+) -> None:
+    client = make_client(store=FakeVectorStore())
+    chat_id = client.post("/api/conversations", json={}).json()["id"]
+
+    for i in range(20):
+        upload(client, f"n{i}.txt", f"Note {i}.".encode(), "text/plain", chat_id)
+
+    files = client.get(f"/api/conversations/{chat_id}").json()["files"]
+    assert [f["original_name"] for f in files] == [f"n{i}.txt" for i in range(20)]
+    assert {f["status"] for f in files} == {"ready"}
+
+
+def test_a_failing_file_in_the_middle_leaves_the_others_ready(
+    make_client: Callable[..., TestClient],
+) -> None:
+    client = make_client(llm=FakeLLM(completion=""), store=FakeVectorStore())
+    chat_id, _ = upload(client, "a.txt", b"First.", mime="text/plain")
+    upload(client, "scan.pdf", pdf_bytes(["", ""]), conversation_id=chat_id)  # nothing to read
+    upload(client, "c.txt", b"Third.", mime="text/plain", conversation_id=chat_id)
+
+    files = client.get(f"/api/conversations/{chat_id}").json()["files"]
+    assert [f["status"] for f in files] == ["ready", "error", "ready"]
+
+
+def test_the_same_file_twice_in_one_chat_is_refused(
+    make_client: Callable[..., TestClient], tmp_path: Path
+) -> None:
+    client = make_client(store=FakeVectorStore())
+    chat_id, _ = upload(client, "a.txt", b"Same text.", mime="text/plain")
+
+    _, again = upload(client, "copy.txt", b"Same text.", "text/plain", chat_id)
+
+    assert (again["status_code"], again["error"]) == (409, "file_already_added")
+    assert len(list((tmp_path / "uploads").iterdir())) == 1  # the copy was not kept
+
+
+def test_removing_one_file_keeps_the_others(make_client: Callable[..., TestClient]) -> None:
+    store = FakeVectorStore()
+    client = make_client(store=store)
+    chat_id, first = upload(client, "a.txt", b"First.", mime="text/plain")
+    _, second = upload(client, "b.txt", b"Second.", mime="text/plain", conversation_id=chat_id)
+
+    response = client.delete(f"/api/conversations/{chat_id}/files/{first['file_id']}")
+
+    assert response.status_code == 204
+    files = client.get(f"/api/conversations/{chat_id}").json()["files"]
+    assert [f["id"] for f in files] == [second["file_id"]]
     assert list(store.chunks_by_file) == [second["file_id"]]
+
+
+def test_a_file_of_another_chat_cannot_be_removed(make_client: Callable[..., TestClient]) -> None:
+    client = make_client(store=FakeVectorStore())
+    _, body = upload(client, "a.txt", b"Mine.", mime="text/plain")
+    other = client.post("/api/conversations", json={}).json()["id"]
+
+    response = client.delete(f"/api/conversations/{other}/files/{body['file_id']}")
+
+    assert response.status_code == 404
+    assert client.get(f"/api/files/{body['file_id']}").status_code == 200
 
 
 def test_detaching_goes_back_to_general_mode_and_deletes_the_file(
@@ -165,9 +229,9 @@ def test_detaching_goes_back_to_general_mode_and_deletes_the_file(
     client = make_client(store=store)
     chat_id, body = upload(client, "a.txt", b"Text.", mime="text/plain")
 
-    assert client.delete(f"/api/conversations/{chat_id}/file").status_code == 204
+    assert client.delete(f"/api/conversations/{chat_id}/files").status_code == 204
 
-    assert client.get(f"/api/conversations/{chat_id}").json()["active_file"] is None
+    assert client.get(f"/api/conversations/{chat_id}").json()["files"] == []
     assert client.get(f"/api/files/{body['file_id']}").status_code == 404
     assert store.chunks_by_file == {}
     assert list((tmp_path / "uploads").iterdir()) == []

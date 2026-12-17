@@ -1,7 +1,7 @@
 """Document mode: answers a question using only the passages of one file."""
 
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
 
 from app.core.constants import (
@@ -20,10 +20,10 @@ from app.services.grounding_check import check_answer, warning_note
 
 @dataclass(frozen=True)
 class DocumentQuestion:
-    """A question about one file, with the chat's earlier questions for follow-ups."""
+    """A question about a chat's files (id -> name), with earlier questions for follow-ups."""
 
     text: str
-    file_id: str
+    files: Mapping[str, str]
     earlier: tuple[str, ...] = ()
     extras: tuple[ClarityExtra, ...] = ()
 
@@ -62,10 +62,10 @@ async def with_grounding_note(
 
 def best_per_chunk(results: list[list[ScoredChunk]], top_k: int) -> list[ScoredChunk]:
     """Results of several searches as one list: each chunk once, with its best score."""
-    best: dict[tuple[int, int], ScoredChunk] = {}
+    best: dict[tuple[str, int], ScoredChunk] = {}
     for found in results:
         for passage in found:
-            key = (passage.chunk.page, passage.chunk.chunk_index)
+            key = (passage.chunk.file_id, passage.chunk.chunk_index)  # unique across files
             if key not in best or passage.score > best[key].score:
                 best[key] = passage
     return sorted(best.values(), key=lambda p: p.score, reverse=True)[:top_k]
@@ -94,6 +94,7 @@ class DocumentAnswerer:
             simpler=simpler,
             extras=question.extras,
             earlier_questions=question.earlier,
+            file_names=question.files,
         )
         options = settings.model.generation_options(settings.model.doc_temperature)
         tokens = with_grounding_note(self._llm.stream(messages, options), passages)
@@ -112,7 +113,8 @@ class DocumentAnswerer:
         model = settings.model.embedding_model
         vectors = await self._embedder.embed([as_search_query(q, model) for q in queries], model)
         top_k = settings.document.top_k
-        results = [await self._store.search(question.file_id, v, top_k) for v in vectors]
+        file_ids = list(question.files)  # one search over every file of the chat
+        results = [await self._store.search(file_ids, v, top_k) for v in vectors]
         return best_per_chunk(results, top_k)
 
     @staticmethod

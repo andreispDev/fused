@@ -60,13 +60,13 @@ class ConversationService:
         return ConversationOut.model_validate(self._conversations.save(conversation))
 
     def detail(self, conversation_id: str) -> ConversationDetail:
-        """A conversation with all its messages and its active file."""
+        """A conversation with all its messages and its files."""
         conversation = self._existing(conversation_id)
         messages = self._messages.list_for_conversation(conversation_id)
         return ConversationDetail(
             **ConversationOut.model_validate(conversation).model_dump(),
             messages=[MessageOut.of(m) for m in messages],
-            active_file=self._files.info_or_none(conversation.active_file_id),
+            files=self._files.files_of(conversation_id),
         )
 
     async def delete_all(self) -> None:
@@ -75,8 +75,8 @@ class ConversationService:
             await self.delete(conversation.id)
 
     async def delete(self, conversation_id: str) -> None:
-        """Delete a conversation, its messages and its file."""
-        await self._files.detach(conversation_id)  # ConversationNotFound if it doesn't exist
+        """Delete a conversation, its messages and its files."""
+        await self._files.remove_all(conversation_id)  # ConversationNotFound if it doesn't exist
         if not self._conversations.delete(conversation_id):
             raise ConversationNotFound(conversation_id)
 

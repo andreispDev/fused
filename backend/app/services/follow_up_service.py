@@ -13,7 +13,7 @@ from app.core.constants import (
 )
 from app.core.errors import AppError
 from app.domain.enums import MessageRole
-from app.domain.interfaces import LLM
+from app.domain.interfaces import LLM, FileRepository
 from app.domain.models import ChatTurn
 from app.prompts.builder import PromptBuilder
 from app.services.chat_history import ChatHistory
@@ -46,9 +46,15 @@ class FollowUpService:
     """Suggestions are nice to have: any failure just shows none."""
 
     def __init__(
-        self, llm: LLM, history: ChatHistory, settings: SettingsService, prompts: PromptBuilder
+        self,
+        llm: LLM,
+        history: ChatHistory,
+        files: FileRepository,
+        settings: SettingsService,
+        prompts: PromptBuilder,
     ) -> None:
         self._llm = llm
+        self._files = files
         self._history = history
         self._settings = settings
         self._prompts = prompts
@@ -64,7 +70,7 @@ class FollowUpService:
             return []  # suggestions would point at things the file doesn't have
         question, answer = turns[0].content, turns[1].content
         messages = self._prompts.follow_ups(
-            question, answer, document=conversation.active_file_id is not None
+            question, answer, document=bool(self._files.list_for_conversation(conversation.id))
         )
         options = replace(
             settings.model.generation_options(FOLLOW_UP_TEMPERATURE),

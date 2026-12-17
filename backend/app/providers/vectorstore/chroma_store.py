@@ -1,10 +1,12 @@
 """VectorStore backed by an embedded, persistent ChromaDB (one collection, filtered by file)."""
 
 import asyncio
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import chromadb
+from chromadb.api.types import Where
 from chromadb.config import Settings
 
 from app.core.constants import CHROMA_COLLECTION
@@ -40,9 +42,13 @@ class ChromaVectorStore:
         """Store the chunks of one file with their vectors."""
         await asyncio.to_thread(self._add, file_id, chunks, vectors)
 
-    async def search(self, file_id: str, vector: list[float], top_k: int) -> list[ScoredChunk]:
-        """The top_k chunks of this file closest to the vector, best first."""
-        return await asyncio.to_thread(self._search, file_id, vector, top_k)
+    async def search(
+        self, file_ids: Sequence[str], vector: list[float], top_k: int
+    ) -> list[ScoredChunk]:
+        """The top_k chunks of these files closest to the vector, best first (one query)."""
+        if not file_ids:
+            return []
+        return await asyncio.to_thread(self._search, list(file_ids), vector, top_k)
 
     async def delete_file(self, file_id: str) -> None:
         """Remove every chunk of a file."""
@@ -71,11 +77,13 @@ class ChromaVectorStore:
                 metadatas=[_metadata(chunk) for chunk in batch],
             )
 
-    def _search(self, file_id: str, vector: list[float], top_k: int) -> list[ScoredChunk]:
+    def _search(self, file_ids: list[str], vector: list[float], top_k: int) -> list[ScoredChunk]:
+        # Chroma's Where type is a union mypy can't match a literal against, hence the cast.
+        where = cast(Where, {"file_id": {"$in": file_ids}})
         result = self._collection.query(
             query_embeddings=vector,
             n_results=top_k,
-            where={"file_id": file_id},
+            where=where,
             include=["documents", "metadatas", "distances"],
         )
         texts = (result["documents"] or [[]])[0]

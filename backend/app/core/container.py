@@ -69,7 +69,7 @@ from app.services.document_answerer import DocumentAnswerer
 from app.services.explain_service import ExplainService
 from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
-from app.services.file_service import FileService
+from app.services.file_service import FileService, UploadStorage
 from app.services.folder_service import FolderService
 from app.services.follow_up_service import FollowUpService
 from app.services.general_answerer import GeneralAnswerer
@@ -159,7 +159,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     messages = SqlMessageRepository(sessions, vault)
     settings = SettingsService(SqlSettingsRepository(sessions))
     uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
-    files = FileService(file_repo, conversations, providers.store, uploads_dir, cfg.max_upload_mb)
+    storage = UploadStorage(uploads_dir, cfg.max_upload_mb)
+    files = FileService(file_repo, conversations, providers.store, settings, storage)
     prompts = PromptBuilder()
     secrets = SqlSecretRepository(sessions, vault)
     cloud_key = CloudKeyService(secrets)
@@ -203,9 +204,9 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         rewrites=RewriteService(
             providers.detector, llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
-        follow_ups=FollowUpService(llm, history, settings, prompts),
+        follow_ups=FollowUpService(llm, history, file_repo, settings, prompts),
         explain=ExplainService(llm, settings, prompts),
-        maintenance=FileMaintenance(file_repo, conversations, files, providers.store, settings),
+        maintenance=FileMaintenance(file_repo, files, providers.store, settings),
         usage=UsageStatsService(
             SqlAppStatsReader(sessions), SqlUsageRepository(sessions), date.today
         ),

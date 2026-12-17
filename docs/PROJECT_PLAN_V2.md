@@ -83,11 +83,14 @@ New interfaces in `domain/interfaces.py` (small, one job each):
 New services: `ProjectService`, `ProjectMemory`, `RoleService`, `NoteService`, `TaskService`,
 `ReminderScheduler`, `TemplateService`, `JobQueue`, `ChangeSet` (approve / apply / undo).
 
-**Database upgrades:** v1 only creates tables. Phase 8 adds Alembic migrations so every later
-phase can change tables without losing chats.
+**Database upgrades:** `db/migrations.py` already adds new columns. Phase 8 adds numbered
+one-time steps (counted in SQLite's `user_version`) for changes a new column can't make, so every
+later phase can change tables without losing chats. Chosen over Alembic: it is already in place,
+much smaller, and adds nothing to package in the desktop app.
 
-**Background jobs:** one `JobQueue` (in-process, one heavy job at a time) runs indexing, summaries
-and scans, and streams progress over SSE with the existing `progress` event.
+**Background jobs:** heavy jobs run one at a time. Phase 8 starts with a lock in
+`IngestionService` (files are read in the order they arrive); it becomes one `JobQueue` when
+scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `progress` event.
 
 ---
 
@@ -107,9 +110,9 @@ and scans, and streams progress over SSE with the existing `progress` event.
 ## 6. Phased build plan
 
 ### Phase 8: Bulk import
-- [ ] Alembic migrations, with a first migration matching today's tables
-- [ ] A chat holds many files (a link table replaces `active_file_id`); importing adds, never replaces
-- [ ] Drop or pick many files at once; a queue reads them one by one with progress for each
+- [ ] Numbered one-time database steps; the first moves `active_file_id` onto each file
+- [ ] A chat holds many files (each file names its chat); importing adds, never replaces
+- [ ] Drop or pick many files (or a folder) at once; they are read one by one, status for each
 - [ ] Duplicates are skipped (same content hash); a total size limit per chat (a setting)
 - [ ] Retrieval searches all of the chat's files; Sources show file name and page
 - [ ] File list in the chat: remove one file, or all

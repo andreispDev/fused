@@ -1,5 +1,6 @@
 """Index an uploaded file: parse → chunk → embed → store, updating its status as it goes."""
 
+import asyncio
 import logging
 from dataclasses import replace
 
@@ -16,7 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 class IngestionService:
-    """Runs in the background after an upload. Failures end in status `error` with a message."""
+    """Runs in the background after an upload. Failures end in status `error` with a message.
+
+    Files are read one at a time, in the order they arrived: reading many at once would fill
+    the computer's memory and slow down chat. A file waiting its turn stays `uploaded`.
+    """
 
     def __init__(
         self,
@@ -31,9 +36,14 @@ class IngestionService:
         self._embedder = embedder
         self._store = store
         self._settings = settings
+        self._turn = asyncio.Lock()  # first come, first served
 
     async def ingest(self, file_id: str) -> None:
-        """Index one uploaded file. Does nothing if it was removed or is already indexed."""
+        """Index one uploaded file, after the ones before it. Skips removed or indexed files."""
+        async with self._turn:
+            await self._ingest(file_id)
+
+    async def _ingest(self, file_id: str) -> None:
         record = self._files.get(file_id)
         if record is None or record.status != FileStatus.UPLOADED:
             return

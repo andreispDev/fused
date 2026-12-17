@@ -14,6 +14,8 @@ _UNFINISHED = [FileStatus.UPLOADED, FileStatus.PARSING, FileStatus.INDEXING]
 def _to_domain(row: FileRow) -> FileRecord:
     return FileRecord(
         id=row.id,
+        conversation_id=row.conversation_id,
+        content_hash=row.content_hash,
         original_name=row.original_name,
         extension=row.extension,
         mime=row.mime,
@@ -29,6 +31,8 @@ def _to_domain(row: FileRow) -> FileRecord:
 def _to_row(record: FileRecord) -> FileRow:
     return FileRow(
         id=record.id,
+        conversation_id=record.conversation_id,
+        content_hash=record.content_hash,
         original_name=record.original_name,
         extension=record.extension,
         mime=record.mime,
@@ -71,5 +75,15 @@ class SqlFileRepository(BaseRepository[FileRow]):
     def list_unfinished(self) -> list[FileRecord]:
         """Files whose indexing never finished (e.g. the app was closed mid-way)."""
         statement = select(FileRow).where(col(FileRow.status).in_(_UNFINISHED))
+        with self._sessions() as session:
+            return [_to_domain(row) for row in session.exec(statement).all()]
+
+    def list_for_conversation(self, conversation_id: str) -> list[FileRecord]:
+        """A chat's files, oldest first (the order they were added)."""
+        statement = (
+            select(FileRow)
+            .where(FileRow.conversation_id == conversation_id)
+            .order_by(col(FileRow.created_at))
+        )
         with self._sessions() as session:
             return [_to_domain(row) for row in session.exec(statement).all()]

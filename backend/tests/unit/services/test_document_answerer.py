@@ -16,6 +16,8 @@ from tests.fakes.fake_embedder import FakeEmbedder
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_vector_store import FakeVectorStore
 
+FILES = {"f1": "a.pdf"}  # file id -> name
+
 SETTINGS = UserSettings(document=DocumentSettings(threshold=0.45, top_k=3))
 
 
@@ -34,7 +36,7 @@ async def test_relevant_passages_are_sent_to_the_llm_with_doc_temperature() -> N
     llm = FakeLLM(tokens=["Plants ", "[p. 1]"])
     answerer = await make([0.8, 0.5, 0.3], llm)
 
-    answer = await answerer.answer(DocumentQuestion("What do plants do?", "f1"), SETTINGS)
+    answer = await answerer.answer(DocumentQuestion("What do plants do?", FILES), SETTINGS)
 
     assert await text_of(answer) == "Plants [p. 1]"
     assert answer.mode == ChatMode.DOCUMENT
@@ -47,7 +49,7 @@ async def test_nothing_relevant_refuses_without_calling_the_llm() -> None:
     llm = FakeLLM()
     answerer = await make([0.44, 0.3, 0.2], llm)
 
-    answer = await answerer.answer(DocumentQuestion("Who won the World Cup?", "f1"), SETTINGS)
+    answer = await answerer.answer(DocumentQuestion("Who won the World Cup?", FILES), SETTINGS)
 
     assert await text_of(answer) == NOT_IN_DOCUMENT
     assert answer.sources == []
@@ -58,7 +60,7 @@ async def test_a_file_with_no_passages_refuses() -> None:
     llm = FakeLLM()
     answerer = DocumentAnswerer(FakeEmbedder(), FakeVectorStore(), llm, PromptBuilder())
 
-    answer = await answerer.answer(DocumentQuestion("Anything?", "missing"), SETTINGS)
+    answer = await answerer.answer(DocumentQuestion("Anything?", {"missing": "a.pdf"}), SETTINGS)
 
     assert await text_of(answer) == NOT_IN_DOCUMENT
     assert llm.stream_calls == []
@@ -67,7 +69,7 @@ async def test_a_file_with_no_passages_refuses() -> None:
 async def test_the_gate_uses_the_best_score_not_the_first() -> None:
     answerer = await make([0.2, 0.9], FakeLLM())
 
-    answer = await answerer.answer(DocumentQuestion("Question", "f1"), SETTINGS)
+    answer = await answerer.answer(DocumentQuestion("Question", FILES), SETTINGS)
 
     assert len(answer.sources) == 2
 
@@ -75,7 +77,7 @@ async def test_the_gate_uses_the_best_score_not_the_first() -> None:
 async def test_a_follow_up_is_also_searched_with_the_question_before_it() -> None:
     llm = FakeLLM()
     answerer = await make([0.8], llm)
-    question = DocumentQuestion("And the second one?", "f1", earlier=("What are the two rules?",))
+    question = DocumentQuestion("And the second one?", FILES, earlier=("What are the two rules?",))
 
     await text_of(await answerer.answer(question, SETTINGS))
 
@@ -92,7 +94,7 @@ async def test_a_follow_up_is_also_searched_with_the_question_before_it() -> Non
 async def test_ticked_extras_are_asked_for_in_the_prompt() -> None:
     llm = FakeLLM()
     answerer = await make([0.8], llm)
-    question = DocumentQuestion("What do plants do?", "f1", extras=(ClarityExtra.TABLE,))
+    question = DocumentQuestion("What do plants do?", FILES, extras=(ClarityExtra.TABLE,))
 
     await text_of(await answerer.answer(question, SETTINGS))
 
@@ -114,7 +116,7 @@ async def test_a_number_the_file_lacks_gets_a_double_check_note() -> None:
     llm = FakeLLM(tokens=["Ask -7 weeks before ", "[p. 1]."])
     answerer = await make([0.8], llm)
 
-    text = await text_of(await answerer.answer(DocumentQuestion("When?", "f1"), SETTINGS))
+    text = await text_of(await answerer.answer(DocumentQuestion("When?", FILES), SETTINGS))
 
     assert text.startswith("Ask -7 weeks before [p. 1].")
     assert "Double-check" in text and "**-7**" in text

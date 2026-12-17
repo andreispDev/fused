@@ -1,7 +1,7 @@
 """Whole-document jobs: summary and key points (map-reduce), and table extraction (map only)."""
 
 import asyncio
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import TypeVar
 
 from app.core.constants import (
@@ -50,21 +50,30 @@ class SummaryService:
         self._llm = llm
         self._prompts = prompts
 
-    async def run(self, task: DocumentTask, file_id: str, settings: UserSettings) -> Answer:
-        """The summary, key points or tables of a file, streamed with progress steps."""
-        chunks = await self._store.chunks(file_id)
-        if not chunks:
-            return Answer.fixed(NOT_IN_DOCUMENT, ChatMode.DOCUMENT)
+    async def run(
+        self, task: DocumentTask, files: Mapping[str, str], settings: UserSettings
+    ) -> Answer:
+        """The summary, key points or tables of the files (id -> name), with progress steps."""
+        sections: list[Section] = []
         max_chars = self._section_chars(settings)
-        sections = group_by_size(chunks, lambda chunk: len(chunk.text), max_chars)
+        for file_id in files:  # a section never mixes two files
+            chunks = await self._store.chunks(file_id)
+            sections += group_by_size(chunks, lambda chunk: len(chunk.text), max_chars)
+        if not sections:
+            return Answer.fixed(NOT_IN_DOCUMENT, ChatMode.DOCUMENT)
         if task == DocumentTask.TABLES:
             return Answer(self._tables(sections, settings), ChatMode.DOCUMENT)
         style = SummaryStyle.BULLETS if task == DocumentTask.KEY_POINTS else None
-        parts = self._summarize(sections, style or settings.document.summary_style, settings)
+        names = files if len(files) > 1 else {}
+        parts = self._summarize(sections, style or settings.document.summary_style, settings, names)
         return Answer(parts, ChatMode.DOCUMENT)
 
     async def _summarize(
-        self, sections: list[Section], style: SummaryStyle, settings: UserSettings
+        self,
+        sections: list[Section],
+        style: SummaryStyle,
+        settings: UserSettings,
+        names: Mapping[str, str],
     ) -> AsyncIterator[AnswerPart]:
         learning, options = settings.learning, self._options(settings)
         notes = [self._prompts.passages(sections[0])]  # one section: summarize the text itself
@@ -75,7 +84,8 @@ class SummaryService:
                 return self._prompts.summary_notes(section, learning)
 
             async for done, (index, text) in self._map(sections, build, options):
-                notes[index] = text
+                name = names.get(sections[index][0].file_id)
+                notes[index] = self._prompts.file_notes(name, text) if name else text
                 yield Progress(
                     SUMMARY_SECTION_PROGRESS.format(done=done, total=len(sections)),
                     done,

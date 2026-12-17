@@ -44,11 +44,14 @@ def test_relevant_question_is_answered_from_the_file_with_sources(
     sources = events[2][1]["sources"]
     assert isinstance(sources, list)
     [source] = sources
-    assert source == {"page": 1, "chunk_index": 0, "score": 0.8, "snippet": NOTES.decode()}
+    assert isinstance(source, dict)
+    assert source["file_id"] and source["file_name"] == "notes.txt"
+    shown = {k: source[k] for k in ("page", "chunk_index", "score", "snippet")}
+    assert shown == {"page": 1, "chunk_index": 0, "score": 0.8, "snippet": NOTES.decode()}
     assert NOTES.decode() in llm.stream_calls[0][0][-1].content  # the passage reached the prompt
     messages = client.get(f"/api/conversations/{chat_id}").json()["messages"]
     assert [m["mode"] for m in messages] == ["document", "document"]
-    assert messages[1]["sources"] == [source]  # saved, so they show again after a reload
+    assert messages[1]["sources"] == sources  # saved, so they show again after a reload
 
 
 def test_off_topic_question_gets_the_fixed_refusal_without_the_llm(
@@ -90,7 +93,7 @@ def test_removing_the_file_goes_back_to_general_answers(make_client: ClientFacto
     llm = FakeLLM(tokens=["General answer"])
     client = make_client(llm=llm, store=FakeVectorStore(scores=[0.1]))
     chat_id = chat_with_file(client)
-    client.delete(f"/api/conversations/{chat_id}/file")
+    client.delete(f"/api/conversations/{chat_id}/files")
 
     events = ask(client, chat_id, "Who won the World Cup?")
 
@@ -111,3 +114,43 @@ def test_a_file_that_failed_to_index_blocks_the_chat_with_a_clear_error(
     assert response.status_code == 409
     assert response.json() == {"error": "file_not_ready", "message": FILE_FAILED_MESSAGE}
     assert client.get(f"/api/conversations/{chat_id}").json()["messages"] == []
+
+
+def add_file(client: TestClient, chat_id: str, name: str, content: bytes) -> str:
+    response = client.post(
+        "/api/files/upload",
+        data={"conversation_id": chat_id},
+        files={"file": (name, content, "text/plain")},
+    )
+    file_id: str = response.json()["file_id"]
+    return file_id
+
+
+def test_a_question_is_searched_in_every_file_and_sources_name_them(
+    make_client: ClientFactory,
+) -> None:
+    llm = FakeLLM(tokens=["Both [p. 1]"])
+    client = make_client(llm=llm, store=FakeVectorStore(scores=[0.8, 0.7]))
+    chat_id = chat_with_file(client)
+    add_file(client, chat_id, "more.txt", b"Roots take in water.")
+
+    events = ask(client, chat_id, "What do plants do?")
+
+    sources = dict(events)["sources"]["sources"]
+    assert isinstance(sources, list)
+    assert [s["file_name"] for s in sources] == ["notes.txt", "more.txt"]
+    prompt = llm.stream_calls[0][0][-1].content
+    assert "File: notes.txt\n[p. 1]" in prompt and "File: more.txt\n[p. 1]" in prompt
+
+
+def test_a_quick_action_can_target_one_file(make_client: ClientFactory) -> None:
+    llm = FakeLLM(tokens=["Summary"])
+    client = make_client(llm=llm, store=FakeVectorStore())
+    chat_id = chat_with_file(client)
+    other = add_file(client, chat_id, "more.txt", b"Roots take in water.")
+
+    body = {"conversation_id": chat_id, "message": "Summarize this document", "file_id": other}
+    client.post("/api/chat", json=body)
+
+    prompt = llm.stream_calls[0][0][-1].content
+    assert "Roots take in water." in prompt and "Chlorophyll" not in prompt

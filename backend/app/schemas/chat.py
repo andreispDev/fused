@@ -1,5 +1,7 @@
 """Shapes for POST /api/chat (the response is a server-sent event stream)."""
 
+from collections.abc import Mapping
+
 from pydantic import BaseModel, Field
 
 from app.core.constants import MAX_CHAT_MESSAGE_CHARS, SOURCE_SNIPPET_CHARS
@@ -20,6 +22,8 @@ class ChatRequest(BaseModel):
     simpler: bool = False
     # "Make it clearer": the same question again with what the reader ticked (table, scenario...).
     extras: list[ClarityExtra] = Field(default_factory=list, max_length=len(ClarityExtra))
+    # Answer from this one file of the chat only (e.g. "Summarize" on one file); None = all.
+    file_id: str | None = None
 
 
 class FollowUpsRequest(BaseModel):
@@ -41,12 +45,17 @@ class SourceOut(BaseModel):
     chunk_index: int
     score: float
     snippet: str
+    # Which file it is from (None in answers saved before a chat could hold several files).
+    file_id: str | None = None
+    file_name: str | None = None
 
     @classmethod
-    def of(cls, passage: ScoredChunk) -> "SourceOut":
-        """The shown part of a retrieved passage."""
+    def of(cls, passage: ScoredChunk, file_names: Mapping[str, str]) -> "SourceOut":
+        """The shown part of a retrieved passage, with its file's name."""
         chunk = passage.chunk
         return cls(
+            file_id=chunk.file_id,
+            file_name=file_names.get(chunk.file_id),
             page=chunk.page,
             chunk_index=chunk.chunk_index,
             score=round(passage.score, 3),

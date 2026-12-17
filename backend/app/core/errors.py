@@ -161,6 +161,29 @@ class FileTooLarge(AppError):
         super().__init__(f"The file is larger than {max_mb} MB. Pick a smaller file.")
 
 
+class FileAlreadyAdded(AppError):
+    """The same file (same bytes) is already in this chat."""
+
+    status_code = 409
+    code = "file_already_added"
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f'"{name}" is already in this chat.')
+
+
+class ChatFilesTooLarge(AppError):
+    """Adding the file would pass the chat's total size limit (Settings → Documents)."""
+
+    status_code = 413
+    code = "chat_files_too_large"
+
+    def __init__(self, max_mb: int) -> None:
+        super().__init__(
+            f"This chat's files would pass {max_mb} MB in total. Remove a file, "
+            "start a new chat, or raise the limit in Settings → Documents."
+        )
+
+
 class FileContentMismatch(AppError):
     """The file's content doesn't match its extension (e.g. a renamed program)."""
 

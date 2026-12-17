@@ -52,8 +52,8 @@ class ChatService:
         conversation, text = self._history.require(request.conversation_id), request.message
         await self._learner.wait()  # facts from the last message are known before this answer
         settings = with_chat_choices(self._settings.get(), request)
-        file_id = self._router.ready_file_id(conversation.active_file_id)
-        mode = ChatMode.DOCUMENT if file_id else ChatMode.GENERAL
+        files = self._router.ready_files(conversation.id, request.file_id)
+        mode = ChatMode.DOCUMENT if files else ChatMode.GENERAL
         self._history.save_message(conversation.id, MessageRole.USER, text, mode)
         history = chat_memory(
             self._history.recent_turns(conversation.id, settings.model.memory_messages)
@@ -64,7 +64,7 @@ class ChatService:
             text,
             history,
             settings,
-            file_id,
+            files,
             needs_title,
             request.simpler,
             tuple(dict.fromkeys(request.extras)),  # each extra once, in the order ticked
@@ -76,7 +76,7 @@ class ChatService:
         sources: list[SourceOut] = []
         try:
             answer = await self._router.answer(question)
-            sources = [SourceOut.of(passage) for passage in answer.sources]
+            sources = [SourceOut.of(passage, question.files) for passage in answer.sources]
             async for part in answer.tokens:
                 if isinstance(part, Progress):
                     yield StreamEvent.progress(part)

@@ -32,7 +32,7 @@ def test_delete_all_files_back_to_general_mode(make_client: Client) -> None:
     assert client.delete("/api/files").status_code == 204
 
     assert client.get(f"/api/files/{body['file_id']}").status_code == 404
-    assert client.get(f"/api/conversations/{chat_id}").json()["active_file"] is None
+    assert client.get(f"/api/conversations/{chat_id}").json()["files"] == []
     assert store.chunks_by_file.get(str(body["file_id"]), []) == []
 
 

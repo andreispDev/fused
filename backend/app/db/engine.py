@@ -8,7 +8,7 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from app.core.constants import SQLITE_FILENAME
 from app.db import tables  # noqa: F401  (registers the tables with SQLModel.metadata)
-from app.db.migrations import add_missing_columns
+from app.db.migrations import add_missing_columns, run_steps
 
 SessionFactory = Callable[[], Session]
 
@@ -25,6 +25,7 @@ def create_db_engine(url: str) -> Engine:
     engine = create_engine(url, connect_args={"check_same_thread": False})
     SQLModel.metadata.create_all(engine)
     add_missing_columns(engine)
+    run_steps(engine)
     return engine
 
 

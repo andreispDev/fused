@@ -35,7 +35,7 @@ async def delete_all_conversations(service: Service) -> Response:
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_conversation(body: ConversationCreate, service: Service) -> ConversationOut:
     """Start a new conversation."""
-    return service.create(body.title)
+    return service.create(body.title, body.folder_id)
 
 
 @router.get("/{conversation_id}")

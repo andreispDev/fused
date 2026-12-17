@@ -174,9 +174,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     pictures = PictureReader(llm, prompts, settings)
     reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
-    folders = FolderService(SqlFolderRepository(sessions), conversations)
-    role_repo = SqlRoleRepository(sessions, vault)
+    role_repo, folder_repo = SqlRoleRepository(sessions, vault), SqlFolderRepository(
+        sessions, vault
+    )
     roles = RoleService(role_repo, conversations)
+    folders = FolderService(folder_repo, conversations, roles)
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,
@@ -189,10 +191,12 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ),
         ConversationTitler(llm, prompts),
         MemoryLearner(llm, prompts, memory),
-        ChatContextBuilder(roles),
+        ChatContextBuilder(roles, folders),
     )
     conversation_service = ConversationService(conversations, messages, files, folders, roles)
-    chat_data = ChatData((conversations, messages, secrets, role_repo), conversation_service)
+    chat_data = ChatData(
+        (conversations, messages, secrets, role_repo, folder_repo), conversation_service
+    )
     return Container(
         health=HealthService(providers.ollama_probe),
         conversations=conversation_service,

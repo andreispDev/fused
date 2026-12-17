@@ -13,7 +13,8 @@ from app.schemas.conversations import (
     MessageOut,
 )
 from app.services.file_service import FileService
-from app.services.folder_service import FolderService, clean_name
+from app.services.folder_service import FolderService
+from app.services.names import clean_name
 from app.services.role_service import RoleService
 
 
@@ -38,14 +39,17 @@ class ConversationService:
         """All conversations, most recent first."""
         return [ConversationOut.model_validate(c) for c in self._conversations.list_recent()]
 
-    def create(self, title: str | None = None) -> ConversationOut:
-        """Start a new, empty conversation."""
+    def create(self, title: str | None = None, folder_id: str | None = None) -> ConversationOut:
+        """Start a new, empty conversation (inside a project: with its default role)."""
+        project = self._folders.get(folder_id) if folder_id is not None else None
         now = utc_now()
         conversation = Conversation(
             id=new_id(),
             title=(title or "").strip() or DEFAULT_CONVERSATION_TITLE,
             created_at=now,
             updated_at=now,
+            folder_id=folder_id,
+            role_id=project.default_role_id if project else None,
         )
         return ConversationOut.model_validate(self._conversations.save(conversation))
 

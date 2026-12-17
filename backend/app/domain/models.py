@@ -89,11 +89,13 @@ NO_CONTEXT = ChatContext()  # a Tutor chat outside any project
 
 @dataclass(frozen=True)
 class Folder:
-    """A named group of conversations in the sidebar."""
+    """A named group of conversations in the sidebar; also a project its chats share."""
 
     id: str
     name: str
     created_at: datetime
+    instructions: str = ""  # what the project is for, sent with every message in it
+    default_role_id: str | None = None  # the role new chats in the project start with
 
 
 @dataclass(frozen=True)

@@ -27,6 +27,8 @@ class FolderRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     name: str
     created_at: datetime
+    instructions: str = Field(default="")  # through the cipher, like chat text
+    default_role_id: str | None = Field(default=None)
 
 
 class MessageRow(SQLModel, table=True):

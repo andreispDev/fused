@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.core.container import get_folder_service
-from app.schemas.folders import FolderIn, FolderOut
+from app.schemas.folders import FolderIn, FolderOut, ProjectSettingsIn
 from app.services.folder_service import FolderService
 
 router = APIRouter(prefix="/folders", tags=["folders"])
@@ -28,6 +28,12 @@ def create_folder(body: FolderIn, service: Service) -> FolderOut:
 def rename_folder(folder_id: str, body: FolderIn, service: Service) -> FolderOut:
     """Rename a folder."""
     return service.rename(folder_id, body.name)
+
+
+@router.put("/{folder_id}/project")
+def set_project(folder_id: str, body: ProjectSettingsIn, service: Service) -> FolderOut:
+    """Set the project's instructions and the role its new chats start with."""
+    return service.set_project(folder_id, body)
 
 
 @router.delete("/{folder_id}", status_code=status.HTTP_204_NO_CONTENT)

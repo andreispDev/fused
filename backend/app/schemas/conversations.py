@@ -15,6 +15,8 @@ class ConversationCreate(BaseModel):
     """POST /api/conversations body."""
 
     title: str | None = Field(default=None, max_length=MAX_TITLE_LENGTH)
+    # Start the chat inside this project, with the project's default role.
+    folder_id: str | None = None
 
 
 class ConversationOut(BaseModel):

@@ -7,7 +7,7 @@ from app.domain.enums import AnswerFormat, RoleBase
 from app.domain.interfaces import ConversationRepository, RoleRepository
 from app.domain.models import Role, new_id, utc_now
 from app.schemas.roles import RoleIn, RoleOut
-from app.services.folder_service import clean_name
+from app.services.names import clean_name
 
 # The id of a built-in role is its base, so "tutor" always means the default teaching role.
 BUILT_IN_ROLES: tuple[Role, ...] = (

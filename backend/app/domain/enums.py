@@ -172,3 +172,11 @@ class RoleBase(StrEnum):
     READER = "reader"  # answers only from files
     WRITER = "writer"  # writes letters, emails and documents
     REVIEWER = "reviewer"  # checks text or code for problems
+
+
+class Repeat(StrEnum):
+    """How often a task's reminder comes back."""
+
+    NONE = "none"
+    DAILY = "daily"
+    WEEKLY = "weekly"

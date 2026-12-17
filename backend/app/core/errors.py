@@ -107,6 +107,26 @@ class ConversationNotFound(AppError):
         super().__init__(f"Conversation '{conversation_id}' was not found.")
 
 
+class NoteNotFound(AppError):
+    """No note has this id."""
+
+    status_code = 404
+    code = "note_not_found"
+
+    def __init__(self, note_id: str) -> None:
+        super().__init__(f"Note '{note_id}' was not found.")
+
+
+class TaskNotFound(AppError):
+    """No task has this id."""
+
+    status_code = 404
+    code = "task_not_found"
+
+    def __init__(self, task_id: str) -> None:
+        super().__init__(f"Task '{task_id}' was not found.")
+
+
 class FolderNotFound(AppError):
     """No folder has this id."""
 

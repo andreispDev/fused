@@ -57,10 +57,12 @@ from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
+from app.repositories.note_repo import SqlNoteRepository
 from app.repositories.role_repo import SqlRoleRepository
 from app.repositories.secret_repo import SqlSecretRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
+from app.repositories.task_repo import SqlTaskRepository
 from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
 from app.services.chat_context import ChatContextBuilder
@@ -85,14 +87,17 @@ from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
 from app.services.memory_learner import MemoryLearner
 from app.services.model_service import ModelService
+from app.services.note_service import NoteService
 from app.services.picture_reader import PictureReader
 from app.services.project_memory import ProjectMemory
+from app.services.reminder_service import ReminderService
 from app.services.rewrite_service import RewriteService
 from app.services.role_service import RoleService
 from app.services.search_service import SearchService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 from app.services.system_status_service import SystemStatusService
+from app.services.task_service import TaskService
 from app.services.usage_stats_service import UsageStatsService
 from app.services.user_memory import UserMemory
 from app.services.vault import Vault
@@ -112,6 +117,9 @@ class Container:
     conversations: ConversationService
     folders: FolderService
     roles: RoleService
+    notes: NoteService
+    tasks: TaskService
+    reminders: ReminderService
     project_memory: ProjectMemory
     chat: ChatService
     settings: SettingsService
@@ -185,7 +193,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     fact_repo = SqlFactRepository(sessions, vault)
     project_memory = ProjectMemory(fact_repo, providers.facts, providers.embedder)
     roles = RoleService(role_repo, conversations)
-    folders = FolderService(folder_repo, conversations, roles, project_memory, files)
+    note_repo, task_repo = SqlNoteRepository(sessions, vault), SqlTaskRepository(sessions, vault)
+    notes, tasks = NoteService(note_repo, folder_repo), TaskService(task_repo, folder_repo)
+    folders = FolderService(
+        folder_repo, conversations, roles, (project_memory, files, notes, tasks)
+    )
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,
@@ -202,15 +214,18 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     )
     conversation_service = ConversationService(conversations, messages, files, folders, roles)
     chat_data = ChatData(
-        (conversations, messages, secrets, role_repo, folder_repo, fact_repo),
+        (conversations, messages, secrets, role_repo, folder_repo, fact_repo, note_repo, task_repo),
         conversation_service,
         folders,
     )
     return Container(
-        health=HealthService(providers.ollama_probe),
+        health=HealthService(providers.ollama_probe, cfg.desktop),
         conversations=conversation_service,
         folders=folders,
         roles=roles,
+        notes=notes,
+        tasks=tasks,
+        reminders=ReminderService(task_repo),
         project_memory=project_memory,
         chat=chat,
         settings=settings,
@@ -277,6 +292,21 @@ def get_health_service(container: ContainerDep) -> HealthService:
 def get_conversation_service(container: ContainerDep) -> ConversationService:
     """FastAPI dependency for ConversationService."""
     return container.conversations
+
+
+def get_note_service(container: ContainerDep) -> NoteService:
+    """FastAPI dependency for NoteService."""
+    return container.notes
+
+
+def get_task_service(container: ContainerDep) -> TaskService:
+    """FastAPI dependency for TaskService."""
+    return container.tasks
+
+
+def get_reminder_service(container: ContainerDep) -> ReminderService:
+    """FastAPI dependency for ReminderService."""
+    return container.reminders
 
 
 def get_role_service(container: ContainerDep) -> RoleService:

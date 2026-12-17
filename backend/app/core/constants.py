@@ -305,3 +305,11 @@ PROJECT_FACTS_TOP_K = 6  # otherwise the pinned ones, plus this many that match 
 PROJECT_FACT_MIN_SCORE = 0.5  # how close a fact must be to the question to be used
 PROJECT_FACTS_SHOWN_TO_LEARNER = 8  # known facts the learning step sees, to update or remove
 PROJECT_FACT_MAX_CHARS = 300
+
+# Notes, tasks and reminders (Phase 10).
+MAX_NOTE_LENGTH = 100_000  # characters of Markdown in one note
+MAX_TASK_TITLE_LENGTH = 200
+UNTITLED_NOTE = "Untitled note"
+LOCKED_REMINDER_TITLE = "A reminder (unlock the app to see it)"
+REMINDER_MISSED_AFTER_MINUTES = 5  # shown later than this = the app was closed at that time
+UPCOMING_REMINDER_DAYS = 7  # the Today view lists reminders this many days ahead

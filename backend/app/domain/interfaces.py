@@ -16,9 +16,11 @@ from app.domain.models import (
     GrammarResult,
     MemoryFact,
     Message,
+    Note,
     Page,
     Role,
     ScoredChunk,
+    Task,
 )
 from app.domain.security import WrappedKey
 from app.domain.stats import (
@@ -135,6 +137,34 @@ class FactIndex(Protocol):
     ) -> list[tuple[str, float]]: ...
 
     async def delete(self, fact_ids: Sequence[str]) -> None: ...
+
+
+class NoteRepository(Protocol):
+    """Stores project notes (title and body sealed like chat text)."""
+
+    def list_for_project(self, project_id: str) -> list[Note]: ...
+
+    def get(self, note_id: str) -> Note | None: ...
+
+    def save(self, note: Note) -> Note: ...
+
+    def delete(self, note_id: str) -> bool: ...
+
+
+class TaskRepository(Protocol):
+    """Stores project tasks (the title sealed like chat text)."""
+
+    def list_for_project(self, project_id: str) -> list[Task]: ...
+
+    def list_open(self) -> list[Task]: ...
+
+    def list_reminders_due(self, until: datetime) -> list[Task]: ...
+
+    def get(self, task_id: str) -> Task | None: ...
+
+    def save(self, task: Task) -> Task: ...
+
+    def delete(self, task_id: str) -> bool: ...
 
 
 class RoleRepository(Protocol):

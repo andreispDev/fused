@@ -8,3 +8,5 @@ class HealthResponse(BaseModel):
 
     ok: bool
     ollama: bool
+    # The desktop app shows reminders from the tray; the page shows them only in website mode.
+    desktop: bool = False

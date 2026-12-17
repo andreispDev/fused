@@ -151,7 +151,7 @@ class FileService:
             raise FileNotFound(file_id)
         await self.discard(file_id)
 
-    async def remove_project_files(self, project_id: str) -> None:
+    async def forget_project(self, project_id: str) -> None:
         """Remove every shared file of a project (the project is being deleted)."""
         for record in self._files.list_for_project(project_id):
             await self.discard(record.id)

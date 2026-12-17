@@ -13,14 +13,14 @@ def test_health_reports_ollama_true_when_up(make_client: Callable[..., TestClien
     response = make_client(ollama_up=True).get("/api/health")
 
     assert response.status_code == 200
-    assert response.json() == {"ok": True, "ollama": True}
+    assert response.json() == {"ok": True, "ollama": True, "desktop": False}
 
 
 def test_health_reports_ollama_false_when_down(make_client: Callable[..., TestClient]) -> None:
     response = make_client(ollama_up=False).get("/api/health")
 
     assert response.status_code == 200
-    assert response.json() == {"ok": True, "ollama": False}
+    assert response.json() == {"ok": True, "ollama": False, "desktop": False}
 
 
 def test_app_error_becomes_json_with_its_status_code(app: FastAPI) -> None:

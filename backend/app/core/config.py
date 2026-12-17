@@ -21,6 +21,8 @@ class EnvConfig(BaseSettings):
     # Host names the server answers to. Anything else (a web page that points its own domain
     # at 127.0.0.1, "DNS rebinding") is refused, so other sites can't read your chats.
     allowed_hosts: str = "localhost,127.0.0.1"
+    # Set by the desktop shell (DESKTOP=1): it shows reminders as Windows notifications.
+    desktop: bool = False
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,7 +1,7 @@
 """Plain data shapes shared by services and providers. No framework imports."""
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -10,6 +10,7 @@ from app.domain.enums import (
     ChatMode,
     FileStatus,
     MessageRole,
+    Repeat,
     RoleBase,
     StreamEventType,
 )
@@ -252,3 +253,31 @@ class FileRecord:
     conversation_id: str | None = None  # the chat it belongs to
     project_id: str | None = None  # or the project (folder) whose Reader chats share it
     content_hash: str = ""  # SHA-256 of the bytes, to spot the same file twice
+
+
+@dataclass(frozen=True)
+class Note:
+    """A Markdown note in a project."""
+
+    id: str
+    project_id: str
+    title: str
+    body: str
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class Task:
+    """A to-do in a project, with an optional due date and reminder."""
+
+    id: str
+    project_id: str
+    title: str
+    created_at: datetime
+    done: bool = False
+    due_date: date | None = None
+    remind_at: datetime | None = None  # UTC
+    repeat: Repeat = Repeat.NONE
+    reminded: bool = False  # the reminder at `remind_at` was shown
+    reminder_missed: bool = False  # it was shown late (the app was closed at that time)

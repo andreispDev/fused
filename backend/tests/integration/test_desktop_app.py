@@ -36,7 +36,7 @@ def test_root_serves_the_screens_with_their_own_security_policy(
 def test_api_paths_go_to_the_api(app: FastAPI, tmp_path: Path) -> None:
     response = desktop_client(app, tmp_path).get("/api/health")
 
-    assert response.json() == {"ok": True, "ollama": True}
+    assert response.json() == {"ok": True, "ollama": True, "desktop": False}
     assert response.headers["content-security-policy"].startswith("default-src 'none'")
 
 

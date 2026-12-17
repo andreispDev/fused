@@ -1,6 +1,6 @@
 """SQLite tables (SQLModel). Only repositories use these."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlmodel import Field, SQLModel
 
@@ -124,4 +124,34 @@ class MemoryFactRow(SQLModel, table=True):
     text: str  # through the cipher, like chat text
     pinned: bool = Field(default=False)
     source_conversation_id: str | None = Field(default=None)
+    created_at: datetime
+
+
+class NoteRow(SQLModel, table=True):
+    """A Markdown note in a project."""
+
+    __tablename__ = "note"
+
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    title: str  # through the cipher, like chat text
+    body: str  # through the cipher
+    created_at: datetime
+    updated_at: datetime
+
+
+class TaskRow(SQLModel, table=True):
+    """A to-do in a project, with an optional due date and reminder."""
+
+    __tablename__ = "task"
+
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    title: str  # through the cipher
+    done: bool = Field(default=False)
+    due_date: date | None = Field(default=None)
+    remind_at: datetime | None = Field(default=None, index=True)
+    repeat: str = Field(default="none")
+    reminded: bool = Field(default=False)
+    reminder_missed: bool = Field(default=False)
     created_at: datetime

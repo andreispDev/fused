@@ -1,15 +1,21 @@
 """Sidebar folders, which are also projects: instructions and a default role for their chats."""
 
+from collections.abc import Sequence
 from dataclasses import replace
+from typing import Protocol
 
 from app.core.errors import FolderNotFound
 from app.domain.interfaces import ConversationRepository, FolderRepository
 from app.domain.models import Folder, new_id, utc_now
 from app.schemas.folders import FolderOut, ProjectSettingsIn
-from app.services.file_service import FileService
 from app.services.names import clean_name
-from app.services.project_memory import ProjectMemory
 from app.services.role_service import RoleService
+
+
+class ProjectPart(Protocol):
+    """Something a project owns (memory, shared files, notes, tasks), deleted with it."""
+
+    async def forget_project(self, project_id: str) -> None: ...
 
 
 class FolderService:
@@ -20,14 +26,12 @@ class FolderService:
         folders: FolderRepository,
         conversations: ConversationRepository,
         roles: RoleService,
-        memory: ProjectMemory,
-        files: FileService,
+        parts: Sequence[ProjectPart],
     ) -> None:
         self._folders = folders
         self._conversations = conversations
         self._roles = roles
-        self._memory = memory
-        self._files = files
+        self._parts = parts
 
     def list(self) -> list[FolderOut]:
         """All folders, in the order they were made."""
@@ -54,10 +58,9 @@ class FolderService:
         return FolderOut.model_validate(self._folders.save(changed))
 
     async def delete(self, folder_id: str) -> None:
-        """Delete a folder with what it remembers and its shared files; its chats are kept."""
+        """Delete a folder with all it owns (memory, files, notes, tasks); its chats are kept."""
         self.get(folder_id)
-        await self._memory.forget_project(folder_id)
-        await self._files.remove_project_files(folder_id)
+        await self._forget(folder_id)
         for conversation in self._conversations.list_recent():
             if conversation.folder_id == folder_id:
                 self._conversations.save(replace(conversation, folder_id=None))
@@ -66,9 +69,12 @@ class FolderService:
     async def forget_all_projects(self) -> None:
         """Forgot the PIN: drop what every project knows (it can't be decrypted), keep the names."""
         for folder in self._folders.list_all():
-            await self._memory.forget_project(folder.id)
-            await self._files.remove_project_files(folder.id)
+            await self._forget(folder.id)
             self._folders.save(replace(folder, instructions=""))
+
+    async def _forget(self, project_id: str) -> None:
+        for part in self._parts:
+            await part.forget_project(project_id)
 
     def require(self, folder_id: str) -> None:
         """Raise FolderNotFound unless the folder exists."""

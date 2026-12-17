@@ -30,11 +30,14 @@ from app.api.routes import (
     lock,
     memory,
     models,
+    notes,
     project_files,
     project_memory,
+    reminders,
     roles,
     search,
     settings,
+    tasks,
 )
 from app.core.config import EnvConfig, get_config
 from app.core.constants import (
@@ -97,7 +100,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Train of Thoughts", lifespan=lifespan)
     add_middleware(app, cfg)
     register_error_handlers(app)
-    for module in (health, lock):  # reachable while locked
+    # Reachable while locked; due reminders then hide their titles (the tray still reminds).
+    for module in (health, lock, reminders):
         app.include_router(module.router, prefix=API_PREFIX)
     locked = (
         *(
@@ -105,6 +109,8 @@ def create_app() -> FastAPI:
             folders,
             project_files,
             project_memory,
+            notes,
+            tasks,
             roles,
             chat,
             search,

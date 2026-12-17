@@ -128,11 +128,11 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 - [x] Tests: a fact told in chat A is used in chat B of the same project, and not outside it
 
 ### Phase 10: Notes, tasks and reminders
-- [ ] Notes (Markdown, grammar pane works while typing) and tasks (due date, done) per project
-- [ ] Reminders: Windows notifications from the tray; missed ones shown at the next start
-- [ ] Optional "start with Windows" (off by default)
-- [ ] A Today view: due tasks and upcoming reminders across projects
-- [ ] Tests: scheduler fires on time, survives a restart, shows missed reminders
+- [x] Notes (Markdown, grammar pane works while typing) and tasks (due date, done) per project
+- [x] Reminders: Windows notifications from the tray; missed ones shown at the next start
+- [x] Optional "start with Windows" (off by default)
+- [x] A Today view: due tasks and upcoming reminders across projects
+- [x] Tests: scheduler fires on time, survives a restart, shows missed reminders
 
 ### Phase 11: Documents and templates
 - [ ] Letter editor (rich text) with the grammar pane checking what is typed (English only)

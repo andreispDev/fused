@@ -19,9 +19,9 @@ export function getConversation(id: string): Promise<ConversationDetail> {
   return getJson<ConversationDetail>(conversationPath(id));
 }
 
-/** POST /api/conversations */
-export function createConversation(title?: string): Promise<Conversation> {
-  return sendJson<Conversation>("POST", "/conversations", { title: title ?? null });
+/** POST /api/conversations (inside a project: it starts with the project's default role). */
+export function createConversation(folderId: string | null = null): Promise<Conversation> {
+  return sendJson<Conversation>("POST", "/conversations", { title: null, folder_id: folderId });
 }
 
 /** PATCH /api/conversations/{id}: rename, pin, or move to a folder. */

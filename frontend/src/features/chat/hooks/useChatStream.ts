@@ -90,7 +90,7 @@ export function useChatStream() {
       try {
         const choice = choiceFor(choices, activeId);
         const ask = { message: question, choice, simpler, extras, fileId: fileId ?? null };
-        const conversationId = activeId ?? (await createConversation()).id;
+        const conversationId = activeId ?? (await createConversation(null)).id;
         if (!activeId) adopt(conversationId);
         setState((s) => ({ ...s, conversationId }));
         setActiveId(conversationId);

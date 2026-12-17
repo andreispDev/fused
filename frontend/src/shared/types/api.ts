@@ -15,6 +15,8 @@ export type Conversation = {
   title: string;
   pinned: boolean;
   folder_id: string | null;
+  /** null = Tutor. */
+  role_id: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -24,12 +26,50 @@ export type ConversationUpdate = {
   title?: string;
   pinned?: boolean;
   folder_id?: string | null;
+  role_id?: string | null;
 };
 
 /** A sidebar folder (schemas/folders.py FolderOut). */
 export type Folder = {
   id: string;
   name: string;
+  created_at: string;
+  /** What the project is for: sent with every message of its chats. */
+  instructions: string;
+  /** The role new chats in the project start with (null = Tutor). */
+  default_role_id: string | null;
+};
+
+/** PUT /api/folders/{id}/project body. */
+export type ProjectSettings = { instructions: string; default_role_id: string | null };
+
+/** The built-in kinds of role (domain/enums.py RoleBase). */
+export type RoleBase = "tutor" | "reader" | "writer" | "reviewer";
+
+/** A chat role (schemas/roles.py RoleOut): built-in, or the user's own copy of one. */
+export type Role = {
+  id: string;
+  name: string;
+  base: RoleBase;
+  instructions: string;
+  answer_format: AnswerFormat | null;
+  built_in: boolean;
+};
+
+/** POST / PATCH /api/roles body (schemas/roles.py RoleIn). */
+export type RoleInput = {
+  name: string;
+  base: RoleBase;
+  instructions: string;
+  answer_format: AnswerFormat | null;
+};
+
+/** One thing a project remembers (schemas/project_memory.py FactOut). */
+export type MemoryFact = {
+  id: string;
+  text: string;
+  pinned: boolean;
+  source_conversation_id: string | null;
   created_at: string;
 };
 

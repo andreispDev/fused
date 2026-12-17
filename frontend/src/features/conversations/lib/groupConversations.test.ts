@@ -8,12 +8,19 @@ function chat(id: string, pinned = false, folder_id: string | null = null): Conv
     title: id,
     pinned,
     folder_id,
+    role_id: null,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
   };
 }
 
-const school: Folder = { id: "f1", name: "School", created_at: "2026-01-01T00:00:00Z" };
+const school: Folder = {
+  id: "f1",
+  name: "School",
+  created_at: "2026-01-01T00:00:00Z",
+  instructions: "",
+  default_role_id: null,
+};
 
 describe("groupConversations", () => {
   it("puts pinned first, then folders, then the rest", () => {

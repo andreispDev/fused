@@ -7,6 +7,7 @@ const CHAT = {
   title: "Plants",
   pinned: false,
   folder_id: null,
+  role_id: null,
   created_at: "",
   updated_at: "",
   files: [],

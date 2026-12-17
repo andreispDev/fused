@@ -1,7 +1,8 @@
-import { GraduationCap, LayoutList, Shapes, type LucideIcon } from "lucide-react";
+import { GraduationCap, LayoutList, Shapes, UserRound, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 import { FORMAT_OPTIONS, LEVEL_OPTIONS, THEME_OPTIONS, useSettings } from "../../settings";
 import { useChatChoice } from "../hooks/useChatChoice";
+import { useChatRole } from "../hooks/useChatRole";
 
 const DEFAULT = "";
 
@@ -9,7 +10,7 @@ type PickerProps = {
   icon: LucideIcon;
   label: string;
   value: string;
-  defaultLabel: string;
+  defaultLabel?: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 };
@@ -29,7 +30,7 @@ function Picker({ icon: Icon, label, value, defaultLabel, options, onChange }: P
         onChange={(event) => onChange(event.target.value)}
         className="h-7 cursor-pointer bg-transparent text-xs focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <option value={DEFAULT}>{defaultLabel}</option>
+        {defaultLabel !== undefined && <option value={DEFAULT}>{defaultLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -43,19 +44,29 @@ function Picker({ icon: Icon, label, value, defaultLabel, options, onChange }: P
 const labelOf = (options: { value: string; label: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? value;
 
-/** Format, level and theme for this chat only, next to the message box. */
+/** Role, format, level and theme for this chat only, next to the message box. */
 export function ChatChoicePicker() {
   const learning = useSettings().settings?.learning;
   const { choice, choose } = useChatChoice();
+  const chatRole = useChatRole();
   if (!learning) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-1">
+      {chatRole.role && (
+        <Picker
+          icon={UserRound}
+          label="Role of this chat"
+          value={chatRole.role.id}
+          options={chatRole.roles.map((role) => ({ value: role.id, label: role.name }))}
+          onChange={(roleId) => void chatRole.choose(roleId)}
+        />
+      )}
       <Picker
         icon={LayoutList}
         label="Answer format for this chat"
         value={choice.format ?? DEFAULT}
-        defaultLabel={`${labelOf(FORMAT_OPTIONS, learning.answer_format)} (default)`}
+        defaultLabel={`${labelOf(FORMAT_OPTIONS, chatRole.format ?? learning.answer_format)} (default)`}
         options={FORMAT_OPTIONS}
         onChange={(format) =>
           choose({ ...choice, format: (format || undefined) as typeof choice.format })

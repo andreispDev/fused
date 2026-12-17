@@ -6,6 +6,7 @@ import {
   LockKeyhole,
   Contrast,
   SpellCheck,
+  UserRound,
 } from "lucide-react";
 import { SecurityPanel } from "../../lock";
 import { Dialog } from "../../../shared/components/Dialog";
@@ -18,6 +19,7 @@ import { DocumentTab } from "./tabs/DocumentTab";
 import { GrammarTab } from "./tabs/GrammarTab";
 import { LearningTab } from "./tabs/LearningTab";
 import { ModelTab } from "./tabs/ModelTab";
+import { RolesTab } from "./tabs/RolesTab";
 
 /** Settings window: one tab per group of section 5b. Every change saves right away. */
 export function SettingsDialog() {
@@ -39,6 +41,12 @@ export function SettingsDialog() {
                 icon: GraduationCap,
                 label: "Learning",
                 content: <LearningTab learning={settings.learning} save={saveGroup("learning")} />,
+              },
+              {
+                id: "roles",
+                icon: UserRound,
+                label: "Roles",
+                content: <RolesTab />,
               },
               {
                 id: "document",

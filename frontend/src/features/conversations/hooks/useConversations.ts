@@ -44,7 +44,7 @@ export function isConversationMissing(error: unknown): boolean {
 export function useCreateConversation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => createConversation(),
+    mutationFn: (folderId: string | null = null) => createConversation(folderId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: conversationKeys.list }),
   });
 }

@@ -51,7 +51,7 @@ export function useFileUpload() {
     setProblems([]);
     setUploading((names) => [...names, ...files.map((file) => file.name)]);
     try {
-      const conversationId = activeId ?? (await createConversation()).id;
+      const conversationId = activeId ?? (await createConversation(null)).id;
       setActiveId(conversationId);
       await inBatches(files, UPLOAD_CONCURRENCY, (file) => uploadOne(conversationId, file));
     } catch (error) {

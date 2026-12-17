@@ -8,6 +8,7 @@ import {
   useUpdateConversation,
 } from "./useConversations";
 import { useFolderActions, useFolderList } from "./useFolders";
+import { useCreateConversation } from "./useConversations";
 
 /** Everything the sidebar shows and does: grouped chats, folders and their actions. */
 export function useSidebar() {
@@ -20,6 +21,9 @@ export function useSidebar() {
   const [moving, setMoving] = useState<Conversation | null>(null);
   const [isMoveOpen, setIsMoveOpen] = useState(false);
   const [isAddingFolder, setIsAddingFolder] = useState(false);
+  const { mutateAsync: create } = useCreateConversation();
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [isProjectOpen, setIsProjectOpen] = useState(false);
 
   return {
     groups: groupConversations(conversations, folders),
@@ -49,6 +53,18 @@ export function useSidebar() {
       },
     },
     folderActions,
+    /** A new chat inside the folder: saved now, so it starts with the project's role. */
+    newChatIn: async (folderId: string) => setActiveId((await create(folderId)).id),
+    project: {
+      folder: folders.find((folder) => folder.id === projectId) ?? null,
+      isOpen: isProjectOpen,
+      open: (folderId: string) => {
+        setProjectId(folderId);
+        setIsProjectOpen(true);
+      },
+      close: () => setIsProjectOpen(false),
+      refresh: folderActions.refresh,
+    },
     newFolder: {
       isAdding: isAddingFolder,
       start: () => setIsAddingFolder(true),

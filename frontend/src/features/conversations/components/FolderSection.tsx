@@ -1,4 +1,11 @@
-import { ChevronRight, Folder as FolderIcon, Pencil, Trash2 } from "lucide-react";
+import {
+  ChevronRight,
+  Folder as FolderIcon,
+  Pencil,
+  Settings2,
+  SquarePen,
+  Trash2,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { Menu } from "../../../shared/components/Menu";
@@ -12,11 +19,14 @@ type Props = {
   count: number;
   onRename: (name: string) => void;
   onDelete: () => void;
+  onNewChat: () => void;
+  onOpenProject: () => void;
   children: ReactNode;
 };
 
 /** A folder heading that opens and closes its list of chats. */
-export function FolderSection({ folder, count, onRename, onDelete, children }: Props) {
+export function FolderSection(props: Props) {
+  const { folder, count, onRename, onDelete, onNewChat, onOpenProject, children } = props;
   const [isOpen, setIsOpen] = useState(true);
   const [isRenaming, setIsRenaming] = useState(false);
   return (
@@ -58,6 +68,8 @@ export function FolderSection({ folder, count, onRename, onDelete, children }: P
           <Menu
             label={`Options for folder ${folder.name}`}
             items={[
+              { label: "New chat here", icon: SquarePen, onSelect: onNewChat },
+              { label: "Project settings…", icon: Settings2, onSelect: onOpenProject },
               { label: "Rename", icon: Pencil, onSelect: () => setIsRenaming(true) },
               { label: "Delete folder", icon: Trash2, onSelect: onDelete, tone: "danger" },
             ]}

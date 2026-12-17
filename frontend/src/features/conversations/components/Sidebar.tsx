@@ -10,6 +10,7 @@ import { useSidebar } from "../hooks/useSidebar";
 import { MAX_FOLDER_NAME_LENGTH } from "../limits";
 import { ConversationItem } from "./ConversationItem";
 import { FolderSection } from "./FolderSection";
+import { ProjectDialog } from "../../projects";
 import { MoveToFolderDialog } from "./MoveToFolderDialog";
 
 type Props = { footer?: ReactNode };
@@ -74,6 +75,8 @@ export function Sidebar({ footer }: Props) {
                 count={conversations.length}
                 onRename={(name) => folderActions.rename(folder.id, name)}
                 onDelete={() => folderActions.deletion.ask(folder)}
+                onNewChat={() => void sidebar.newChatIn(folder.id)}
+                onOpenProject={() => sidebar.project.open(folder.id)}
               >
                 {rows(conversations)}
               </FolderSection>
@@ -97,11 +100,21 @@ export function Sidebar({ footer }: Props) {
       />
       <ConfirmDialog
         title="Delete folder?"
-        message={`The folder "${folderActions.deletion.target?.name ?? ""}" will be deleted. Its chats are kept and move back to Recent.`}
+        message={`The folder "${folderActions.deletion.target?.name ?? ""}" will be deleted, with what it remembers and its shared files. Its chats are kept and move back to Recent.`}
         confirmLabel="Delete folder"
         isOpen={folderActions.deletion.isOpen}
         onConfirm={folderActions.deletion.confirm}
         onCancel={folderActions.deletion.cancel}
+      />
+      <ProjectDialog
+        folder={sidebar.project.folder}
+        isOpen={sidebar.project.isOpen}
+        onClose={sidebar.project.close}
+        onSaved={sidebar.project.refresh}
+        onOpenChat={(id) => {
+          sidebar.openChat(id);
+          sidebar.project.close();
+        }}
       />
       <MoveToFolderDialog
         conversation={move.conversation}

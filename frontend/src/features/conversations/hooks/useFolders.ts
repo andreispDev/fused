@@ -27,6 +27,7 @@ export function useFolderActions() {
   const [isAsking, setIsAsking] = useState(false);
 
   return {
+    refresh: () => void refresh(),
     create: (name: string) => create.mutate(name),
     rename: (id: string, name: string) => rename.mutate({ id, name }),
     deletion: {

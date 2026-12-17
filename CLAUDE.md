@@ -10,7 +10,8 @@ models (Anthropic) for chat only.
 
 Read these before writing code:
 
-- `docs/PROJECT_PLAN.md`: what to build, phase by phase. Don't skip ahead.
+- `docs/PROJECT_PLAN.md`: v1 (phases 0–7, done).
+- `docs/PROJECT_PLAN_V2.md`: v2 (phases 8–13): what to build next, phase by phase. Don't skip ahead.
 - `docs/CODING_STANDARDS.md`: how to write it (KISS, DRY, SOLID, with examples).
 
 ---

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "folder-dialog",
+  "description": "The app's own page (served by its local server) may open the folder dialog, and nothing else.",
+  "windows": ["main"],
+  "remote": { "urls": ["http://127.0.0.1:47723/*"] },
+  "permissions": ["dialog:allow-open"]
+}

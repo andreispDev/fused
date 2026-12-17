@@ -151,6 +151,7 @@ fn stop_backend(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init()) // the folder picker of a project's folder
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![tray::STARTED_BY_WINDOWS]),

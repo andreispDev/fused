@@ -20,6 +20,7 @@ from app.domain.interfaces import (
     LLM,
     Crypto,
     Embedder,
+    FactIndex,
     GrammarChecker,
     HealthProbe,
     LanguageDetector,
@@ -48,8 +49,10 @@ from app.providers.ollama.models import OllamaModelCatalog
 from app.providers.ollama.runtime import OllamaRuntime
 from app.providers.routing_llm import RoutingLLM
 from app.providers.system.psutil_monitor import PsutilSystemMonitor
+from app.providers.vectorstore.chroma_fact_index import ChromaFactIndex
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
 from app.repositories.conversation_repo import SqlConversationRepository
+from app.repositories.fact_repo import SqlFactRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.lock_repo import SqlLockStore
@@ -83,6 +86,7 @@ from app.services.lru_cache import LruCache
 from app.services.memory_learner import MemoryLearner
 from app.services.model_service import ModelService
 from app.services.picture_reader import PictureReader
+from app.services.project_memory import ProjectMemory
 from app.services.rewrite_service import RewriteService
 from app.services.role_service import RoleService
 from app.services.search_service import SearchService
@@ -108,6 +112,7 @@ class Container:
     conversations: ConversationService
     folders: FolderService
     roles: RoleService
+    project_memory: ProjectMemory
     chat: ChatService
     settings: SettingsService
     models: ModelService
@@ -142,6 +147,7 @@ class Providers:
     ollama_probe: HealthProbe
     embedder: Embedder
     store: VectorStore
+    facts: FactIndex  # vectors of project memory facts
     detector: LanguageDetector
     grammar: GrammarChecker
     runtime: ModelRuntime
@@ -177,8 +183,10 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     role_repo, folder_repo = SqlRoleRepository(sessions, vault), SqlFolderRepository(
         sessions, vault
     )
+    fact_repo = SqlFactRepository(sessions, vault)
+    project_memory = ProjectMemory(fact_repo, providers.facts, providers.embedder)
     roles = RoleService(role_repo, conversations)
-    folders = FolderService(folder_repo, conversations, roles)
+    folders = FolderService(folder_repo, conversations, roles, project_memory)
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,
@@ -190,18 +198,20 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
             SummaryService(providers.store, llm, prompts),
         ),
         ConversationTitler(llm, prompts),
-        MemoryLearner(llm, prompts, memory),
-        ChatContextBuilder(roles, folders),
+        MemoryLearner(llm, prompts, memory, project_memory),
+        ChatContextBuilder(roles, folders, project_memory),
     )
     conversation_service = ConversationService(conversations, messages, files, folders, roles)
     chat_data = ChatData(
-        (conversations, messages, secrets, role_repo, folder_repo), conversation_service
+        (conversations, messages, secrets, role_repo, folder_repo, fact_repo),
+        conversation_service,
     )
     return Container(
         health=HealthService(providers.ollama_probe),
         conversations=conversation_service,
         folders=folders,
         roles=roles,
+        project_memory=project_memory,
         chat=chat,
         settings=settings,
         models=ModelService(providers.models, cloud, providers.loader, settings),
@@ -239,6 +249,7 @@ def build_container(cfg: EnvConfig) -> Container:
         ollama_probe=http,
         embedder=OllamaEmbedder(http),
         store=ChromaVectorStore(cfg.data_dir / CHROMA_DIRNAME),
+        facts=ChromaFactIndex(cfg.data_dir / CHROMA_DIRNAME),
         detector=LinguaLanguageDetector(GRAMMAR_LANGUAGES),
         grammar=OllamaGrammarChecker(http, usage),
         runtime=OllamaRuntime(http),
@@ -296,6 +307,11 @@ def get_model_service(container: ContainerDep) -> ModelService:
 def get_cloud_key_service(container: ContainerDep) -> CloudKeyService:
     """FastAPI dependency for CloudKeyService."""
     return container.cloud_key
+
+
+def get_project_memory(container: ContainerDep) -> ProjectMemory:
+    """FastAPI dependency for ProjectMemory."""
+    return container.project_memory
 
 
 def get_user_memory(container: ContainerDep) -> UserMemory:

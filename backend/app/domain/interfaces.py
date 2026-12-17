@@ -14,6 +14,7 @@ from app.domain.models import (
     Folder,
     GenerationOptions,
     GrammarResult,
+    MemoryFact,
     Message,
     Page,
     Role,
@@ -110,6 +111,30 @@ class ConversationRepository(Protocol):
     def save(self, conversation: Conversation) -> Conversation: ...
 
     def delete(self, conversation_id: str) -> bool: ...
+
+
+class FactRepository(Protocol):
+    """Stores what projects remember (the text sealed like chat text)."""
+
+    def list_for_project(self, project_id: str) -> list[MemoryFact]: ...
+
+    def get(self, fact_id: str) -> MemoryFact | None: ...
+
+    def save(self, fact: MemoryFact) -> MemoryFact: ...
+
+    def delete(self, fact_id: str) -> bool: ...
+
+
+class FactIndex(Protocol):
+    """Finds a project's facts closest to a question (vectors only; the text stays sealed)."""
+
+    async def add(self, fact_id: str, project_id: str, vector: list[float]) -> None: ...
+
+    async def search(
+        self, project_id: str, vector: list[float], top_k: int
+    ) -> list[tuple[str, float]]: ...
+
+    async def delete(self, fact_ids: Sequence[str]) -> None: ...
 
 
 class RoleRepository(Protocol):

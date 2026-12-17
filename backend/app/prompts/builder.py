@@ -66,7 +66,13 @@ from app.prompts.grammar import (
     TONE_TEXT,
     VARIANT_TEXT,
 )
-from app.prompts.memory import MEMORY_UPDATE_PROMPT, USER_FACTS_NOTE
+from app.prompts.memory import (
+    MEMORY_UPDATE_PROMPT,
+    NO_KNOWN_FACTS,
+    NO_PURPOSE,
+    PROJECT_MEMORY_PROMPT,
+    USER_FACTS_NOTE,
+)
 from app.prompts.rewrite import REWRITE_SYSTEM, REWRITE_USER
 from app.prompts.rewrite import STYLE_TEXT as REWRITE_STYLE_TEXT
 from app.prompts.roles import ROLE_NOTES, document_tone_note, project_facts_note, role_note
@@ -173,6 +179,15 @@ class PromptBuilder:
         )
         user = EXPLAIN_USER.format(term=term, context=context or term)
         return [ChatTurn(MessageRole.SYSTEM, system), ChatTurn(MessageRole.USER, user)]
+
+    @staticmethod
+    def project_memory_update(purpose: str, known: list[str], message: str) -> list[ChatTurn]:
+        """Ask which facts a project should add or remove after the user's new message."""
+        numbered = "\n".join(f"{n}. {fact}" for n, fact in enumerate(known, start=1))
+        prompt = PROJECT_MEMORY_PROMPT.format(
+            purpose=purpose or NO_PURPOSE, facts=numbered or NO_KNOWN_FACTS, message=message
+        )
+        return [ChatTurn(MessageRole.USER, prompt)]
 
     def memory_update(self, facts: list[str], message: str) -> list[ChatTurn]:
         """Ask for the updated list of facts about the user after their new message."""

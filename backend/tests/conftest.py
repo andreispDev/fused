@@ -18,6 +18,7 @@ from app.main import create_app
 from app.providers.crypto.aes_crypto import AesGcmCrypto
 from tests.fakes.fake_dashboard import FakeModelRuntime, FakeSystemMonitor
 from tests.fakes.fake_embedder import FakeEmbedder
+from tests.fakes.fake_fact_index import FakeFactIndex
 from tests.fakes.fake_grammar_checker import FakeGrammarChecker
 from tests.fakes.fake_health_probe import FakeHealthProbe
 from tests.fakes.fake_language_detector import FakeLanguageDetector
@@ -54,6 +55,7 @@ def make_test_container(  # noqa: PLR0913  (one optional fake per provider)
         ollama_probe=FakeHealthProbe(reachable=ollama_up),
         embedder=embedder or FakeEmbedder(),
         store=store or FakeVectorStore(),
+        facts=FakeFactIndex(),
         detector=FakeLanguageDetector(),
         grammar=FakeGrammarChecker(),
         runtime=FakeModelRuntime(),

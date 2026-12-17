@@ -161,6 +161,16 @@ class FileTooLarge(AppError):
         super().__init__(f"The file is larger than {max_mb} MB. Pick a smaller file.")
 
 
+class FactNotFound(AppError):
+    """No remembered fact with this id in this project."""
+
+    status_code = 404
+    code = "fact_not_found"
+
+    def __init__(self, fact_id: str) -> None:
+        super().__init__(f"Fact {fact_id} was not found.")
+
+
 class RoleNotFound(AppError):
     """No role with this id (built in or made by the user)."""
 

@@ -82,9 +82,22 @@ class ChatContext:
     role_instructions: str = ""
     project_instructions: str = ""
     project_facts: tuple[str, ...] = ()
+    project_id: str | None = None
 
 
 NO_CONTEXT = ChatContext()  # a Tutor chat outside any project
+
+
+@dataclass(frozen=True)
+class MemoryFact:
+    """One thing a project remembers, e.g. "James Yap is a basketball player"."""
+
+    id: str
+    project_id: str
+    text: str
+    created_at: datetime
+    pinned: bool = False  # always given to the model, whatever the question
+    source_conversation_id: str | None = None  # the chat it was learned in
 
 
 @dataclass(frozen=True)

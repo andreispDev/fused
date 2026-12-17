@@ -14,7 +14,7 @@ from app.services.chat_context import ChatContextBuilder
 from app.services.chat_history import ChatHistory
 from app.services.chat_memory import chat_memory
 from app.services.conversation_titler import ConversationTitler
-from app.services.memory_learner import MemoryLearner
+from app.services.memory_learner import MemoryLearner, ProjectNote
 from app.services.settings_service import SettingsService
 
 
@@ -33,6 +33,14 @@ def with_chat_choices(settings: UserSettings, request: ChatRequest, role: Role) 
         }
     )
     return settings.model_copy(update={"learning": learning})
+
+
+def _project_note(question: Question) -> ProjectNote | None:
+    """Where the question was asked, when its chat is in a project (for project memory)."""
+    context = question.context
+    if context.project_id is None:
+        return None
+    return ProjectNote(context.project_id, question.conversation_id, context.project_instructions)
 
 
 class ChatService:
@@ -76,7 +84,7 @@ class ChatService:
             needs_title,
             request.simpler,
             tuple(dict.fromkeys(request.extras)),  # each extra once, in the order ticked
-            await self._context.build(conversation, role, text),
+            await self._context.build(conversation, role, text, settings),
         )
         return self._stream(question)
 
@@ -100,7 +108,7 @@ class ChatService:
             if "".join(parts).strip() == NOT_IN_DOCUMENT:
                 sources = []  # the model found no answer in them: don't show them as sources
             message_id = self._save_answer(question, "".join(parts), sources)
-        self._learner.learn_later(question.text, question.settings.model)
+        self._learner.learn_later(question.text, question.settings.model, _project_note(question))
         if sources:
             yield StreamEvent.sources([source.model_dump() for source in sources])
         title = await self._auto_title(question) if question.needs_title else None

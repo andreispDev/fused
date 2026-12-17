@@ -111,3 +111,16 @@ class RoleRow(SQLModel, table=True):
     instructions: str = Field(default="")  # through the cipher, like chat text
     answer_format: str | None = Field(default=None)
     created_at: datetime
+
+
+class MemoryFactRow(SQLModel, table=True):
+    """One fact a project remembers."""
+
+    __tablename__ = "memory_fact"
+
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    text: str  # through the cipher, like chat text
+    pinned: bool = Field(default=False)
+    source_conversation_id: str | None = Field(default=None)
+    created_at: datetime

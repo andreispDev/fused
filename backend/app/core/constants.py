@@ -296,3 +296,12 @@ READER_NEEDS_FILES_MESSAGE = (
 )
 MAX_ROLE_NAME_LENGTH = 40
 MAX_INSTRUCTIONS_LENGTH = 2000
+
+# Project memory (Phase 9).
+CHROMA_FACTS_COLLECTION = "project_memory"
+PROJECT_MAX_FACTS = 300  # per project; past it, new facts are not learned
+PROJECT_FACTS_ALL = 8  # a project with this many facts or fewer gives the model all of them
+PROJECT_FACTS_TOP_K = 6  # otherwise the pinned ones, plus this many that match the question
+PROJECT_FACT_MIN_SCORE = 0.5  # how close a fact must be to the question to be used
+PROJECT_FACTS_SHOWN_TO_LEARNER = 8  # known facts the learning step sees, to update or remove
+PROJECT_FACT_MAX_CHARS = 300

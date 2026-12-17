@@ -37,7 +37,7 @@ def set_project(folder_id: str, body: ProjectSettingsIn, service: Service) -> Fo
 
 
 @router.delete("/{folder_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_folder(folder_id: str, service: Service) -> Response:
-    """Delete a folder; its chats move back to the main list."""
-    service.delete(folder_id)
+async def delete_folder(folder_id: str, service: Service) -> Response:
+    """Delete a folder and what it remembers; its chats move back to the main list."""
+    await service.delete(folder_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

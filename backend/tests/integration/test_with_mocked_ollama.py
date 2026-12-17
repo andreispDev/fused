@@ -25,6 +25,7 @@ from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
 from tests.conftest import LOCAL_URL, make_sessions
 from tests.fakes.fake_dashboard import FakeModelRuntime, FakeSystemMonitor, FakeUsageRecorder
+from tests.fakes.fake_fact_index import FakeFactIndex
 from tests.fakes.fake_language_detector import FakeLanguageDetector
 from tests.fakes.fake_llm import FakeCloud
 from tests.fakes.fake_vector_store import FakeVectorStore
@@ -65,6 +66,7 @@ def client(app: FastAPI, ollama: respx.MockRouter) -> TestClient:
         ollama_probe=http,
         embedder=OllamaEmbedder(http),
         store=FakeVectorStore(),
+        facts=FakeFactIndex(),
         detector=FakeLanguageDetector(),
         grammar=OllamaGrammarChecker(http, usage),
         runtime=FakeModelRuntime(),

@@ -1,5 +1,5 @@
 //! The desktop window: starts the bundled local server, shows the app when it is ready,
-//! and stops the server when the window closes.
+//! keeps running in the tray for reminders, and stops the server when the app quits.
 
 // No console window next to the app in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -13,6 +13,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewWindow};
+use tauri_plugin_autostart::MacosLauncher;
+
+mod reminders;
+mod tray;
 
 /// Fixed, so the screens keep one web address and with it their saved choices (theme, layout).
 const PORT: u16 = 47_723;
@@ -41,6 +45,8 @@ fn start_backend(exe: &Path, data_dir: &Path) -> std::io::Result<Child> {
     command
         .args(["--port", &PORT.to_string(), "--exit-with-parent"])
         .env("DATA_DIR", data_dir)
+        // The tray shows reminders, so the page doesn't show them twice.
+        .env("DESKTOP", "1")
         .current_dir(data_dir)
         // The server stops when this pipe closes, so it never outlives the app (even a crash).
         .stdin(Stdio::piped())
@@ -93,14 +99,15 @@ fn open_when_ready(app: &AppHandle, window: &WebviewWindow, log: &Path) {
     }
     let url = Url::parse(&format!("http://{}/", server_address())).expect("valid URL");
     let _ = window.navigate(url);
+    reminders::watch(app.clone(), server_address());
 }
 
 /// Start the server and wait for it in the background.
 fn start(app: &AppHandle, window: WebviewWindow) -> Result<(), Box<dyn std::error::Error>> {
     if server_is_listening() {
         return Err(format!(
-            "Train of Thoughts is already open, or another program uses port {PORT}.\n\
-             Close it and start the app again."
+            "Train of Thoughts is already open (look for its icon in the tray), or another \
+             program uses port {PORT}.\nQuit it and start the app again."
         )
         .into());
     }
@@ -119,6 +126,10 @@ fn start(app: &AppHandle, window: WebviewWindow) -> Result<(), Box<dyn std::erro
 
 fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let window = app.get_webview_window("main").ok_or("no main window")?;
+    tray::create(app)?;
+    if std::env::args().any(|arg| arg == tray::STARTED_BY_WINDOWS) {
+        window.hide()?;
+    }
     if let Err(error) = start(app, window.clone()) {
         show_error(
             &window,
@@ -139,7 +150,13 @@ fn stop_backend(app: &AppHandle) {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![tray::STARTED_BY_WINDOWS]),
+        ))
         .manage(Backend(Mutex::new(None)))
+        .on_window_event(tray::hide_on_close)
         .setup(|app| setup(app.handle()))
         .build(tauri::generate_context!())
         .expect("error while building the app")

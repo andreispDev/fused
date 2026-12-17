@@ -6,7 +6,6 @@ function chat(id: string, pinned = false, folder_id: string | null = null): Conv
   return {
     id,
     title: id,
-    active_file_id: null,
     pinned,
     folder_id,
     created_at: "2026-01-01T00:00:00Z",

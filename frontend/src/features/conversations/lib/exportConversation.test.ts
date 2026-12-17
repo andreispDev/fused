@@ -5,12 +5,11 @@ import { conversationToMarkdown } from "./exportConversation";
 const CHAT = {
   id: "c1",
   title: "Plants",
-  active_file_id: null,
   pinned: false,
   folder_id: null,
   created_at: "",
   updated_at: "",
-  active_file: null,
+  files: [],
   messages: [
     {
       id: "1",
@@ -38,7 +37,7 @@ describe("conversationToMarkdown", () => {
   it("writes the title, each turn with its speaker, and the answer's pages", () => {
     expect(conversationToMarkdown(CHAT)).toBe(
       "# Plants\n\n**You**\n\nWhat is photosynthesis?\n\n---\n\n" +
-        "**Train of Thoughts**\n\n## 🧭 Quick Answer\nPlants make food.\n\n*Sources: pages 2, 4*\n",
+        "**Train of Thoughts**\n\n## 🧭 Quick Answer\nPlants make food.\n\n*Sources: p. 2, 4*\n",
     );
   });
 });

@@ -50,8 +50,12 @@ PROJECT_FACTS_NOTE = """
 
 WHAT THIS PROJECT REMEMBERS (the user told you this in chats of this project):
 {facts}
-Use these facts to answer questions about these people, things and plans. If they disagree with
-what you know about the user, trust these. Do not mention this note."""
+Use only the facts that answer the question; ignore the others. Each fact stands alone: never
+link two facts that don't say they are linked (a player and a nurse are not connected unless a
+fact says so). Don't add details about these people that no fact gives; say what you don't know.
+When a fact disagrees with what you know in general (even about a famous person with the same
+name), the fact is right: the user means their own people. Never correct or doubt a fact.
+Do not mention this note."""
 
 
 def role_note(context: ChatContext) -> str:

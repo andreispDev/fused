@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Folder as FolderIcon,
+  NotebookPen,
   Pencil,
   Settings2,
   SquarePen,
@@ -21,12 +22,13 @@ type Props = {
   onDelete: () => void;
   onNewChat: () => void;
   onOpenProject: () => void;
+  onOpenNotes: () => void;
   children: ReactNode;
 };
 
 /** A folder heading that opens and closes its list of chats. */
 export function FolderSection(props: Props) {
-  const { folder, count, onRename, onDelete, onNewChat, onOpenProject, children } = props;
+  const { folder, count, onRename, onDelete, onNewChat, onOpenProject, onOpenNotes } = props;
   const [isOpen, setIsOpen] = useState(true);
   const [isRenaming, setIsRenaming] = useState(false);
   return (
@@ -69,6 +71,7 @@ export function FolderSection(props: Props) {
             label={`Options for folder ${folder.name}`}
             items={[
               { label: "New chat here", icon: SquarePen, onSelect: onNewChat },
+              { label: "Notes and tasks", icon: NotebookPen, onSelect: onOpenNotes },
               { label: "Project settings…", icon: Settings2, onSelect: onOpenProject },
               { label: "Rename", icon: Pencil, onSelect: () => setIsRenaming(true) },
               { label: "Delete folder", icon: Trash2, onSelect: onDelete, tone: "danger" },
@@ -77,7 +80,7 @@ export function FolderSection(props: Props) {
           />
         )}
       </div>
-      {isOpen && <ul className="ml-4 space-y-0.5 border-l border-border pl-1">{children}</ul>}
+      {isOpen && <ul className="ml-4 space-y-0.5 border-l border-border pl-1">{props.children}</ul>}
     </li>
   );
 }

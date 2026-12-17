@@ -4,6 +4,8 @@
 export type HealthResponse = {
   ok: boolean;
   ollama: boolean;
+  /** The desktop app shows reminders from the tray, so the page doesn't. */
+  desktop: boolean;
 };
 
 export type MessageRole = "user" | "assistant" | "system";
@@ -335,3 +337,57 @@ export type MemoryOut = { facts: string[] };
 
 /** domain/enums.py ClarityExtra: what can be added when an answer is explained again. */
 export type ClarityExtra = "scenario" | "table" | "steps" | "examples" | "quiz";
+
+/** A Markdown note in a project (schemas/planner.py NoteOut). */
+export type Note = {
+  id: string;
+  project_id: string;
+  title: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Repeat = "none" | "daily" | "weekly";
+
+/** A task with its reminder (schemas/planner.py TaskOut). Times are ISO strings in UTC. */
+export type Task = {
+  id: string;
+  project_id: string;
+  title: string;
+  done: boolean;
+  /** "2026-12-18" */
+  due_date: string | null;
+  remind_at: string | null;
+  repeat: Repeat;
+  reminded: boolean;
+  reminder_missed: boolean;
+  created_at: string;
+};
+
+/** POST /api/folders/{id}/tasks body; PATCH sends any part of it (null clears a date). */
+export type TaskInput = {
+  title: string;
+  due_date?: string | null;
+  remind_at?: string | null;
+  repeat?: Repeat;
+  done?: boolean;
+};
+
+/** A reminder to show now (schemas/planner.py ReminderOut). */
+export type Reminder = {
+  task_id: string;
+  project_id: string;
+  title: string;
+  remind_at: string;
+  /** Its time passed while the app was closed. */
+  missed: boolean;
+};
+
+/** GET /api/today */
+export type Today = {
+  overdue: Task[];
+  due_today: Task[];
+  upcoming_reminders: Task[];
+  missed_reminders: Task[];
+};

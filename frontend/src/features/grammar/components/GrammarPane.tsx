@@ -1,8 +1,8 @@
 import { CircleAlert, CircleCheck, Languages, LoaderCircle, SpellCheck } from "lucide-react";
 import { Button } from "../../../shared/components/Button";
-import { useChatDraft } from "../../chat";
 import { useAnswerReview } from "../answerReviewStore";
 import { useGrammarCheck } from "../hooks/useGrammarCheck";
+import { useGrammarSource } from "../hooks/useGrammarSource";
 import { AnswerReview } from "./AnswerReview";
 import { IssueList } from "./IssueList";
 import { PaneMessage } from "./PaneMessage";
@@ -21,11 +21,11 @@ const MANUAL_HINT = {
   before_send: "Press Enter to check your message. Press Enter again to send it.",
 };
 
-/** Window 2: grammar suggestions for the message box (English only), or for an AI answer. */
+/** Window 2: grammar suggestions for the message box or a note (English only), or an answer. */
 export function GrammarPane() {
-  const { draft, setDraft, requestCheck } = useChatDraft();
+  const { draft, setDraft, requestCheck, checkRequest } = useGrammarSource();
   const reviewedAnswer = useAnswerReview((state) => state.answer);
-  const check = useGrammarCheck(draft);
+  const check = useGrammarCheck(draft, checkRequest);
   if (reviewedAnswer) return <AnswerReview answer={reviewedAnswer} />;
 
   const checkButton = (label: string) => (

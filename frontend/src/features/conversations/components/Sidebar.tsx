@@ -77,6 +77,7 @@ export function Sidebar({ footer }: Props) {
                 onDelete={() => folderActions.deletion.ask(folder)}
                 onNewChat={() => void sidebar.newChatIn(folder.id)}
                 onOpenProject={() => sidebar.project.open(folder.id)}
+                onOpenNotes={() => sidebar.openNotes(folder.id)}
               >
                 {rows(conversations)}
               </FolderSection>

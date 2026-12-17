@@ -8,3 +8,4 @@ export {
 } from "./hooks/useConversations";
 export { conversationKeys } from "./queryKeys";
 export { ExportButtons } from "./components/ExportButtons";
+export { useFolderList } from "./hooks/useFolders";

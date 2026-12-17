@@ -1,20 +1,22 @@
 import { useDebounce } from "../../../shared/hooks/useDebounce";
 import type { GrammarSettings } from "../../../shared/types/api";
-import { useChatDraft } from "../../chat";
 import { useGrammarSettings } from "../../settings";
 import { statusOf, useGrammarQuery, type GrammarStatus } from "./useGrammarQuery";
 
 /** While typing: the draft after a pause. Otherwise: the text the user last asked to check. */
-function useCheckedText(text: string, settings: GrammarSettings | null): string {
+function useCheckedText(
+  text: string,
+  checkRequest: string | null,
+  settings: GrammarSettings | null,
+): string {
   const debounced = useDebounce(text, settings?.delay_ms ?? 0);
-  const checkRequest = useChatDraft((state) => state.checkRequest);
   return settings?.check_mode === "typing" ? debounced : (checkRequest ?? "");
 }
 
-/** Checks the message box text, when Settings → Grammar → Check says to. */
-export function useGrammarCheck(text: string) {
+/** Checks the typed text (message box or note), when Settings → Grammar → Check says to. */
+export function useGrammarCheck(text: string, checkRequest: string | null = null) {
   const settings = useGrammarSettings();
-  const checkedText = useCheckedText(text, settings);
+  const checkedText = useCheckedText(text, checkRequest, settings);
   const isOn = settings?.enabled === true;
   const query = useGrammarQuery(checkedText, isOn);
   const mode = settings?.check_mode ?? "typing";

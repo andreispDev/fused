@@ -1,11 +1,17 @@
 import { Menu } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { ChatWindow } from "../features/chat";
-import { ExportButtons, Sidebar, useActiveConversation } from "../features/conversations";
+import {
+  ExportButtons,
+  Sidebar,
+  useActiveConversation,
+  useFolderList,
+} from "../features/conversations";
 import { DashboardButton, DashboardDialog } from "../features/dashboard";
 import { ModeBadge } from "../features/files";
 import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
+import { ProjectWorkspace, ReminderAlerts, TodayButton, TodayView } from "../features/planner";
 import { SearchButton, SearchDialog } from "../features/search";
 import {
   ModelBadge,
@@ -15,6 +21,7 @@ import {
 } from "../features/settings";
 import { IconButton } from "../shared/components/IconButton";
 import { toolbarClass } from "../shared/lib/ui";
+import { useWorkspace } from "../shared/lib/workspaceStore";
 import { useMediaQuery } from "../shared/hooks/useMediaQuery";
 import { PaneTabs } from "./PaneTabs";
 import { useSidebarDrawer } from "./sidebarDrawerStore";
@@ -42,9 +49,28 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
   );
 }
 
+/** The middle column: the chat, Today, or a project's notes and tasks. */
+function MiddleColumn({ menu }: { menu: ReactNode }) {
+  const workspace = useWorkspace((state) => state.workspace);
+  const { data: folders = [] } = useFolderList();
+  const nameOf = (id: string) => folders.find((folder) => folder.id === id)?.name ?? "Project";
+  if (workspace.kind === "today") return <TodayView projectName={nameOf} menu={menu} />;
+  if (workspace.kind === "project" && folders.some((f) => f.id === workspace.projectId))
+    return (
+      <ProjectWorkspace
+        key={workspace.projectId}
+        projectId={workspace.projectId}
+        name={nameOf(workspace.projectId)}
+        menu={menu}
+      />
+    );
+  return <ChatColumn menu={menu} />;
+}
+
 /** The conversation list: a column on wide screens, a drawer over the chat on narrow ones. */
 const sidebarFooter = (
   <>
+    <TodayButton />
     <DashboardButton />
     <SettingsButton />
   </>
@@ -86,7 +112,7 @@ export function AppShell() {
       className="-ml-1.5"
     />
   );
-  const chat = <ChatColumn menu={menu} />;
+  const chat = <MiddleColumn menu={menu} />;
 
   let windows: ReactNode = chat;
   if (position !== "hidden" && !panesFit)
@@ -106,6 +132,7 @@ export function AppShell() {
       <SettingsDialog />
       <DashboardDialog />
       <SearchDialog />
+      <ReminderAlerts />
     </div>
   );
 }

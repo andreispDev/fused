@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useWorkspace } from "../../../shared/lib/workspaceStore";
 import type { Conversation } from "../../../shared/types/api";
 import { useActiveConversation } from "../activeConversationStore";
 import { groupConversations } from "../lib/groupConversations";
@@ -14,7 +15,13 @@ import { useCreateConversation } from "./useConversations";
 export function useSidebar() {
   const { data: conversations = [], isPending } = useConversationList();
   const { data: folders = [] } = useFolderList();
-  const { activeId, setActiveId } = useActiveConversation();
+  const { activeId, setActiveId: pickChat } = useActiveConversation();
+  const show = useWorkspace((state) => state.show);
+  // Opening a chat (or a new one) brings the chat back into the middle column.
+  const setActiveId = (id: string | null) => {
+    pickChat(id);
+    show({ kind: "chat" });
+  };
   const update = useUpdateConversation();
   const deletion = useDeleteConversation();
   const folderActions = useFolderActions();
@@ -55,6 +62,7 @@ export function useSidebar() {
     folderActions,
     /** A new chat inside the folder: saved now, so it starts with the project's role. */
     newChatIn: async (folderId: string) => setActiveId((await create(folderId)).id),
+    openNotes: (folderId: string) => show({ kind: "project", projectId: folderId }),
     project: {
       folder: folders.find((folder) => folder.id === projectId) ?? null,
       isOpen: isProjectOpen,

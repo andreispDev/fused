@@ -313,3 +313,18 @@ UNTITLED_NOTE = "Untitled note"
 LOCKED_REMINDER_TITLE = "A reminder (unlock the app to see it)"
 REMINDER_MISSED_AFTER_MINUTES = 5  # shown later than this = the app was closed at that time
 UPCOMING_REMINDER_DAYS = 7  # the Today view lists reminders this many days ahead
+
+# Documents and templates (Phase 11)
+TEMPLATES_DIRNAME = "templates"
+TEMPLATE_EXTENSION = ".docx"
+MAX_LETTER_HTML = 500_000
+MAX_DOCUMENT_TITLE = 120
+UNTITLED_LETTER = "Untitled letter"
+MAX_FIELD_NAME = 40
+MAX_FIELD_VALUE = 5_000
+MAX_FIELDS = 100
+MAX_EXPORT_BLOCKS = 5_000
+MAX_EXPORT_CELLS = 50_000
+MAX_FILL_REQUEST = 4_000
+TEMPLATE_SUGGEST_TEMPERATURE = 0.2
+TEMPLATE_SUGGEST_MAX_TOKENS = 1_200

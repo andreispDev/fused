@@ -13,6 +13,7 @@ from app.core.constants import (
     CHROMA_DIRNAME,
     GRAMMAR_CACHE_SIZE,
     GRAMMAR_LANGUAGES,
+    TEMPLATES_DIRNAME,
     UPLOADS_DIRNAME,
 )
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
@@ -40,6 +41,8 @@ from app.parsers.text_parser import TextParser
 from app.prompts.builder import PromptBuilder
 from app.providers.anthropic.llm import AnthropicLLM
 from app.providers.crypto.aes_crypto import AesGcmCrypto
+from app.providers.documents.docx_templates import DocxTemplateEngine
+from app.providers.documents.office_writer import OfficeWriter
 from app.providers.language.lingua_detector import LinguaLanguageDetector
 from app.providers.ollama.embedder import OllamaEmbedder
 from app.providers.ollama.grammar_checker import OllamaGrammarChecker
@@ -55,6 +58,7 @@ from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.fact_repo import SqlFactRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
+from app.repositories.letter_repo import SqlLetterRepository
 from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.note_repo import SqlNoteRepository
@@ -63,6 +67,7 @@ from app.repositories.secret_repo import SqlSecretRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
 from app.repositories.task_repo import SqlTaskRepository
+from app.repositories.template_repo import SqlTemplateRepository
 from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
 from app.services.chat_context import ChatContextBuilder
@@ -74,6 +79,7 @@ from app.services.conversation_service import ConversationService
 from app.services.conversation_titler import ConversationTitler
 from app.services.document_answerer import DocumentAnswerer
 from app.services.explain_service import ExplainService
+from app.services.export_service import ExportService
 from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService, UploadStorage
@@ -83,6 +89,7 @@ from app.services.general_answerer import GeneralAnswerer
 from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
+from app.services.letter_service import LetterService
 from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
 from app.services.memory_learner import MemoryLearner
@@ -98,6 +105,8 @@ from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
 from app.services.system_status_service import SystemStatusService
 from app.services.task_service import TaskService
+from app.services.template_service import TemplateService, TemplateStorage
+from app.services.template_suggester import TemplateSuggester
 from app.services.usage_stats_service import UsageStatsService
 from app.services.user_memory import UserMemory
 from app.services.vault import Vault
@@ -120,6 +129,10 @@ class Container:
     notes: NoteService
     tasks: TaskService
     reminders: ReminderService
+    letters: LetterService
+    templates: TemplateService
+    template_suggester: TemplateSuggester
+    export: ExportService
     project_memory: ProjectMemory
     chat: ChatService
     settings: SettingsService
@@ -213,10 +226,17 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ChatContextBuilder(roles, folders, project_memory),
     )
     conversation_service = ConversationService(conversations, messages, files, folders, roles)
+    letter_repo = SqlLetterRepository(sessions, vault)
+    template_repo = SqlTemplateRepository(sessions, vault)
+    letters = LetterService(letter_repo)
+    template_storage = TemplateStorage(cfg.data_dir / TEMPLATES_DIRNAME, cfg.max_upload_mb)
+    templates = TemplateService(template_repo, DocxTemplateEngine(), template_storage)
+    sealed = (conversations, messages, secrets, role_repo, folder_repo, fact_repo, note_repo)
     chat_data = ChatData(
-        (conversations, messages, secrets, role_repo, folder_repo, fact_repo, note_repo, task_repo),
+        (*sealed, task_repo, letter_repo, template_repo),
         conversation_service,
         folders,
+        (letters, templates),
     )
     return Container(
         health=HealthService(providers.ollama_probe, cfg.desktop),
@@ -226,6 +246,10 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         notes=notes,
         tasks=tasks,
         reminders=ReminderService(task_repo),
+        letters=letters,
+        templates=templates,
+        template_suggester=TemplateSuggester(llm, templates, settings),
+        export=ExportService(OfficeWriter()),
         project_memory=project_memory,
         chat=chat,
         settings=settings,
@@ -302,6 +326,26 @@ def get_note_service(container: ContainerDep) -> NoteService:
 def get_task_service(container: ContainerDep) -> TaskService:
     """FastAPI dependency for TaskService."""
     return container.tasks
+
+
+def get_letter_service(container: ContainerDep) -> LetterService:
+    """FastAPI dependency for LetterService."""
+    return container.letters
+
+
+def get_template_service(container: ContainerDep) -> TemplateService:
+    """FastAPI dependency for TemplateService."""
+    return container.templates
+
+
+def get_template_suggester(container: ContainerDep) -> TemplateSuggester:
+    """FastAPI dependency for TemplateSuggester."""
+    return container.template_suggester
+
+
+def get_export_service(container: ContainerDep) -> ExportService:
+    """FastAPI dependency for ExportService."""
+    return container.export
 
 
 def get_reminder_service(container: ContainerDep) -> ReminderService:

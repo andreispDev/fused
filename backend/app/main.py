@@ -23,10 +23,12 @@ from app.api.routes import (
     conversations,
     dashboard,
     explain,
+    export,
     files,
     folders,
     grammar,
     health,
+    letters,
     lock,
     memory,
     models,
@@ -38,6 +40,7 @@ from app.api.routes import (
     search,
     settings,
     tasks,
+    templates,
 )
 from app.core.config import EnvConfig, get_config
 from app.core.constants import (
@@ -118,7 +121,7 @@ def create_app() -> FastAPI:
             explain,
             settings,
         ),
-        *(models, cloud, files, grammar, dashboard),
+        *(models, cloud, files, grammar, dashboard, letters, templates, export),
     )
     for module in locked:
         app.include_router(

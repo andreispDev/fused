@@ -325,3 +325,45 @@ class FileNotReady(AppError):
 
     status_code = 409
     code = "file_not_ready"
+
+
+class LetterNotFound(AppError):
+    """No letter has this id."""
+
+    status_code = 404
+    code = "letter_not_found"
+
+    def __init__(self, letter_id: str) -> None:
+        super().__init__(f"Letter '{letter_id}' was not found.")
+
+
+class TemplateNotFound(AppError):
+    """No template has this id."""
+
+    status_code = 404
+    code = "template_not_found"
+
+    def __init__(self, template_id: str) -> None:
+        super().__init__(f"Template '{template_id}' was not found.")
+
+
+class InvalidTemplate(AppError):
+    """The upload is not a Word (.docx) file that can be read."""
+
+    status_code = 422
+    code = "invalid_template"
+
+    def __init__(self) -> None:
+        super().__init__("This isn't a Word file the app can read. Save it as .docx and try again.")
+
+
+class FieldTextNotFound(AppError):
+    """The text to turn into a field is not in the template (it may span two paragraphs)."""
+
+    status_code = 422
+    code = "field_text_not_found"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "That text wasn't found in one paragraph of the template. Pick text inside one line."
+        )

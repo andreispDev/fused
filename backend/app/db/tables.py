@@ -155,3 +155,26 @@ class TaskRow(SQLModel, table=True):
     reminded: bool = Field(default=False)
     reminder_missed: bool = Field(default=False)
     created_at: datetime
+
+
+class LetterRow(SQLModel, table=True):
+    """A letter from the rich-text editor."""
+
+    __tablename__ = "letter"
+
+    id: str = Field(primary_key=True)
+    title: str  # through the cipher, like chat text
+    html: str  # through the cipher
+    created_at: datetime
+    updated_at: datetime = Field(index=True)
+
+
+class TemplateRow(SQLModel, table=True):
+    """An uploaded Word template; its file is data/templates/{id}.docx."""
+
+    __tablename__ = "template"
+
+    id: str = Field(primary_key=True)
+    name: str  # through the cipher
+    fields: str  # JSON list of placeholder names, through the cipher
+    created_at: datetime = Field(index=True)

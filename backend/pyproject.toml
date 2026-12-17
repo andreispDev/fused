@@ -34,6 +34,11 @@ python_version = "3.11"
 packages = ["app"]
 plugins = ["pydantic.mypy"]
 
+# openpyxl ships no type information (types-openpyxl would be one more download).
+[[tool.mypy.overrides]]
+module = ["openpyxl", "openpyxl.*"]
+ignore_missing_imports = true
+
 # ---------- Tests ----------
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

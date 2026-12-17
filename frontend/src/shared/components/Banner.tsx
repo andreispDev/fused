@@ -1,9 +1,16 @@
-import { CircleAlert, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleAlert, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { IconButton } from "./IconButton";
 
 type Tone = "info" | "warning" | "error";
-type Props = { tone: Tone; children: ReactNode; className?: string };
+type Props = {
+  tone: Tone;
+  children: ReactNode;
+  className?: string;
+  /** Shows a close button (for messages the user may want gone, like upload problems). */
+  onDismiss?: () => void;
+};
 
 const TONES: Record<Tone, { icon: LucideIcon; className: string; iconClass: string }> = {
   info: { icon: Info, className: "bg-info-soft text-fg", iconClass: "text-fg-muted" },
@@ -12,7 +19,7 @@ const TONES: Record<Tone, { icon: LucideIcon; className: string; iconClass: stri
 };
 
 /** A message strip across a pane (Ollama status, chat errors). */
-export function Banner({ tone, children, className }: Props) {
+export function Banner({ tone, children, className, onDismiss }: Props) {
   const { icon: Icon, className: toneClass, iconClass } = TONES[tone];
   return (
     <div
@@ -25,6 +32,15 @@ export function Banner({ tone, children, className }: Props) {
     >
       <Icon className={cn("mt-0.5 size-4 shrink-0", iconClass)} aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
+      {onDismiss && (
+        <IconButton
+          icon={X}
+          label="Dismiss"
+          size="sm"
+          className="-my-1 -mr-2"
+          onClick={onDismiss}
+        />
+      )}
     </div>
   );
 }

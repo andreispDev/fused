@@ -1,5 +1,6 @@
 import { Ellipsis, type LucideIcon } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
+import type { ReactElement } from "react";
 import { cn } from "../lib/cn";
 import { IconButton } from "./IconButton";
 
@@ -15,19 +16,22 @@ type Props = {
   label: string;
   items: MenuItem[];
   className?: string;
+  /** The button that opens it (it must forward its ref); a "⋯" button by default. */
+  trigger?: ReactElement;
+  align?: "start" | "end";
 };
 
 /** A "⋯" button that opens a small action menu (keyboard, typeahead, Esc). */
-export function Menu({ label, items, className }: Props) {
+export function Menu({ label, items, className, trigger, align = "end" }: Props) {
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <IconButton icon={Ellipsis} label={label} size="sm" className={className} />
+        {trigger ?? <IconButton icon={Ellipsis} label={label} size="sm" className={className} />}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           aria-label={label}
-          align="end"
+          align={align}
           sideOffset={4}
           className="popover z-50 min-w-44 rounded-lg border border-border bg-elevated p-1 shadow-window"
         >

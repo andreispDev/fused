@@ -16,7 +16,7 @@ If you want, you can also chat with Anthropic's Claude models (off by default, s
   Takeaways → a small quiz. Pick the level (Simple, Standard, Expert), the scenario theme
   (basketball, gaming, cooking, school...) and the format (Lesson, Plain chat, or Auto).
 - **Document mode:** import a PDF, Word, Excel, CSV or text file. Answers come only from the
-  file and cite pages like `[p. 3]`. If the answer is not in the file, it says
+  file, and the pages used are listed under the answer. If the answer is not in the file, it says
   *"This information is not in the document."* Summarize, Key points and Extract tables work
   on the whole file.
 - **Grammar pane (English only):** fixes shown in whole sentences with the reason, the full

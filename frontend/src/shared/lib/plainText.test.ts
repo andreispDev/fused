@@ -9,6 +9,6 @@ describe("toPlainText", () => {
       "<details><summary>Show answer</summary>Sunlight</details>",
     ].join("\n\n");
 
-    expect(toPlainText(answer)).toBe("Quick Answer\nPlants make food from light .");
+    expect(toPlainText(answer)).toBe("Quick Answer\nPlants make food from light.");
   });
 });

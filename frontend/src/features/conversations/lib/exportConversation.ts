@@ -1,4 +1,5 @@
 import type { ConversationDetail, Message } from "../../../shared/types/api";
+import { withoutPageTags } from "../../../shared/lib/pageTags";
 
 const SPEAKER = { user: "You", assistant: "Train of Thoughts", system: "System" } as const;
 
@@ -15,7 +16,8 @@ export function conversationToMarkdown(conversation: ConversationDetail): string
     header.push(`*Document: ${conversation.active_file.original_name}*`);
   // Bold names and rules, not headings: answers already use ## headings of their own.
   const turns = conversation.messages.map(
-    (message) => `**${SPEAKER[message.role]}**\n\n${message.content}${sourcesOf(message)}`,
+    (message) =>
+      `**${SPEAKER[message.role]}**\n\n${withoutPageTags(message.content)}${sourcesOf(message)}`,
   );
   return `${header.join("\n\n")}\n\n${turns.join("\n\n---\n\n")}\n`;
 }

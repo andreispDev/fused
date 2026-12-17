@@ -10,6 +10,13 @@ If you want, you can also chat with Anthropic's Claude models (off by default, s
 
 ![Chat with a lesson answer and live grammar corrections](docs/screenshots/chat-light.png)
 
+## Watch the tour
+
+A 100-second film of every feature, recorded in the real app with demo data
+(made with Remotion: see [showcase/](showcase/README.md)).
+
+[![Play the Train of Thoughts tour (100 s)](docs/screenshots/showcase-poster.jpg)](docs/showcase.mp4)
+
 ## About
 
 Train of Thoughts is a patient tutor for people who learn best one step at a time. Most chatbots

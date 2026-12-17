@@ -8,6 +8,7 @@ import {
   useFolderList,
 } from "../features/conversations";
 import { DashboardButton, DashboardDialog } from "../features/dashboard";
+import { DocumentsButton, DocumentsView, ExportAnswerButtons } from "../features/documents";
 import { ModeBadge } from "../features/files";
 import { CheckAnswerButton, GrammarPane } from "../features/grammar";
 import { OllamaStatusBanner } from "../features/health";
@@ -44,17 +45,25 @@ function ChatColumn({ menu }: { menu: ReactNode }) {
           <ExportButtons />
         </div>
       </div>
-      <ChatWindow answerExtra={(answer) => <CheckAnswerButton answer={answer} />} />
+      <ChatWindow
+        answerExtra={(answer) => (
+          <>
+            <CheckAnswerButton answer={answer} />
+            <ExportAnswerButtons answer={answer} />
+          </>
+        )}
+      />
     </>
   );
 }
 
-/** The middle column: the chat, Today, or a project's notes and tasks. */
+/** The middle column: the chat, Today, Documents, or a project's notes and tasks. */
 function MiddleColumn({ menu }: { menu: ReactNode }) {
   const workspace = useWorkspace((state) => state.workspace);
   const { data: folders = [] } = useFolderList();
   const nameOf = (id: string) => folders.find((folder) => folder.id === id)?.name ?? "Project";
   if (workspace.kind === "today") return <TodayView projectName={nameOf} menu={menu} />;
+  if (workspace.kind === "documents") return <DocumentsView menu={menu} />;
   if (workspace.kind === "project" && folders.some((f) => f.id === workspace.projectId))
     return (
       <ProjectWorkspace
@@ -71,6 +80,7 @@ function MiddleColumn({ menu }: { menu: ReactNode }) {
 const sidebarFooter = (
   <>
     <TodayButton />
+    <DocumentsButton />
     <DashboardButton />
     <SettingsButton />
   </>

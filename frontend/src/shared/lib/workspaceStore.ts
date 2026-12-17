@@ -1,8 +1,11 @@
 import { create } from "zustand";
 
-/** What the middle column shows: the chat, the Today view, or a project's notes and tasks. */
+/** What the middle column shows: the chat, Today, Documents, or a project's notes and tasks. */
 export type Workspace =
-  { kind: "chat" } | { kind: "today" } | { kind: "project"; projectId: string };
+  | { kind: "chat" }
+  | { kind: "today" }
+  | { kind: "documents" }
+  | { kind: "project"; projectId: string };
 
 type WorkspaceState = { workspace: Workspace; show: (workspace: Workspace) => void };
 

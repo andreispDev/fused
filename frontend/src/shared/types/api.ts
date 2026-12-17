@@ -391,3 +391,30 @@ export type Today = {
   upcoming_reminders: Task[];
   missed_reminders: Task[];
 };
+
+/** A letter from the rich-text editor (schemas/documents.py LetterOut). */
+export type Letter = {
+  id: string;
+  title: string;
+  html: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** An uploaded Word template and the fields it asks for. */
+export type DocTemplate = {
+  id: string;
+  name: string;
+  fields: string[];
+  created_at: string;
+};
+
+export type DocRun = { text: string; bold?: boolean; italic?: boolean; underline?: boolean };
+
+/** One block of a document to export as Word (schemas/documents.py BlockIn). */
+export type DocBlock = {
+  kind: "heading" | "paragraph" | "bullet" | "number" | "quote" | "code" | "table";
+  runs?: DocRun[];
+  level?: number;
+  rows?: string[][];
+};

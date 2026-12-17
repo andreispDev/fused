@@ -72,6 +72,26 @@ export async function postForm<T>(path: string, form: FormData): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** A file the backend made (Word, Excel), with the name it suggests. */
+export type MadeFile = { blob: Blob; filename: string };
+
+function filenameOf(response: Response, fallback: string): string {
+  const header = response.headers.get("Content-Disposition") ?? "";
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
+  return encoded ? decodeURIComponent(encoded) : fallback;
+}
+
+/** POST a JSON body to an endpoint that answers with a file. */
+export async function postForFile(
+  path: string,
+  body: unknown,
+  fallback: string,
+): Promise<MadeFile> {
+  const init = { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) };
+  const response = await send(path, init);
+  return { blob: await response.blob(), filename: filenameOf(response, fallback) };
+}
+
 /** DELETE a resource. */
 export async function deleteResource(path: string): Promise<void> {
   await send(path, { method: "DELETE" });

@@ -19,7 +19,7 @@ from app.domain.enums import (
     ScenarioTheme,
     SummaryStyle,
 )
-from app.domain.models import ChatTurn, Chunk, ScoredChunk
+from app.domain.models import NO_CONTEXT, ChatContext, ChatTurn, Chunk, ScoredChunk
 from app.prompts.answer_style import (
     FORMAT_RULE,
     GLOSSARY_SECTION,
@@ -69,6 +69,7 @@ from app.prompts.grammar import (
 from app.prompts.memory import MEMORY_UPDATE_PROMPT, USER_FACTS_NOTE
 from app.prompts.rewrite import REWRITE_SYSTEM, REWRITE_USER
 from app.prompts.rewrite import STYLE_TEXT as REWRITE_STYLE_TEXT
+from app.prompts.roles import ROLE_NOTES, document_tone_note, project_facts_note, role_note
 from app.prompts.summary import (
     STYLE_TEXT,
     SUMMARY_MAP,
@@ -140,6 +141,7 @@ class PromptBuilder:
         extras: tuple[ClarityExtra, ...] = (),
         changing_facts: bool = False,
         user_facts: tuple[str, ...] = (),
+        context: ChatContext = NO_CONTEXT,
     ) -> list[ChatTurn]:
         """Messages for a General-mode answer: system prompt with today's date, then history.
 
@@ -152,8 +154,10 @@ class PromptBuilder:
             year=today.year,
             since_2020=today.year - DATE_EXAMPLE_YEAR,
         )
+        prompt += role_note(context)
         if user_facts:
             prompt += USER_FACTS_NOTE.format(facts="\n".join(f"- {fact}" for fact in user_facts))
+        prompt += project_facts_note(context.project_facts)
         if changing_facts:
             prompt += FRESHNESS_NOTE
         # Next to the question: a small model skips requests at the end of a long system prompt.
@@ -189,6 +193,7 @@ class PromptBuilder:
         extras: tuple[ClarityExtra, ...] = (),
         earlier_questions: tuple[str, ...] = (),
         file_names: Mapping[str, str] | None = None,
+        context: ChatContext = NO_CONTEXT,
     ) -> list[ChatTurn]:
         """Messages for a Document-mode answer: strict system prompt, then passages + question.
 
@@ -201,10 +206,11 @@ class PromptBuilder:
             analogies=settings.document.analogies,
             simpler=simpler,
         )
-        context = self.passages([passage.chunk for passage in passages], file_names)
+        prompt += ROLE_NOTES[context.role] + document_tone_note(context)
+        passages_text = self.passages([passage.chunk for passage in passages], file_names)
         if earlier_questions:
             question += EARLIER_QUESTION_HINT.format(previous=earlier_questions[-1])
-        user_text = DOCUMENT_USER.format(passages=context, question=question)
+        user_text = DOCUMENT_USER.format(passages=passages_text, question=question)
         user_text += clarity_note(extras, ChatMode.DOCUMENT, self._theme_text(settings.learning))
         return [ChatTurn(MessageRole.SYSTEM, prompt), ChatTurn(MessageRole.USER, user_text)]
 

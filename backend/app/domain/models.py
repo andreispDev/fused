@@ -5,7 +5,14 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from app.domain.enums import ChatMode, FileStatus, MessageRole, StreamEventType
+from app.domain.enums import (
+    AnswerFormat,
+    ChatMode,
+    FileStatus,
+    MessageRole,
+    RoleBase,
+    StreamEventType,
+)
 
 ENGLISH_CODE = "en"
 
@@ -51,6 +58,33 @@ class Conversation:
     updated_at: datetime
     pinned: bool = False
     folder_id: str | None = None
+    role_id: str | None = None  # None = the Tutor role
+
+
+@dataclass(frozen=True)
+class Role:
+    """A saved way of working: a built-in base plus the user's own instructions."""
+
+    id: str
+    name: str
+    base: RoleBase
+    instructions: str = ""
+    answer_format: AnswerFormat | None = None  # None = the chat's or the app's setting
+    built_in: bool = False
+    created_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class ChatContext:
+    """What the chat's role and project add to the prompt."""
+
+    role: RoleBase = RoleBase.TUTOR
+    role_instructions: str = ""
+    project_instructions: str = ""
+    project_facts: tuple[str, ...] = ()
+
+
+NO_CONTEXT = ChatContext()  # a Tutor chat outside any project
 
 
 @dataclass(frozen=True)

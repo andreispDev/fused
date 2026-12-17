@@ -65,6 +65,7 @@ class SqlConversationRepository(BaseRepository[ConversationRow]):
             updated_at=as_utc(row.updated_at),
             pinned=row.pinned,
             folder_id=row.folder_id,
+            role_id=row.role_id,
         )
 
     def _to_row(self, conversation: Conversation) -> ConversationRow:
@@ -75,4 +76,5 @@ class SqlConversationRepository(BaseRepository[ConversationRow]):
             updated_at=conversation.updated_at,
             pinned=conversation.pinned,
             folder_id=conversation.folder_id,
+            role_id=conversation.role_id,
         )

@@ -54,11 +54,13 @@ from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
+from app.repositories.role_repo import SqlRoleRepository
 from app.repositories.secret_repo import SqlSecretRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
 from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
+from app.services.chat_context import ChatContextBuilder
 from app.services.chat_data import ChatData
 from app.services.chat_history import ChatHistory
 from app.services.chat_service import ChatService
@@ -82,6 +84,7 @@ from app.services.memory_learner import MemoryLearner
 from app.services.model_service import ModelService
 from app.services.picture_reader import PictureReader
 from app.services.rewrite_service import RewriteService
+from app.services.role_service import RoleService
 from app.services.search_service import SearchService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
@@ -104,6 +107,7 @@ class Container:
     health: HealthService
     conversations: ConversationService
     folders: FolderService
+    roles: RoleService
     chat: ChatService
     settings: SettingsService
     models: ModelService
@@ -171,6 +175,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
     folders = FolderService(SqlFolderRepository(sessions), conversations)
+    role_repo = SqlRoleRepository(sessions, vault)
+    roles = RoleService(role_repo, conversations)
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,
@@ -183,13 +189,15 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         ),
         ConversationTitler(llm, prompts),
         MemoryLearner(llm, prompts, memory),
+        ChatContextBuilder(roles),
     )
-    conversation_service = ConversationService(conversations, messages, files, folders)
-    chat_data = ChatData((conversations, messages, secrets), conversation_service)
+    conversation_service = ConversationService(conversations, messages, files, folders, roles)
+    chat_data = ChatData((conversations, messages, secrets, role_repo), conversation_service)
     return Container(
         health=HealthService(providers.ollama_probe),
         conversations=conversation_service,
         folders=folders,
+        roles=roles,
         chat=chat,
         settings=settings,
         models=ModelService(providers.models, cloud, providers.loader, settings),
@@ -254,6 +262,11 @@ def get_health_service(container: ContainerDep) -> HealthService:
 def get_conversation_service(container: ContainerDep) -> ConversationService:
     """FastAPI dependency for ConversationService."""
     return container.conversations
+
+
+def get_role_service(container: ContainerDep) -> RoleService:
+    """FastAPI dependency for RoleService."""
+    return container.roles
 
 
 def get_folder_service(container: ContainerDep) -> FolderService:

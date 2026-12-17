@@ -287,3 +287,12 @@ SALT_BYTES = 16
 NONCE_BYTES = 12  # the AES-GCM standard
 ENCRYPTED_PREFIX = "enc:v1:"  # marks an encrypted value, so plain older rows still read
 UNREADABLE_PLACEHOLDER = "(encrypted)"  # shown for data that can't be decrypted any more
+
+
+# Roles (Phase 9). A Reader chat answers only from files, so without any it says so.
+READER_NEEDS_FILES_MESSAGE = (
+    "This chat has the Reader role: it answers only from files. "
+    "Attach files to the chat, or add them to its project in Project settings."
+)
+MAX_ROLE_NAME_LENGTH = 40
+MAX_INSTRUCTIONS_LENGTH = 2000

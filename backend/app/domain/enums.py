@@ -163,3 +163,12 @@ class ClarityExtra(StrEnum):
     STEPS = "steps"  # numbered steps
     EXAMPLES = "examples"  # a few concrete examples
     QUIZ = "quiz"  # a few questions to test yourself
+
+
+class RoleBase(StrEnum):
+    """What a chat is for. Every role, built in or copied, is one of these underneath."""
+
+    TUTOR = "tutor"  # teaches, in the answer style (the default)
+    READER = "reader"  # answers only from files
+    WRITER = "writer"  # writes letters, emails and documents
+    REVIEWER = "reviewer"  # checks text or code for problems

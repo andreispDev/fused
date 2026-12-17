@@ -26,6 +26,7 @@ class ConversationOut(BaseModel):
     title: str
     pinned: bool
     folder_id: str | None
+    role_id: str | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -37,6 +38,7 @@ class ConversationUpdate(BaseModel):
     pinned: bool | None = None
     # null moves the chat out of its folder, so "not sent" and "null" differ (see fields_set).
     folder_id: str | None = None
+    role_id: str | None = None  # null = back to Tutor
 
 
 class MessageOut(BaseModel):

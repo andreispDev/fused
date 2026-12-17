@@ -16,6 +16,7 @@ from app.domain.models import (
     GrammarResult,
     Message,
     Page,
+    Role,
     ScoredChunk,
 )
 from app.domain.security import WrappedKey
@@ -109,6 +110,18 @@ class ConversationRepository(Protocol):
     def save(self, conversation: Conversation) -> Conversation: ...
 
     def delete(self, conversation_id: str) -> bool: ...
+
+
+class RoleRepository(Protocol):
+    """Stores the roles the user made (the built-in ones live in code)."""
+
+    def list_all(self) -> list[Role]: ...
+
+    def get(self, role_id: str) -> Role | None: ...
+
+    def save(self, role: Role) -> Role: ...
+
+    def delete(self, role_id: str) -> bool: ...
 
 
 class FolderRepository(Protocol):

@@ -161,6 +161,16 @@ class FileTooLarge(AppError):
         super().__init__(f"The file is larger than {max_mb} MB. Pick a smaller file.")
 
 
+class RoleNotFound(AppError):
+    """No role with this id (built in or made by the user)."""
+
+    status_code = 404
+    code = "role_not_found"
+
+    def __init__(self, role_id: str) -> None:
+        super().__init__(f"Role {role_id} was not found.")
+
+
 class FileAlreadyAdded(AppError):
     """The same file (same bytes) is already in this chat."""
 

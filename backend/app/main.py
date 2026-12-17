@@ -30,6 +30,7 @@ from app.api.routes import (
     lock,
     memory,
     models,
+    roles,
     search,
     settings,
 )
@@ -97,7 +98,7 @@ def create_app() -> FastAPI:
     for module in (health, lock):  # reachable while locked
         app.include_router(module.router, prefix=API_PREFIX)
     locked = (
-        *(conversations, folders, chat, search, memory, explain, settings),
+        *(conversations, folders, roles, chat, search, memory, explain, settings),
         *(models, cloud, files, grammar, dashboard),
     )
     for module in locked:

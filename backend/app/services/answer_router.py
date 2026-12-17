@@ -7,10 +7,11 @@ from app.core.constants import (
     DOCUMENT_EARLIER_QUESTIONS,
     FILE_FAILED_MESSAGE,
     FILE_STILL_INDEXING_MESSAGE,
+    READER_NEEDS_FILES_MESSAGE,
 )
 from app.core.errors import FileNotFound, FileNotReady
-from app.domain.enums import ChatMode, ClarityExtra, FileStatus, MessageRole
-from app.domain.models import ChatTurn
+from app.domain.enums import ChatMode, ClarityExtra, FileStatus, MessageRole, RoleBase
+from app.domain.models import ChatContext, ChatTurn
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer
 from app.services.document_answerer import DocumentAnswerer, DocumentQuestion
@@ -32,6 +33,7 @@ class Question:
     needs_title: bool
     simpler: bool = False  # "Explain simpler"
     extras: tuple[ClarityExtra, ...] = ()  # "Make it clearer"
+    context: ChatContext = ChatContext()  # what the chat's role and project add
 
     def earlier_questions(self) -> tuple[str, ...]:
         """The user's questions before this one (newest last), for Document-mode follow-ups."""
@@ -80,17 +82,27 @@ class AnswerRouter:
 
     async def answer(self, question: Question) -> Answer:
         """The answer stream from the right answerer."""
+        if not question.files and question.context.role == RoleBase.READER:
+            return Answer.fixed(READER_NEEDS_FILES_MESSAGE, ChatMode.GENERAL)  # no LLM call
         if question.files:
             task = detect_task(question.text)
             if task:  # "Summarize", "Key points", "Extract tables": whole files, not top-k
                 return await self._summaries.run(task, question.files, question.settings)
             return await self._document.answer(
                 DocumentQuestion(
-                    question.text, question.files, question.earlier_questions(), question.extras
+                    question.text,
+                    question.files,
+                    question.earlier_questions(),
+                    question.extras,
+                    question.context,
                 ),
                 question.settings,
                 simpler=question.simpler,
             )
         return self._general.answer(
-            question.history, question.settings, simpler=question.simpler, extras=question.extras
+            question.history,
+            question.settings,
+            simpler=question.simpler,
+            extras=question.extras,
+            context=question.context,
         )

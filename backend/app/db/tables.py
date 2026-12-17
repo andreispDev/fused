@@ -14,6 +14,7 @@ class ConversationRow(SQLModel, table=True):
     title: str
     pinned: bool = Field(default=False)
     folder_id: str | None = Field(default=None, index=True)
+    role_id: str | None = Field(default=None)
     created_at: datetime
     updated_at: datetime = Field(index=True)
 
@@ -95,3 +96,16 @@ class LockRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     salt: str
     blob: str
+
+
+class RoleRow(SQLModel, table=True):
+    """A role the user made by copying a built-in one (built-in roles live in code)."""
+
+    __tablename__ = "role"
+
+    id: str = Field(primary_key=True)
+    name: str
+    base: str
+    instructions: str = Field(default="")  # through the cipher, like chat text
+    answer_format: str | None = Field(default=None)
+    created_at: datetime

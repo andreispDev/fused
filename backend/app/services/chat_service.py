@@ -6,10 +6,11 @@ from collections.abc import AsyncIterator
 from app.core.constants import DEFAULT_CONVERSATION_TITLE, NOT_IN_DOCUMENT
 from app.core.errors import AppError, ConversationNotFound
 from app.domain.enums import ChatMode, MessageRole
-from app.domain.models import Progress, StreamEvent
+from app.domain.models import Progress, Role, StreamEvent
 from app.schemas.chat import ChatRequest, SourceOut
 from app.schemas.settings import UserSettings
 from app.services.answer_router import AnswerRouter, Question
+from app.services.chat_context import ChatContextBuilder
 from app.services.chat_history import ChatHistory
 from app.services.chat_memory import chat_memory
 from app.services.conversation_titler import ConversationTitler
@@ -17,14 +18,18 @@ from app.services.memory_learner import MemoryLearner
 from app.services.settings_service import SettingsService
 
 
-def with_chat_choices(settings: UserSettings, request: ChatRequest) -> UserSettings:
-    """Settings with this chat's level, theme and format; "Explain simpler" is one level easier."""
+def with_chat_choices(settings: UserSettings, request: ChatRequest, role: Role) -> UserSettings:
+    """Settings with this chat's level, theme and format; "Explain simpler" is one level easier.
+
+    The format picked in the chat wins, then the role's (Writer: plain), then the setting.
+    """
     level = request.level or settings.learning.level
+    answer_format = request.answer_format or role.answer_format or settings.learning.answer_format
     learning = settings.learning.model_copy(
         update={
             "level": level.simpler() if request.simpler else level,
             "theme": request.theme or settings.learning.theme,
-            "answer_format": request.answer_format or settings.learning.answer_format,
+            "answer_format": answer_format,
         }
     )
     return settings.model_copy(update={"learning": learning})
@@ -33,15 +38,17 @@ def with_chat_choices(settings: UserSettings, request: ChatRequest) -> UserSetti
 class ChatService:
     """Picks the answer mode and runs one chat turn."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913  (the collaborators of one chat turn)
         self,
         history: ChatHistory,
         settings: SettingsService,
         router: AnswerRouter,
         titler: ConversationTitler,
         learner: MemoryLearner,
+        context: ChatContextBuilder,
     ) -> None:
         self._history = history
+        self._context = context
         self._settings = settings
         self._router = router
         self._titler = titler
@@ -51,7 +58,8 @@ class ChatService:
         """Validate and save the question now; return the answer as a stream of events."""
         conversation, text = self._history.require(request.conversation_id), request.message
         await self._learner.wait()  # facts from the last message are known before this answer
-        settings = with_chat_choices(self._settings.get(), request)
+        role = self._context.role_of(conversation)
+        settings = with_chat_choices(self._settings.get(), request, role)
         files = self._router.ready_files(conversation.id, request.file_id)
         mode = ChatMode.DOCUMENT if files else ChatMode.GENERAL
         self._history.save_message(conversation.id, MessageRole.USER, text, mode)
@@ -68,6 +76,7 @@ class ChatService:
             needs_title,
             request.simpler,
             tuple(dict.fromkeys(request.extras)),  # each extra once, in the order ticked
+            await self._context.build(conversation, role, text),
         )
         return self._stream(question)
 

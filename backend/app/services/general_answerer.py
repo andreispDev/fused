@@ -5,7 +5,7 @@ from datetime import date
 
 from app.domain.enums import ChatMode, ClarityExtra
 from app.domain.interfaces import LLM
-from app.domain.models import ChatTurn
+from app.domain.models import NO_CONTEXT, ChatContext, ChatTurn
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer
@@ -36,6 +36,7 @@ class GeneralAnswerer:
         *,
         simpler: bool = False,
         extras: tuple[ClarityExtra, ...] = (),
+        context: ChatContext = NO_CONTEXT,
     ) -> Answer:
         """Stream the answer to the last user turn in `history`."""
         question = history[-1].content if history else ""
@@ -47,6 +48,7 @@ class GeneralAnswerer:
             extras=extras,
             changing_facts=asks_about_changing_facts(question),
             user_facts=tuple(self._memory.facts()) if settings.model.remember_me else (),
+            context=context,
         )
         options = settings.model.generation_options(settings.model.general_temperature)
         messages = fit_to_context(messages, options.num_ctx)

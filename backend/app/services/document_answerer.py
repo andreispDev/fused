@@ -11,7 +11,7 @@ from app.core.constants import (
 )
 from app.domain.enums import ChatMode, ClarityExtra
 from app.domain.interfaces import LLM, Embedder, VectorStore
-from app.domain.models import ScoredChunk
+from app.domain.models import ChatContext, ScoredChunk
 from app.prompts.builder import PromptBuilder
 from app.schemas.settings import UserSettings
 from app.services.answer import Answer, AnswerPart
@@ -26,6 +26,7 @@ class DocumentQuestion:
     files: Mapping[str, str]
     earlier: tuple[str, ...] = ()
     extras: tuple[ClarityExtra, ...] = ()
+    context: ChatContext = ChatContext()
 
 
 # Short questions that point back at the last answer instead of naming a topic.
@@ -95,6 +96,7 @@ class DocumentAnswerer:
             extras=question.extras,
             earlier_questions=question.earlier,
             file_names=question.files,
+            context=question.context,
         )
         options = settings.model.generation_options(settings.model.doc_temperature)
         tokens = with_grounding_note(self._llm.stream(messages, options), passages)

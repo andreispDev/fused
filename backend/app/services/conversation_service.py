@@ -14,6 +14,7 @@ from app.schemas.conversations import (
 )
 from app.services.file_service import FileService
 from app.services.folder_service import FolderService, clean_name
+from app.services.role_service import RoleService
 
 
 class ConversationService:
@@ -25,7 +26,9 @@ class ConversationService:
         messages: MessageRepository,
         files: FileService,
         folders: FolderService,
+        roles: RoleService,
     ) -> None:
+        self._roles = roles
         self._conversations = conversations
         self._messages = messages
         self._files = files
@@ -57,6 +60,10 @@ class ConversationService:
             if changes.folder_id is not None:
                 self._folders.require(changes.folder_id)
             conversation = replace(conversation, folder_id=changes.folder_id)
+        if "role_id" in changes.model_fields_set:
+            if changes.role_id is not None:
+                self._roles.require(changes.role_id)
+            conversation = replace(conversation, role_id=changes.role_id)
         return ConversationOut.model_validate(self._conversations.save(conversation))
 
     def detail(self, conversation_id: str) -> ConversationDetail:

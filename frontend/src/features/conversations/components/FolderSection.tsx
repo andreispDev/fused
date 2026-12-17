@@ -71,7 +71,7 @@ export function FolderSection(props: Props) {
             label={`Options for folder ${folder.name}`}
             items={[
               { label: "New chat here", icon: SquarePen, onSelect: onNewChat },
-              { label: "Notes and tasks", icon: NotebookPen, onSelect: onOpenNotes },
+              { label: "Notes, tasks and folder", icon: NotebookPen, onSelect: onOpenNotes },
               { label: "Project settings…", icon: Settings2, onSelect: onOpenProject },
               { label: "Rename", icon: Pencil, onSelect: () => setIsRenaming(true) },
               { label: "Delete folder", icon: Trash2, onSelect: onDelete, tone: "danger" },

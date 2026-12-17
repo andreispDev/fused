@@ -32,7 +32,7 @@ export function SourceList({ sources }: Props) {
                   aria-hidden="true"
                 />
                 <span className="min-w-0 truncate font-medium">
-                  {namesFiles && source.file_name ? `${source.file_name} · ` : ""}Page {source.page}
+                  {sourceLabel(source, namesFiles)}
                 </span>
                 <span className="ml-auto shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-fg-subtle tabular-nums">
                   {matchText(source.score)}
@@ -47,4 +47,11 @@ export function SourceList({ sources }: Props) {
       </ol>
     </details>
   );
+}
+
+/** "notes.pdf · Page 3", or "src/app.py · Line 41" for a linked folder's text file. */
+function sourceLabel(source: Source, namesFiles: boolean): string {
+  const where = source.line != null ? `Line ${source.line}` : `Page ${source.page}`;
+  const name = (namesFiles || source.line != null) && source.file_name;
+  return name ? `${name} · ${where}` : where;
 }

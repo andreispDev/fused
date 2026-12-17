@@ -19,6 +19,14 @@ describe("sourcePages", () => {
     );
   });
 
+  it("gives a linked folder's code files by line, with the file's path", () => {
+    const lines = [
+      { ...source(41, "src/app.py"), line: 41 },
+      { ...source(1, "src/app.py"), line: 1 },
+    ];
+    expect(sourcePages(lines)).toBe("src/app.py line 1, 41");
+  });
+
   it("reads answers saved before sources named their file", () => {
     expect(sourcePages([source(2), source(1)])).toBe("p. 1, 2");
   });

@@ -6,13 +6,15 @@ export function isFromManyFiles(sources: Source[]): boolean {
 }
 
 function pagesOf(sources: Source[]) {
-  const pages = [...new Set(sources.map((source) => source.page))].sort((a, b) => a - b);
-  return `p. ${pages.join(", ")}`;
+  const pages = [...new Set(sources.map((source) => source.line ?? source.page))];
+  const prefix = sources.some((source) => source.line != null) ? "line" : "p.";
+  return `${prefix} ${pages.sort((a, b) => a - b).join(", ")}`;
 }
 
-/** The pages an answer used, in reading order: "p. 1, 3" or "a.pdf p. 1 · b.pdf p. 2". */
+/** The pages an answer used, in reading order: "p. 1, 3" or "a.pdf p. 1 · src/app.py line 41". */
 export function sourcePages(sources: Source[]): string {
-  if (!isFromManyFiles(sources)) return pagesOf(sources);
+  const hasLines = sources.some((source) => source.line != null);
+  if (!isFromManyFiles(sources) && !hasLines) return pagesOf(sources);
   const byFile = new Map<string, Source[]>();
   for (const source of sources) {
     const name = source.file_name ?? "";

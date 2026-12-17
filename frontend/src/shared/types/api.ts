@@ -85,6 +85,8 @@ export type Source = {
   /** Which file it is from (null in answers saved before a chat could hold several files). */
   file_id?: string | null;
   file_name?: string | null;
+  /** A linked folder's text file: the first line of the passage's block (else null). */
+  line?: number | null;
 };
 
 /** One saved message (MessageOut). */
@@ -417,4 +419,49 @@ export type DocBlock = {
   runs?: DocRun[];
   level?: number;
   rows?: string[][];
+};
+
+/** A project's folder on this computer (GET /api/folders/{id}/workspace). */
+export type LinkedFolder = {
+  path: string;
+  linked_at: string;
+  indexed_at: string | null;
+  skipped: number;
+  total: number;
+  ready: number;
+  failed: number;
+};
+
+/** One readable file of the linked folder. */
+export type FolderFile = {
+  id: string;
+  /** Relative to the folder, with forward slashes. */
+  path: string;
+  size_bytes: number;
+  status: FileStatus;
+  /** Text files can be changed; documents are only read. */
+  editable: boolean;
+  error_msg: string | null;
+};
+
+export type ChangeStatus = "proposed" | "applied" | "rejected" | "undone";
+
+/** One file's proposed change, as a unified diff. */
+export type FileChange = {
+  id: string;
+  path: string;
+  status: ChangeStatus;
+  /** Lines starting with " ", "-", "+" or "@@". */
+  diff: string[];
+  added: number;
+  removed: number;
+};
+
+/** Changes proposed for one request. */
+export type ChangeSet = {
+  id: string;
+  request: string;
+  summary: string;
+  created_at: string;
+  changes: FileChange[];
 };

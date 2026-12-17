@@ -61,13 +61,19 @@ class AnswerRouter:
         self._document = document
         self._summaries = summaries
 
-    def ready_files(self, conversation_id: str, only: str | None = None) -> dict[str, str]:
+    def ready_files(
+        self, conversation_id: str, only: str | None = None, project_id: str | None = None
+    ) -> dict[str, str]:
         """The chat's ready files (id -> name), or only one of them; empty = General mode.
+
+        With `project_id` (a Reader chat in a project), the project's shared files count too.
 
         Files still being read, or that failed, are left out while others are ready. If none is
         ready, FileNotReady: never fall back to General silently when the chat has files.
         """
         files = self._files.files_of(conversation_id)
+        if project_id is not None:
+            files += self._files.files_of_project(project_id)
         if only is not None:
             files = [info for info in files if info.id == only]
             if not files:

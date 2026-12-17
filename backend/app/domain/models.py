@@ -250,4 +250,5 @@ class FileRecord:
     chunk_count: int = 0
     error_msg: str | None = None
     conversation_id: str | None = None  # the chat it belongs to
+    project_id: str | None = None  # or the project (folder) whose Reader chats share it
     content_hash: str = ""  # SHA-256 of the bytes, to spot the same file twice

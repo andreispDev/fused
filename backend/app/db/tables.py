@@ -62,6 +62,7 @@ class FileRow(SQLModel, table=True):
     id: str = Field(primary_key=True)
     # The chat it belongs to (a chat can hold many files).
     conversation_id: str | None = Field(default=None, index=True)
+    project_id: str | None = Field(default=None, index=True)
     original_name: str
     # SHA-256 of the bytes, to skip a file already in the chat.
     content_hash: str = Field(default="")

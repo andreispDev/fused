@@ -206,6 +206,8 @@ class FileRepository(Protocol):
 
     def list_for_conversation(self, conversation_id: str) -> list[FileRecord]: ...
 
+    def list_for_project(self, project_id: str) -> list[FileRecord]: ...
+
 
 class UsageRecorder(Protocol):
     """Keeps a note of each model call, for the dashboard."""

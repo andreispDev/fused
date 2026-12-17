@@ -15,6 +15,7 @@ def _to_domain(row: FileRow) -> FileRecord:
     return FileRecord(
         id=row.id,
         conversation_id=row.conversation_id,
+        project_id=row.project_id,
         content_hash=row.content_hash,
         original_name=row.original_name,
         extension=row.extension,
@@ -32,6 +33,7 @@ def _to_row(record: FileRecord) -> FileRow:
     return FileRow(
         id=record.id,
         conversation_id=record.conversation_id,
+        project_id=record.project_id,
         content_hash=record.content_hash,
         original_name=record.original_name,
         extension=record.extension,
@@ -83,6 +85,16 @@ class SqlFileRepository(BaseRepository[FileRow]):
         statement = (
             select(FileRow)
             .where(FileRow.conversation_id == conversation_id)
+            .order_by(col(FileRow.created_at))
+        )
+        with self._sessions() as session:
+            return [_to_domain(row) for row in session.exec(statement).all()]
+
+    def list_for_project(self, project_id: str) -> list[FileRecord]:
+        """A project's shared files, oldest first."""
+        statement = (
+            select(FileRow)
+            .where(FileRow.project_id == project_id)
             .order_by(col(FileRow.created_at))
         )
         with self._sessions() as session:

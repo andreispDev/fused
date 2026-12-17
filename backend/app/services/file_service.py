@@ -1,4 +1,4 @@
-"""Upload, validate, store and detach files. Indexing itself is IngestionService."""
+"""Upload, validate, store and detach chat and project files (indexing: IngestionService)."""
 
 import hashlib
 from collections.abc import AsyncIterator
@@ -13,10 +13,16 @@ from app.core.errors import (
     FileContentMismatch,
     FileNotFound,
     FileTooLarge,
+    FolderNotFound,
     UnsupportedFileType,
 )
 from app.domain.enums import FileStatus
-from app.domain.interfaces import ConversationRepository, FileRepository, VectorStore
+from app.domain.interfaces import (
+    ConversationRepository,
+    FileRepository,
+    FolderRepository,
+    VectorStore,
+)
 from app.domain.models import FileRecord, new_id, utc_now
 from app.schemas.files import FileInfo
 from app.services.settings_service import SettingsService
@@ -61,18 +67,20 @@ class _Written:
 
 
 class FileService:
-    """A chat holds many files: each upload is added (never replacing another one)."""
+    """A chat (or a project) holds many files: each upload is added, never replacing another."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913  (both owners of files, the index, settings and the disk)
         self,
         files: FileRepository,
         conversations: ConversationRepository,
+        folders: FolderRepository,
         store: VectorStore,
         settings: SettingsService,
         storage: UploadStorage,
     ) -> None:
         self._files = files
         self._conversations = conversations
+        self._folders = folders
         self._store = store
         self._settings = settings
         self._storage = storage
@@ -83,9 +91,29 @@ class FileService:
         """Save the upload and add it to the chat (status `uploaded`: waiting to be read)."""
         if self._conversations.get(conversation_id) is None:
             raise ConversationNotFound(conversation_id)
+        return await self._add(filename, mime, content, conversation_id=conversation_id)
+
+    async def upload_to_project(
+        self, project_id: str, filename: str, mime: str, content: AsyncIterator[bytes]
+    ) -> FileInfo:
+        """Save the upload as a file every Reader chat of the project answers from."""
+        if self._folders.get(project_id) is None:
+            raise FolderNotFound(project_id)
+        return await self._add(filename, mime, content, project_id=project_id)
+
+    async def _add(
+        self,
+        filename: str,
+        mime: str,
+        content: AsyncIterator[bytes],
+        *,
+        conversation_id: str | None = None,
+        project_id: str | None = None,
+    ) -> FileInfo:
         record = FileRecord(
             id=new_id(),
             conversation_id=conversation_id,
+            project_id=project_id,
             original_name=Path(filename).name,
             extension=validated_extension(filename, mime),
             mime=mime,
@@ -112,6 +140,22 @@ class FileService:
         records = self._files.list_for_conversation(conversation_id)
         return [FileInfo.model_validate(record) for record in records]
 
+    def files_of_project(self, project_id: str) -> list[FileInfo]:
+        """A project's shared files, in the order they were added."""
+        return [FileInfo.model_validate(r) for r in self._files.list_for_project(project_id)]
+
+    async def remove_from_project(self, project_id: str, file_id: str) -> None:
+        """Remove one shared file from a project (its bytes and index too)."""
+        record = self._files.get(file_id)
+        if record is None or record.project_id != project_id:
+            raise FileNotFound(file_id)
+        await self.discard(file_id)
+
+    async def remove_project_files(self, project_id: str) -> None:
+        """Remove every shared file of a project (the project is being deleted)."""
+        for record in self._files.list_for_project(project_id):
+            await self.discard(record.id)
+
     async def remove(self, conversation_id: str, file_id: str) -> None:
         """Remove one file from a chat (its bytes and index too)."""
         record = self._files.get(file_id)
@@ -135,8 +179,11 @@ class FileService:
         self._files.delete(file_id)
 
     def _check_fits_chat(self, path: Path, record: FileRecord) -> None:
-        """Refuse (and delete) a file the chat already has, or one past its total size limit."""
-        others = self._files.list_for_conversation(record.conversation_id or "")
+        """Refuse (and delete) a file its owner already has, or one past the total size limit."""
+        if record.project_id is not None:
+            others = self._files.list_for_project(record.project_id)
+        else:
+            others = self._files.list_for_conversation(record.conversation_id or "")
         error: Exception | None = None
         if any(other.content_hash == record.content_hash for other in others):
             error = FileAlreadyAdded(record.original_name)

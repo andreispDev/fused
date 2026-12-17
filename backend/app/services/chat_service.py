@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 
 from app.core.constants import DEFAULT_CONVERSATION_TITLE, NOT_IN_DOCUMENT
 from app.core.errors import AppError, ConversationNotFound
-from app.domain.enums import ChatMode, MessageRole
+from app.domain.enums import ChatMode, MessageRole, RoleBase
 from app.domain.models import Progress, Role, StreamEvent
 from app.schemas.chat import ChatRequest, SourceOut
 from app.schemas.settings import UserSettings
@@ -68,7 +68,8 @@ class ChatService:
         await self._learner.wait()  # facts from the last message are known before this answer
         role = self._context.role_of(conversation)
         settings = with_chat_choices(self._settings.get(), request, role)
-        files = self._router.ready_files(conversation.id, request.file_id)
+        shared = conversation.folder_id if role.base == RoleBase.READER else None
+        files = self._router.ready_files(conversation.id, request.file_id, shared)
         mode = ChatMode.DOCUMENT if files else ChatMode.GENERAL
         self._history.save_message(conversation.id, MessageRole.USER, text, mode)
         history = chat_memory(

@@ -170,7 +170,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     settings = SettingsService(SqlSettingsRepository(sessions))
     uploads_dir, file_repo = cfg.data_dir / UPLOADS_DIRNAME, SqlFileRepository(sessions)
     storage = UploadStorage(uploads_dir, cfg.max_upload_mb)
-    files = FileService(file_repo, conversations, providers.store, settings, storage)
+    folder_repo = SqlFolderRepository(sessions, vault)
+    files = FileService(file_repo, conversations, folder_repo, providers.store, settings, storage)
     prompts = PromptBuilder()
     secrets = SqlSecretRepository(sessions, vault)
     cloud_key = CloudKeyService(secrets)
@@ -180,13 +181,11 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     pictures = PictureReader(llm, prompts, settings)
     reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
     ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
-    role_repo, folder_repo = SqlRoleRepository(sessions, vault), SqlFolderRepository(
-        sessions, vault
-    )
+    role_repo = SqlRoleRepository(sessions, vault)
     fact_repo = SqlFactRepository(sessions, vault)
     project_memory = ProjectMemory(fact_repo, providers.facts, providers.embedder)
     roles = RoleService(role_repo, conversations)
-    folders = FolderService(folder_repo, conversations, roles, project_memory)
+    folders = FolderService(folder_repo, conversations, roles, project_memory, files)
     history = ChatHistory(conversations, messages)
     chat = ChatService(
         history,
@@ -205,6 +204,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     chat_data = ChatData(
         (conversations, messages, secrets, role_repo, folder_repo, fact_repo),
         conversation_service,
+        folders,
     )
     return Container(
         health=HealthService(providers.ollama_probe),

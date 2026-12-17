@@ -142,11 +142,11 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 - [x] Tests: template filled correctly, export opens in Word / Excel, PDF made offline
 
 ### Phase 12: Folder workspace
-- [ ] Pick a folder (desktop); index it in the background with the job queue; skip ignored paths
+- [x] Pick a folder (desktop); index it in the background with the job queue; skip ignored paths
       (`.git`, `node_modules`, build output)
-- [ ] Ask about the folder like a project's files; Sources show the file path and line
-- [ ] Change sets: the AI proposes edits, the user approves per file, backup first, undo
-- [ ] Tests: paths outside the folder refused, undo restores the file byte for byte
+- [x] Ask about the folder like a project's files; Sources show the file path and line
+- [x] Change sets: the AI proposes edits, the user approves per file, backup first, undo
+- [x] Tests: paths outside the folder refused, undo restores the file byte for byte
 
 ### Phase 13: Problem and security scan
 - [ ] Optional download of the scanners (Semgrep, Bandit, gitleaks, OSV-Scanner)

@@ -4,11 +4,13 @@ import { CodeText } from "../../../shared/components/CodeText";
 import { useActiveConversation, useConversationDetail } from "../../conversations";
 import { useRef, type ReactNode } from "react";
 import {
-  ActiveFileChip,
   AttachButton,
+  ChatFileList,
   FileDropzone,
+  MAX_FOLDER_FILES,
   QuickActions,
   useFileUpload,
+  type DroppedFiles,
 } from "../../files";
 import { useAnswerSettings } from "../hooks/useAnswerSettings";
 import { useChatStream } from "../hooks/useChatStream";
@@ -47,7 +49,8 @@ function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
       </ul>
       <p className="mt-6 flex max-w-md items-center justify-center gap-2 text-xs text-fg-subtle">
         <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />
-        Import a file to chat with it (PDF, Word, PowerPoint, Excel, a picture, code or text).
+        Import files or a whole folder to chat with them (PDF, Word, PowerPoint, Excel, pictures,
+        code or text).
       </p>
     </div>
   );
@@ -70,9 +73,14 @@ export function ChatWindow({ answerExtra }: Props) {
   const messages = data?.messages ?? [];
   const pendingQuestion = notYetSaved(messages, chat.isActiveChat ? chat.pendingQuestion : null);
   const isEmpty = messages.length === 0 && !pendingQuestion;
+  const addFiles = ({ files, isCut }: DroppedFiles) => {
+    upload.upload(files);
+    if (isCut)
+      upload.addProblem(`Only the first ${MAX_FOLDER_FILES} files of the folder were added.`);
+  };
 
   return (
-    <FileDropzone onFile={upload.upload}>
+    <FileDropzone onFiles={addFiles}>
       {isEmpty ? (
         <EmptyChat onPick={chat.send} />
       ) : (
@@ -103,9 +111,17 @@ export function ChatWindow({ answerExtra }: Props) {
           <CodeText text={chat.error} />
         </Banner>
       )}
-      {upload.error && (
-        <Banner tone="error" className="mx-auto w-full max-w-3xl rounded-xl">
-          {upload.error}
+      {upload.problems.length > 0 && (
+        <Banner
+          tone="error"
+          className="mx-auto w-full max-w-3xl rounded-xl"
+          onDismiss={upload.clearProblems}
+        >
+          <ul className="flex flex-col gap-0.5">
+            {upload.problems.map((problem, index) => (
+              <li key={index}>{problem}</li>
+            ))}
+          </ul>
         </Banner>
       )}
       <ChatInput
@@ -115,7 +131,11 @@ export function ChatWindow({ answerExtra }: Props) {
         inputRef={inputRef}
         above={
           <>
-            <ActiveFileChip uploadingName={upload.uploadingName} />
+            <ChatFileList
+              uploadingNames={upload.uploadingNames}
+              onFileJob={(message, fileId) => void chat.send(message, { fileId })}
+              disabled={chat.isStreaming}
+            />
             <QuickActions
               onSend={chat.send}
               onAsk={() => inputRef.current?.focus()}
@@ -125,7 +145,7 @@ export function ChatWindow({ answerExtra }: Props) {
         }
         tools={
           <>
-            <AttachButton onFile={upload.upload} disabled={upload.uploadingName !== null} />
+            <AttachButton onFiles={addFiles} />
             <ChatChoicePicker />
           </>
         }

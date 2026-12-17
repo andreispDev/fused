@@ -1,34 +1,53 @@
-import { Paperclip } from "lucide-react";
-import { useRef } from "react";
+import { Files, FolderOpen, Paperclip } from "lucide-react";
+import { useRef, type ChangeEvent } from "react";
+import { pickedFolder, type DroppedFiles } from "../droppedFiles";
 import { ACCEPTED_FILE_TYPES } from "../fileStatus";
 import { Chip } from "../../../shared/components/Chip";
+import { Menu } from "../../../shared/components/Menu";
 
-type Props = { onFile: (file: File) => void; disabled?: boolean };
+type Props = { onFiles: (picked: DroppedFiles) => void };
 
-/** "Attach" pill in the chat input: pick a file to answer from. */
-export function AttachButton({ onFile, disabled = false }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null);
+/** "Attach" pill in the chat input: pick files (or a whole folder) to answer from. */
+export function AttachButton({ onFiles }: Props) {
+  const filesRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
+  const take = (event: ChangeEvent<HTMLInputElement>, fromFolder: boolean) => {
+    const list = event.target.files;
+    if (list?.length) onFiles(fromFolder ? pickedFolder(list) : { files: [...list], isCut: false });
+    event.target.value = ""; // picking the same files again still triggers onChange
+  };
   return (
     <>
-      <Chip
-        icon={Paperclip}
-        onClick={() => inputRef.current?.click()}
-        disabled={disabled}
-        title="Attach a file (PDF, Word, PowerPoint, Excel, CSV, picture, code or text)"
-      >
-        Attach
-      </Chip>
+      <Menu
+        label="Attach"
+        align="start"
+        trigger={
+          <Chip icon={Paperclip} title="Add files or a folder to answer from">
+            Attach
+          </Chip>
+        }
+        items={[
+          { label: "Files…", icon: Files, onSelect: () => filesRef.current?.click() },
+          { label: "A folder…", icon: FolderOpen, onSelect: () => folderRef.current?.click() },
+        ]}
+      />
       <input
-        ref={inputRef}
+        ref={filesRef}
         type="file"
+        multiple
         accept={ACCEPTED_FILE_TYPES}
         className="hidden"
-        aria-label="Choose a file to attach"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) onFile(file);
-          event.target.value = ""; // picking the same file again still triggers onChange
-        }}
+        aria-label="Choose files to attach"
+        onChange={(event) => take(event, false)}
+      />
+      <input
+        ref={folderRef}
+        type="file"
+        // A folder picker: every file inside it, with its path (non-standard but in all engines).
+        {...{ webkitdirectory: "" }}
+        className="hidden"
+        aria-label="Choose a folder to attach"
+        onChange={(event) => take(event, true)}
       />
     </>
   );

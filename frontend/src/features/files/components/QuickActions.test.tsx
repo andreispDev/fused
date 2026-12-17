@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { FileInfo } from "../../../shared/types/api";
 import { QuickActions } from "./QuickActions";
 
-const activeFile = vi.hoisted(() => ({ current: null as Partial<FileInfo> | null }));
-vi.mock("../hooks/useActiveFile", () => ({
-  useActiveFile: () => ({ file: activeFile.current, remove: vi.fn(), isRemoving: false }),
+const chatFiles = vi.hoisted(() => ({ current: [] as Partial<FileInfo>[] }));
+vi.mock("../hooks/useChatFiles", () => ({
+  useChatFiles: () => ({ files: chatFiles.current, remove: vi.fn(), removeAll: vi.fn() }),
 }));
 
-function setup(status: FileInfo["status"] | null) {
-  activeFile.current = status ? { id: "f1", status } : null;
+function setup(...statuses: FileInfo["status"][]) {
+  chatFiles.current = statuses.map((status, index) => ({ id: `f${index}`, status }));
   const onSend = vi.fn();
   const onAsk = vi.fn();
   render(<QuickActions onSend={onSend} onAsk={onAsk} disabled={false} />);
@@ -29,6 +29,14 @@ describe("QuickActions", () => {
       ["Extract the tables from this document"],
     ]);
     expect(onAsk).toHaveBeenCalledOnce();
+  });
+
+  it("works on all the files when the chat has several", () => {
+    const { onSend } = setup("ready", "indexing");
+
+    fireEvent.click(screen.getByRole("button", { name: "Key points" }));
+
+    expect(onSend).toHaveBeenCalledWith("List the key points of all the documents");
   });
 
   it("is hidden until the file is ready", () => {

@@ -1,11 +1,12 @@
-﻿import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
+import { droppedFiles, type DroppedFiles } from "../droppedFiles";
 
 function hasFiles(event: DragEvent) {
   return event.dataTransfer.types.includes("Files");
 }
 
 /** Drag-and-drop state. Counts enter/leave because they also fire for child elements. */
-export function useFileDrag(onFile: (file: File) => void) {
+export function useFileDrag(onFiles: (dropped: DroppedFiles) => void) {
   const depth = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -26,8 +27,7 @@ export function useFileDrag(onFile: (file: File) => void) {
       event.preventDefault();
       depth.current = 0;
       setIsDragging(false);
-      const file = event.dataTransfer.files[0];
-      if (file) onFile(file);
+      void droppedFiles(event.dataTransfer).then(onFiles);
     },
   };
   return { isDragging, handlers };

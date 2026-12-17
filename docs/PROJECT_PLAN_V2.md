@@ -110,13 +110,13 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 ## 6. Phased build plan
 
 ### Phase 8: Bulk import
-- [ ] Numbered one-time database steps; the first moves `active_file_id` onto each file
-- [ ] A chat holds many files (each file names its chat); importing adds, never replaces
-- [ ] Drop or pick many files (or a folder) at once; they are read one by one, status for each
-- [ ] Duplicates are skipped (same content hash); a total size limit per chat (a setting)
-- [ ] Retrieval searches all of the chat's files; Sources show file name and page
-- [ ] File list in the chat: remove one file, or all
-- [ ] Tests: 20-file import, duplicate, a failing file in the middle, per-file sources
+- [x] Numbered one-time database steps; the first moves `active_file_id` onto each file
+- [x] A chat holds many files (each file names its chat); importing adds, never replaces
+- [x] Drop or pick many files (or a folder) at once; they are read one by one, status for each
+- [x] Duplicates are skipped (same content hash); a total size limit per chat (a setting)
+- [x] Retrieval searches all of the chat's files; Sources show file name and page
+- [x] File list in the chat: remove one file, or all
+- [x] Tests: 20-file import, duplicate, a failing file in the middle, per-file sources
 
 ### Phase 9: Projects and roles
 - [ ] Folders become projects: instructions, a default role, files, memory

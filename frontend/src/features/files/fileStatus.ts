@@ -9,6 +9,18 @@ export const ACCEPTED_FILE_TYPES = `.pdf,.docx,.pptx,.txt,.md,.csv,.xlsx,.png,.j
 /** How often to ask the backend whether indexing is done. */
 export const STATUS_POLL_MS = 1000;
 
+/** Uploads sent at once: enough to keep the backend busy without flooding it. */
+export const UPLOAD_CONCURRENCY = 3;
+
+/** Files taken from one dropped folder (a code folder can hold thousands). */
+export const MAX_FOLDER_FILES = 100;
+
+/** The file types the app reads, e.g. ".pdf" (for files found inside a dropped folder). */
+export function isAcceptedFile(name: string): boolean {
+  const dot = name.lastIndexOf(".");
+  return dot > 0 && ACCEPTED_FILE_TYPES.split(",").includes(name.slice(dot).toLowerCase());
+}
+
 export const fileKeys = {
   detail: (id: string) => ["files", id] as const,
 };

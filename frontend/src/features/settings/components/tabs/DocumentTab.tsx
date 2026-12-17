@@ -20,6 +20,13 @@ const CHUNK_SIZES = [
   { value: "1200", label: "1200" },
 ];
 
+const CHAT_FILES_LIMITS = [
+  { value: "100", label: "100 MB" },
+  { value: "200", label: "200 MB" },
+  { value: "500", label: "500 MB" },
+  { value: "1000", label: "1 GB" },
+];
+
 const AUTO_DELETE = [
   { value: "0", label: "Never" },
   { value: "1", label: "After 1 day" },
@@ -79,6 +86,13 @@ export function DocumentTab({ document, save }: Props) {
           error={index.error}
         />
       </div>
+      <Select
+        label="Total file size per chat"
+        hint="The most all of one chat's files can add up to."
+        value={String(document.max_chat_files_mb)}
+        options={CHAT_FILES_LIMITS}
+        onChange={(mb) => save({ max_chat_files_mb: Number(mb) })}
+      />
       <Select
         label="Auto-delete uploaded files"
         value={String(document.auto_delete_days)}

@@ -13,7 +13,6 @@ export type ChatMode = "general" | "document";
 export type Conversation = {
   id: string;
   title: string;
-  active_file_id: string | null;
   pinned: boolean;
   folder_id: string | null;
   created_at: string;
@@ -41,6 +40,9 @@ export type Source = {
   /** Similarity to the question, 0..1. */
   score: number;
   snippet: string;
+  /** Which file it is from (null in answers saved before a chat could hold several files). */
+  file_id?: string | null;
+  file_name?: string | null;
 };
 
 /** One saved message (MessageOut). */
@@ -75,7 +77,8 @@ export type UploadResponse = { file_id: string; status: FileStatus };
 /** GET /api/conversations/{id} */
 export type ConversationDetail = Conversation & {
   messages: Message[];
-  active_file: FileInfo | null;
+  /** The files it answers from, in the order they were added (none = General mode). */
+  files: FileInfo[];
 };
 
 /** Events of POST /api/chat (server-sent events). */
@@ -156,6 +159,8 @@ export type DocumentSettings = {
   analogies: boolean;
   /** 0 = never. */
   auto_delete_days: 0 | 1 | 7 | 30;
+  /** Total size of one chat's files, 25–1000 MB. */
+  max_chat_files_mb: number;
 };
 
 /** schemas/settings.py GrammarSettings */

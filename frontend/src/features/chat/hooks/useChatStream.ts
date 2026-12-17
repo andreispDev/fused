@@ -82,13 +82,14 @@ export function useChatStream() {
 
   /** Ask a question; `again` re-asks it simpler and/or with ticked extras (table, scenario...). */
   const send = useCallback(
-    async (question: string, { simpler = false, extras = [] }: AskAgain = {}) => {
+    async (question: string, { simpler = false, extras = [], fileId }: AskAgain = {}) => {
       if (controllerRef.current) return;
       const controller = new AbortController();
       controllerRef.current = controller;
       setState({ ...IDLE, conversationId: activeId, pendingQuestion: question, isStreaming: true });
       try {
-        const ask = { message: question, choice: choiceFor(choices, activeId), simpler, extras };
+        const choice = choiceFor(choices, activeId);
+        const ask = { message: question, choice, simpler, extras, fileId: fileId ?? null };
         const conversationId = activeId ?? (await createConversation()).id;
         if (!activeId) adopt(conversationId);
         setState((s) => ({ ...s, conversationId }));

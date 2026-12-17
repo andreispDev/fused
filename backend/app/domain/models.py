@@ -253,6 +253,9 @@ class FileRecord:
     conversation_id: str | None = None  # the chat it belongs to
     project_id: str | None = None  # or the project (folder) whose Reader chats share it
     content_hash: str = ""  # SHA-256 of the bytes, to spot the same file twice
+    # A file of the project's linked folder: its path there (it is read in place, never copied).
+    folder_path: str | None = None
+    folder_stamp: str = ""  # size and modified time when indexed, to spot a changed file
 
 
 @dataclass(frozen=True)

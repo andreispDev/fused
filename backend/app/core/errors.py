@@ -367,3 +367,77 @@ class FieldTextNotFound(AppError):
         super().__init__(
             "That text wasn't found in one paragraph of the template. Pick text inside one line."
         )
+
+
+class FolderRefused(AppError):
+    """The path is not a folder the app may open (missing, a system folder, too broad)."""
+
+    status_code = 422
+    code = "folder_refused"
+
+
+class WorkspaceNotLinked(AppError):
+    """The project has no folder on this computer."""
+
+    status_code = 404
+    code = "workspace_not_linked"
+
+    def __init__(self) -> None:
+        super().__init__("This project has no folder on this computer yet. Link one first.")
+
+
+class PathRefused(AppError):
+    """A file path outside the linked folder, a link out of it, or a secret file."""
+
+    status_code = 422
+    code = "path_refused"
+
+
+class NotEditable(AppError):
+    """The file can't be changed: not text, not UTF-8, or too big."""
+
+    status_code = 422
+    code = "not_editable"
+
+
+class ChangeNotFound(AppError):
+    """No proposed change has this id."""
+
+    status_code = 404
+    code = "change_not_found"
+
+    def __init__(self, change_id: str) -> None:
+        super().__init__(f"Change '{change_id}' was not found.")
+
+
+class FileChangedSince(AppError):
+    """The file on disk is not the version the change was made for (edited meanwhile)."""
+
+    status_code = 409
+    code = "file_changed_since"
+
+    def __init__(self, relative: str) -> None:
+        super().__init__(
+            f"{relative} was changed outside the app since. Nothing was written; "
+            "ask for the change again."
+        )
+
+
+class ChangeNotAllowed(AppError):
+    """The change is not in a state that allows this (e.g. undo before apply)."""
+
+    status_code = 409
+    code = "change_not_allowed"
+
+
+class NoChangesProposed(AppError):
+    """The model proposed no edit that could be placed in the files."""
+
+    status_code = 422
+    code = "no_changes_proposed"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The model found nothing to change, or its edits didn't match the files. "
+            "Say exactly what should change, or pick the file it is in."
+        )

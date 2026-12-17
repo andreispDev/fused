@@ -1,0 +1,66 @@
+"""/api/folders/{id}/workspace: a project's folder on this computer, read in place."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+
+from app.api.background import ingest_safely
+from app.core.container import get_ingestion_service, get_workspace_service
+from app.schemas.workspace import FolderFileOut, LinkFolderIn, WorkspaceOut
+from app.services.ingestion_service import IngestionService
+from app.services.workspace_service import WorkspaceService
+
+router = APIRouter(prefix="/folders/{folder_id}/workspace", tags=["workspace"])
+Service = Annotated[WorkspaceService, Depends(get_workspace_service)]
+Ingestion = Annotated[IngestionService, Depends(get_ingestion_service)]
+
+
+async def read_folder(
+    service: WorkspaceService, ingestion: IngestionService, folder_id: str
+) -> None:
+    """Index what changed, one file at a time (also used after a change is applied)."""
+    for file_id in await service.sync(folder_id):
+        await ingest_safely(ingestion, file_id)
+
+
+@router.get("")
+def get_workspace(folder_id: str, service: Service) -> WorkspaceOut | None:
+    """The linked folder and how far its reading got (null if there is none)."""
+    return service.status(folder_id)
+
+
+@router.put("")
+async def link_workspace(
+    folder_id: str,
+    body: LinkFolderIn,
+    service: Service,
+    ingestion: Ingestion,
+    background: BackgroundTasks,
+) -> WorkspaceOut | None:
+    """Link a folder; its files are read in the background."""
+    await service.link(folder_id, body.path)
+    background.add_task(read_folder, service, ingestion, folder_id)
+    return service.status(folder_id)
+
+
+@router.post("/sync", status_code=status.HTTP_202_ACCEPTED)
+def sync_workspace(
+    folder_id: str, service: Service, ingestion: Ingestion, background: BackgroundTasks
+) -> Response:
+    """Read new and changed files again, in the background."""
+    service.root(folder_id)  # WorkspaceNotLinked or FolderRefused now, not in the background
+    background.add_task(read_folder, service, ingestion, folder_id)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.get("/files")
+def list_workspace_files(folder_id: str, service: Service) -> list[FolderFileOut]:
+    """The folder's readable files, by path."""
+    return service.files(folder_id)
+
+
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+async def unlink_workspace(folder_id: str, service: Service) -> Response:
+    """Forget the folder and its index. Nothing on disk is deleted."""
+    await service.unlink(folder_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -26,6 +26,8 @@ def _to_domain(row: FileRow) -> FileRecord:
         page_count=row.page_count,
         chunk_count=row.chunk_count,
         error_msg=row.error_msg,
+        folder_path=row.folder_path,
+        folder_stamp=row.folder_stamp,
     )
 
 
@@ -44,6 +46,8 @@ def _to_row(record: FileRecord) -> FileRow:
         page_count=record.page_count,
         chunk_count=record.chunk_count,
         error_msg=record.error_msg,
+        folder_path=record.folder_path,
+        folder_stamp=record.folder_stamp,
     )
 
 

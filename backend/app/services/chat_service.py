@@ -86,6 +86,7 @@ class ChatService:
             request.simpler,
             tuple(dict.fromkeys(request.extras)),  # each extra once, in the order ticked
             await self._context.build(conversation, role, text, settings),
+            self._router.line_files(shared),
         )
         return self._stream(question)
 
@@ -94,7 +95,10 @@ class ChatService:
         sources: list[SourceOut] = []
         try:
             answer = await self._router.answer(question)
-            sources = [SourceOut.of(passage, question.files) for passage in answer.sources]
+            sources = [
+                SourceOut.of(passage, question.files, question.line_files)
+                for passage in answer.sources
+            ]
             async for part in answer.tokens:
                 if isinstance(part, Progress):
                     yield StreamEvent.progress(part)

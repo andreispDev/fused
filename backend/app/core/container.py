@@ -10,6 +10,7 @@ from fastapi import Depends
 
 from app.core.config import EnvConfig, get_config
 from app.core.constants import (
+    BACKUPS_DIRNAME,
     CHROMA_DIRNAME,
     GRAMMAR_CACHE_SIZE,
     GRAMMAR_LANGUAGES,
@@ -54,11 +55,14 @@ from app.providers.routing_llm import RoutingLLM
 from app.providers.system.psutil_monitor import PsutilSystemMonitor
 from app.providers.vectorstore.chroma_fact_index import ChromaFactIndex
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
+from app.providers.workspace.local_folder import LocalFolder
+from app.repositories.change_set_repo import SqlChangeSetRepository
 from app.repositories.conversation_repo import SqlConversationRepository
 from app.repositories.fact_repo import SqlFactRepository
 from app.repositories.file_repo import SqlFileRepository
 from app.repositories.folder_repo import SqlFolderRepository
 from app.repositories.letter_repo import SqlLetterRepository
+from app.repositories.linked_folder_repo import SqlLinkedFolderRepository
 from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.note_repo import SqlNoteRepository
@@ -70,6 +74,7 @@ from app.repositories.task_repo import SqlTaskRepository
 from app.repositories.template_repo import SqlTemplateRepository
 from app.repositories.usage_repo import SqlUsageRepository
 from app.services.answer_router import AnswerRouter
+from app.services.change_service import BackupStore, ChangeService
 from app.services.chat_context import ChatContextBuilder
 from app.services.chat_data import ChatData
 from app.services.chat_history import ChatHistory
@@ -110,6 +115,7 @@ from app.services.template_suggester import TemplateSuggester
 from app.services.usage_stats_service import UsageStatsService
 from app.services.user_memory import UserMemory
 from app.services.vault import Vault
+from app.services.workspace_service import WorkspaceService
 
 Closer = Callable[[], Awaitable[None]]
 
@@ -132,6 +138,8 @@ class Container:
     letters: LetterService
     templates: TemplateService
     template_suggester: TemplateSuggester
+    workspace: WorkspaceService
+    changes: ChangeService
     export: ExportService
     project_memory: ProjectMemory
     chat: ChatService
@@ -208,8 +216,17 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     roles = RoleService(role_repo, conversations)
     note_repo, task_repo = SqlNoteRepository(sessions, vault), SqlTaskRepository(sessions, vault)
     notes, tasks = NoteService(note_repo, folder_repo), TaskService(task_repo, folder_repo)
+    access = LocalFolder(cfg.data_dir)
+    links = SqlLinkedFolderRepository(sessions)
+    workspace = WorkspaceService(links, access, file_repo, providers.store, folder_repo)
+    change_repo = SqlChangeSetRepository(sessions, vault)
+    backups = BackupStore(cfg.data_dir / BACKUPS_DIRNAME)
+    changes = ChangeService(change_repo, workspace, access, llm, settings, backups)
     folders = FolderService(
-        folder_repo, conversations, roles, (project_memory, files, notes, tasks)
+        folder_repo,
+        conversations,
+        roles,
+        (project_memory, files, notes, tasks, workspace, changes),
     )
     history = ChatHistory(conversations, messages)
     chat = ChatService(
@@ -233,7 +250,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     templates = TemplateService(template_repo, DocxTemplateEngine(), template_storage)
     sealed = (conversations, messages, secrets, role_repo, folder_repo, fact_repo, note_repo)
     chat_data = ChatData(
-        (*sealed, task_repo, letter_repo, template_repo),
+        (*sealed, task_repo, letter_repo, template_repo, change_repo),
         conversation_service,
         folders,
         (letters, templates),
@@ -249,6 +266,8 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         letters=letters,
         templates=templates,
         template_suggester=TemplateSuggester(llm, templates, settings),
+        workspace=workspace,
+        changes=changes,
         export=ExportService(OfficeWriter()),
         project_memory=project_memory,
         chat=chat,
@@ -406,6 +425,16 @@ def get_search_service(container: ContainerDep) -> SearchService:
 def get_file_service(container: ContainerDep) -> FileService:
     """FastAPI dependency for FileService."""
     return container.files
+
+
+def get_workspace_service(container: ContainerDep) -> WorkspaceService:
+    """FastAPI dependency for WorkspaceService."""
+    return container.workspace
+
+
+def get_change_service(container: ContainerDep) -> ChangeService:
+    """FastAPI dependency for ChangeService."""
+    return container.changes
 
 
 def get_ingestion_service(container: ContainerDep) -> IngestionService:

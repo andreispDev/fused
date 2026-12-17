@@ -34,6 +34,7 @@ class Question:
     simpler: bool = False  # "Explain simpler"
     extras: tuple[ClarityExtra, ...] = ()  # "Make it clearer"
     context: ChatContext = ChatContext()  # what the chat's role and project add
+    line_files: frozenset[str] = frozenset()  # linked-folder text files: sources are lines
 
     def earlier_questions(self) -> tuple[str, ...]:
         """The user's questions before this one (newest last), for Document-mode follow-ups."""
@@ -74,6 +75,7 @@ class AnswerRouter:
         files = self._files.files_of(conversation_id)
         if project_id is not None:
             files += self._files.files_of_project(project_id)
+            files += self._files.folder_files_of(project_id)
         if only is not None:
             files = [info for info in files if info.id == only]
             if not files:
@@ -85,6 +87,10 @@ class AnswerRouter:
             return ready
         failed = all(info.status == FileStatus.ERROR for info in files)
         raise FileNotReady(FILE_FAILED_MESSAGE if failed else FILE_STILL_INDEXING_MESSAGE)
+
+    def line_files(self, project_id: str | None) -> frozenset[str]:
+        """Files whose sources are lines (a Reader chat's linked-folder text files)."""
+        return self._files.line_files_of(project_id) if project_id else frozenset()
 
     async def answer(self, question: Question) -> Answer:
         """The answer stream from the right answerer."""

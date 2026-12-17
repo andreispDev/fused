@@ -18,6 +18,7 @@ from app.api.middleware import (
 )
 from app.api.rate_limit import FixedWindowLimiter
 from app.api.routes import (
+    changes,
     chat,
     cloud,
     conversations,
@@ -41,6 +42,7 @@ from app.api.routes import (
     settings,
     tasks,
     templates,
+    workspace,
 )
 from app.core.config import EnvConfig, get_config
 from app.core.constants import (
@@ -122,6 +124,7 @@ def create_app() -> FastAPI:
             settings,
         ),
         *(models, cloud, files, grammar, dashboard, letters, templates, export),
+        *(workspace, changes),
     )
     for module in locked:
         app.include_router(

@@ -26,6 +26,7 @@ from app.domain.interfaces import (
 from app.domain.models import FileRecord, new_id, utc_now
 from app.schemas.files import FileInfo
 from app.services.settings_service import SettingsService
+from app.services.text_edits import is_editable
 
 BYTES_PER_MB = 1024 * 1024
 
@@ -141,8 +142,19 @@ class FileService:
         return [FileInfo.model_validate(record) for record in records]
 
     def files_of_project(self, project_id: str) -> list[FileInfo]:
-        """A project's shared files, in the order they were added."""
-        return [FileInfo.model_validate(r) for r in self._files.list_for_project(project_id)]
+        """A project's shared uploads, in the order they were added (not its linked folder's)."""
+        records = self._files.list_for_project(project_id)
+        return [FileInfo.model_validate(r) for r in records if not r.folder_path]
+
+    def folder_files_of(self, project_id: str) -> list[FileInfo]:
+        """The indexed files of the project's linked folder."""
+        records = self._files.list_for_project(project_id)
+        return [FileInfo.model_validate(r) for r in records if r.folder_path]
+
+    def line_files_of(self, project_id: str) -> frozenset[str]:
+        """Linked-folder text files: their sources are lines, not pages."""
+        records = self._files.list_for_project(project_id)
+        return frozenset(r.id for r in records if r.folder_path and is_editable(r.original_name))
 
     async def remove_from_project(self, project_id: str, file_id: str) -> None:
         """Remove one shared file from a project (its bytes and index too)."""

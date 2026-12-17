@@ -74,6 +74,8 @@ class FileRow(SQLModel, table=True):
     chunk_count: int = 0
     error_msg: str | None = Field(default=None)
     created_at: datetime
+    folder_path: str | None = Field(default=None)
+    folder_stamp: str = Field(default="")
 
 
 class UsageRow(SQLModel, table=True):
@@ -178,3 +180,42 @@ class TemplateRow(SQLModel, table=True):
     name: str  # through the cipher
     fields: str  # JSON list of placeholder names, through the cipher
     created_at: datetime = Field(index=True)
+
+
+class LinkedFolderRow(SQLModel, table=True):
+    """The folder on this computer a project reads from."""
+
+    __tablename__ = "linked_folder"
+
+    project_id: str = Field(primary_key=True)
+    path: str
+    linked_at: datetime
+    indexed_at: datetime | None = Field(default=None)
+    skipped: int = 0
+
+
+class ChangeSetRow(SQLModel, table=True):
+    """Changes proposed for one request."""
+
+    __tablename__ = "change_set"
+
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    request: str  # through the cipher
+    summary: str  # through the cipher
+    created_at: datetime = Field(index=True)
+
+
+class FileChangeRow(SQLModel, table=True):
+    """One file's proposed change."""
+
+    __tablename__ = "file_change"
+
+    id: str = Field(primary_key=True)
+    change_set_id: str = Field(index=True)
+    relative: str
+    before_sha256: str
+    before_text: str  # through the cipher
+    after_text: str  # through the cipher
+    status: str
+    after_sha256: str = ""

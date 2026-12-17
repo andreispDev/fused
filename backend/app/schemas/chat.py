@@ -1,6 +1,6 @@
 """Shapes for POST /api/chat (the response is a server-sent event stream)."""
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from pydantic import BaseModel, Field
 
@@ -48,12 +48,19 @@ class SourceOut(BaseModel):
     # Which file it is from (None in answers saved before a chat could hold several files).
     file_id: str | None = None
     file_name: str | None = None
+    line: int | None = None  # a linked-folder text file: the first line of the passage's block
 
     @classmethod
-    def of(cls, passage: ScoredChunk, file_names: Mapping[str, str]) -> "SourceOut":
-        """The shown part of a retrieved passage, with its file's name."""
+    def of(
+        cls,
+        passage: ScoredChunk,
+        file_names: Mapping[str, str],
+        line_files: Collection[str] = (),
+    ) -> "SourceOut":
+        """The shown part of a retrieved passage, with its file's name (and line, for code)."""
         chunk = passage.chunk
         return cls(
+            line=chunk.page if chunk.file_id in line_files else None,
             file_id=chunk.file_id,
             file_name=file_names.get(chunk.file_id),
             page=chunk.page,

@@ -328,3 +328,32 @@ MAX_EXPORT_CELLS = 50_000
 MAX_FILL_REQUEST = 4_000
 TEMPLATE_SUGGEST_TEMPERATURE = 0.2
 TEMPLATE_SUGGEST_MAX_TOKENS = 1_200
+
+# A folder on this computer linked to a project (Phase 12). Read in place, never copied.
+WORKSPACE_MAX_FILES = 500  # indexed per folder; the rest are counted as skipped
+WORKSPACE_MAX_FILE_BYTES = 1_000_000
+WORKSPACE_LINES_PER_SECTION = 40  # a text file's "page" is a block of lines, numbered by its first
+WORKSPACE_SKIP_DIRS = frozenset(
+    {
+        ".git", ".hg", ".svn", "node_modules", ".venv", "venv", "env", "__pycache__", "dist",
+        "build", "out", "target", ".next", ".nuxt", ".idea", ".vscode", ".mypy_cache",
+        ".pytest_cache", ".ruff_cache", ".tox", "coverage", "bin", "obj",
+    }
+)  # fmt: skip
+# Never read, indexed or sent to a model: keys, passwords, tokens.
+WORKSPACE_SECRET_NAMES = (
+    ".env", ".env.*", "*.pem", "*.key", "*.pfx", "*.p12", "*.kdbx", "id_rsa*", "id_ed25519*",
+    "id_ecdsa*", "credentials.json", "secrets.*", ".npmrc", ".pypirc", ".netrc",
+)  # fmt: skip
+WORKSPACE_TEXT_EXTENSIONS = (".txt", ".md", ".csv", *CODE_EXTENSIONS)  # by line; editable
+WORKSPACE_EXTENSIONS = (*WORKSPACE_TEXT_EXTENSIONS, ".pdf", ".docx", ".pptx", ".xlsx")
+GITIGNORE_NAME = ".gitignore"
+BACKUPS_DIRNAME = "backups"  # the old version of every changed file, for Undo
+MAX_WORKSPACE_PATH = 400
+MAX_CHANGE_FILES = 3  # a small model edits a few files well, not many
+MAX_CHANGE_CHARS = 12_000  # of all the chosen files together
+MAX_CHANGE_REQUEST = 2_000
+CHANGE_NUM_CTX = 8192  # the files and the edits must fit together
+CHANGE_MAX_TOKENS = 2048
+CHANGE_TEMPERATURE = 0.1
+CHANGE_DIFF_CONTEXT = 2  # unchanged lines shown around each change

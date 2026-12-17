@@ -38,7 +38,11 @@ class FileMaintenance:
         if days == 0:
             return 0
         cutoff = utc_now() - timedelta(days=days)
-        old = {record.id for record in self._files.list_all() if record.created_at < cutoff}
+        old = {
+            record.id
+            for record in self._files.list_all()
+            if record.created_at < cutoff and not record.folder_path  # a folder stays linked
+        }
         deleted = await self._delete(old)
         if deleted:
             logger.info("Auto-deleted %d file(s) older than %d day(s)", deleted, days)

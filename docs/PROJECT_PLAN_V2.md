@@ -135,11 +135,11 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 - [x] Tests: scheduler fires on time, survives a restart, shows missed reminders
 
 ### Phase 11: Documents and templates
-- [ ] Letter editor (rich text) with the grammar pane checking what is typed (English only)
-- [ ] Upload a Word template with `{{placeholders}}`; the Writer role fills them, or the user does
-- [ ] Templates without placeholders: the user marks the fields once
-- [ ] Export Word and Excel (any mode); PDF through the desktop app's print-to-PDF
-- [ ] Tests: template filled correctly, export opens in Word / Excel, PDF made offline
+- [x] Letter editor (rich text) with the grammar pane checking what is typed (English only)
+- [x] Upload a Word template with `{{placeholders}}`; the Writer role fills them, or the user does
+- [x] Templates without placeholders: the user marks the fields once
+- [x] Export Word and Excel (any mode); PDF through the desktop app's print-to-PDF
+- [x] Tests: template filled correctly, export opens in Word / Excel, PDF made offline
 
 ### Phase 12: Folder workspace
 - [ ] Pick a folder (desktop); index it in the background with the job queue; skip ignored paths

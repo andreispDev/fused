@@ -30,11 +30,13 @@ Read these before writing code:
    `"This information is not in the document."` **without calling the LLM**.
 3. **All prompts live in `backend/app/prompts/`.** No prompt strings anywhere else.
 4. **Grammar is English-only.** Non-English input returns `{ "enabled": false }`.
-5. **Teaching answer style.** Every non-trivial answer follows `ANSWER_STYLE`
+5. **Teaching answer style.** In default chats and the Tutor role, every non-trivial answer follows
+   `ANSWER_STYLE`
    (Quick Answer → Outline → Step-by-Step → Real-Life Scenario → Key Takeaways → optional quiz),
    in plain words for slow learners. The scenario uses the user's chosen theme.
    In Document mode the scenario is labeled "Analogy (not from the document)" and adds no facts.
    Prompts are built by `PromptBuilder` from settings, never hard-coded per request.
+   The Writer and Reviewer roles answer in plain format; the Reader role answers only from files.
 6. **Settings drive behavior.** Every option in `PROJECT_PLAN.md` section 5b has a default and is
    validated by Pydantic. No magic numbers: read them from settings or `core/constants.py`.
 7. **Everything runs offline** after models are pulled, unless the user opts in to Claude models

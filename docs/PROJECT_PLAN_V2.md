@@ -119,13 +119,13 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 - [x] Tests: 20-file import, duplicate, a failing file in the middle, per-file sources
 
 ### Phase 9: Projects and roles
-- [ ] Folders become projects: instructions, a default role, files, memory
-- [ ] `ProjectMemory`: learns facts about any topic from project chats; stored encrypted like the
+- [x] Folders become projects: instructions, a default role, files, memory
+- [x] `ProjectMemory`: learns facts about any topic from project chats; stored encrypted like the
       current memory; searched by embedding so only matching facts go in the prompt
-- [ ] Memory panel: list, edit, delete, pin, "open source chat"
-- [ ] Roles: built-in Tutor, Reader, Writer, Reviewer; copy and edit; pick per chat
-- [ ] Prompt text for roles and project memory lives in `prompts/`, built by `PromptBuilder`
-- [ ] Tests: a fact told in chat A is used in chat B of the same project, and not outside it
+- [x] Memory panel: list, edit, delete, pin, "open source chat"
+- [x] Roles: built-in Tutor, Reader, Writer, Reviewer; copy and edit; pick per chat
+- [x] Prompt text for roles and project memory lives in `prompts/`, built by `PromptBuilder`
+- [x] Tests: a fact told in chat A is used in chat B of the same project, and not outside it
 
 ### Phase 10: Notes, tasks and reminders
 - [ ] Notes (Markdown, grammar pane works while typing) and tasks (due date, done) per project

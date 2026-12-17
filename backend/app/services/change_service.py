@@ -188,6 +188,16 @@ class ChangeService:
             raise ChangeNotFound(change_id)
         return change_set.project_id
 
+    async def link_folder(self, project_id: str, path: str) -> None:
+        """Link a folder; changes made for another folder are dropped (their paths differ)."""
+        if await self._workspace.link(project_id, path):
+            await self.forget_project(project_id)
+
+    async def unlink_folder(self, project_id: str) -> None:
+        """Forget the folder, its index and its changes. Nothing on disk is touched."""
+        await self._workspace.unlink(project_id)
+        await self.forget_project(project_id)
+
     async def forget_project(self, project_id: str) -> None:
         """The project is being deleted: drop its change sets and backups (without reading)."""
         self._backups.delete(self._changes.delete_for_project(project_id))

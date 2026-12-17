@@ -5,14 +5,16 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 
 from app.api.background import ingest_safely
-from app.core.container import get_ingestion_service, get_workspace_service
+from app.core.container import get_change_service, get_ingestion_service, get_workspace_service
 from app.schemas.workspace import FolderFileOut, LinkFolderIn, WorkspaceOut
+from app.services.change_service import ChangeService
 from app.services.ingestion_service import IngestionService
 from app.services.workspace_service import WorkspaceService
 
 router = APIRouter(prefix="/folders/{folder_id}/workspace", tags=["workspace"])
 Service = Annotated[WorkspaceService, Depends(get_workspace_service)]
 Ingestion = Annotated[IngestionService, Depends(get_ingestion_service)]
+Changes = Annotated[ChangeService, Depends(get_change_service)]
 
 
 async def read_folder(
@@ -30,15 +32,16 @@ def get_workspace(folder_id: str, service: Service) -> WorkspaceOut | None:
 
 
 @router.put("")
-async def link_workspace(
+async def link_workspace(  # noqa: PLR0913  (FastAPI injects each dependency)
     folder_id: str,
     body: LinkFolderIn,
     service: Service,
+    changes: Changes,
     ingestion: Ingestion,
     background: BackgroundTasks,
 ) -> WorkspaceOut | None:
     """Link a folder; its files are read in the background."""
-    await service.link(folder_id, body.path)
+    await changes.link_folder(folder_id, body.path)
     background.add_task(read_folder, service, ingestion, folder_id)
     return service.status(folder_id)
 
@@ -60,7 +63,7 @@ def list_workspace_files(folder_id: str, service: Service) -> list[FolderFileOut
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
-async def unlink_workspace(folder_id: str, service: Service) -> Response:
-    """Forget the folder and its index. Nothing on disk is deleted."""
-    await service.unlink(folder_id)
+async def unlink_workspace(folder_id: str, changes: Changes) -> Response:
+    """Forget the folder, its index and its changes. Nothing on disk is deleted."""
+    await changes.unlink_folder(folder_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

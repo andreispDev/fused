@@ -52,14 +52,16 @@ class WorkspaceService:
             failed=count(FileStatus.ERROR),
         )
 
-    async def link(self, project_id: str, path: str) -> None:
-        """Link a folder (FolderRefused if the app may not open it); a new one replaces the old."""
+    async def link(self, project_id: str, path: str) -> bool:
+        """Link a folder (FolderRefused if the app may not open it). True if it replaced another."""
         root = self._access.check_root(path)
         current = self._links.get(self._project(project_id))
-        if current is not None and current.path != str(root):
+        if current is not None and current.path == str(root):
+            return False
+        if current is not None:
             await self._drop_index(project_id)
-        if current is None or current.path != str(root):
-            self._links.save(LinkedFolder(project_id, str(root), utc_now()))
+        self._links.save(LinkedFolder(project_id, str(root), utc_now()))
+        return current is not None
 
     async def sync(self, project_id: str) -> list[str]:
         """Index new and changed files, drop deleted ones; the ids to read, in order."""

@@ -132,3 +132,18 @@ def test_system_folders_cannot_be_linked(make_client: ClientFactory) -> None:
     response = client.put(f"/api/folders/{project_id}/workspace", json={"path": str(Path.home())})
 
     assert response.json()["error"] == "folder_refused"
+
+
+def test_unlinking_forgets_the_index_and_changes_but_not_the_files(
+    make_client: ClientFactory, project_folder: Path
+) -> None:
+    client = make_client(llm=FakeLLM(complete_with=fix_reply))
+    project_id = linked(client, project_folder)
+    request = {"request": "It should add", "files": ["src/math.py"]}
+    client.post(f"/api/folders/{project_id}/changes", json=request)
+
+    assert client.delete(f"/api/folders/{project_id}/workspace").status_code == 204
+    client.put(f"/api/folders/{project_id}/workspace", json={"path": str(project_folder)})
+
+    assert client.get(f"/api/folders/{project_id}/changes").json() == []
+    assert (project_folder / "src" / "math.py").read_bytes() == CODE.encode()

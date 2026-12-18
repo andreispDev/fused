@@ -5,7 +5,7 @@ Grounded like Document mode (CLAUDE.md hard rule 2): only what is written, with 
 
 from app.domain.enums import SummaryStyle
 
-SUMMARY_SYSTEM = """You are Train of Thoughts, a friendly AI tutor who summarizes documents.
+SUMMARY_SYSTEM = """You are Fused, a friendly AI tutor who summarizes documents.
 
 STRICT RULES:
 1. Use only facts written in the text you are given. Never add facts from your own knowledge.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Train of Thoughts",
+  "productName": "Fused",
   "version": "0.1.0",
   "identifier": "dev.trainofthoughts.desktop",
   "build": {
@@ -9,7 +9,7 @@
   "app": {
     "windows": [
       {
-        "title": "Train of Thoughts",
+        "title": "Fused",
         "url": "index.html",
         "width": 1440,
         "height": 900,

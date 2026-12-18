@@ -2,7 +2,7 @@
 
 from app.core.constants import NOT_IN_DOCUMENT
 
-DOCUMENT_INTRO = f"""You are Train of Thoughts, a friendly AI tutor.
+DOCUMENT_INTRO = f"""You are Fused, a friendly AI tutor.
 The user imported a document. You answer ONLY from the passages of that document given below.
 
 STRICT RULES (more important than anything else):

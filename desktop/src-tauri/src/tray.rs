@@ -50,7 +50,7 @@ fn on_menu(app: &AppHandle, event: MenuEvent, autostart: &CheckMenuItem<Wry>) {
 /// The tray icon and its menu: Open, Start with Windows, Quit.
 pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     let is_on = app.autolaunch().is_enabled().unwrap_or(false);
-    let open = MenuItem::with_id(app, OPEN, "Open Train of Thoughts", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, OPEN, "Open Fused", true, None::<&str>)?;
     let autostart = CheckMenuItem::with_id(
         app,
         AUTOSTART,
@@ -63,7 +63,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     let line = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &autostart, &line, &quit])?;
     let mut tray = TrayIconBuilder::with_id("main")
-        .tooltip("Train of Thoughts")
+        .tooltip("Fused")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| on_menu(app, event, &autostart))

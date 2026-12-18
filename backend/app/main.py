@@ -104,7 +104,7 @@ def create_app() -> FastAPI:
     """Build the FastAPI application."""
     cfg = get_config()
     configure_logging(cfg.log_level)
-    app = FastAPI(title="Train of Thoughts", lifespan=lifespan)
+    app = FastAPI(title="Fused", lifespan=lifespan)
     add_middleware(app, cfg)
     register_error_handlers(app)
     # Reachable while locked; due reminders then hide their titles (the tray still reminds).

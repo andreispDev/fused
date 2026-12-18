@@ -50,7 +50,7 @@ def exit_when_parent_closes() -> None:
 
 def main() -> None:
     """Parse the arguments and serve until stopped."""
-    parser = argparse.ArgumentParser(description="Train of Thoughts desktop server")
+    parser = argparse.ArgumentParser(description="Fused desktop server")
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--ui-dir", type=Path, default=DEFAULT_UI_DIR)
     parser.add_argument("--exit-with-parent", action="store_true")

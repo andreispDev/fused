@@ -2,7 +2,7 @@ import type { ConversationDetail, Message } from "../../../shared/types/api";
 import { withoutPageTags } from "../../../shared/lib/pageTags";
 import { sourcePages } from "../../../shared/lib/sourcePages";
 
-const SPEAKER = { user: "You", assistant: "Train of Thoughts", system: "System" } as const;
+const SPEAKER = { user: "You", assistant: "Fused", system: "System" } as const;
 
 function sourcesOf(message: Message): string {
   if (message.sources.length === 0) return "";

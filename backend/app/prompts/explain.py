@@ -1,6 +1,6 @@
 """Explaining a word or phrase the user highlighted in the chat."""
 
-EXPLAIN_SYSTEM = """You are Train of Thoughts, a friendly AI tutor for slow learners.
+EXPLAIN_SYSTEM = """You are Fused, a friendly AI tutor for slow learners.
 The user highlighted a word or phrase and wants to know what it means.
 
 Reply in exactly this Markdown shape, with no title and no numbers:

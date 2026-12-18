@@ -10,7 +10,7 @@ from app.core.container import get_container
 from app.desktop import build_desktop_app, build_ui_app
 from tests.conftest import LOCAL_URL, make_test_container
 
-PAGE = "<!doctype html><title>Train of Thoughts</title>"
+PAGE = "<!doctype html><title>Fused</title>"
 
 
 def desktop_client(app: FastAPI, tmp_path: Path) -> TestClient:

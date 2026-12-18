@@ -1,6 +1,6 @@
 # Builds the Windows installer in three steps: screens, local server, desktop window.
 # Needs: Node.js, the backend venv (backend\.venv), Rust and the Visual Studio C++ build tools.
-# Result: desktop\src-tauri\target\release\bundle\nsis\Train of Thoughts_<version>_x64-setup.exe
+# Result: desktop\src-tauri\target\release\bundle\nsis\Fused_<version>_x64-setup.exe
 # Each step is checked by its exit code. Not $ErrorActionPreference = "Stop": in Windows
 # PowerShell 5.1 that turns any warning a tool prints (to stderr) into a fatal error.
 $root = Split-Path $PSScriptRoot -Parent

@@ -106,7 +106,7 @@ fn open_when_ready(app: &AppHandle, window: &WebviewWindow, log: &Path) {
 fn start(app: &AppHandle, window: WebviewWindow) -> Result<(), Box<dyn std::error::Error>> {
     if server_is_listening() {
         return Err(format!(
-            "Train of Thoughts is already open (look for its icon in the tray), or another \
+            "Fused is already open (look for its icon in the tray), or another \
              program uses port {PORT}.\nQuit it and start the app again."
         )
         .into());
@@ -133,7 +133,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     if let Err(error) = start(app, window.clone()) {
         show_error(
             &window,
-            &format!("Train of Thoughts could not start.\n{error}"),
+            &format!("Fused could not start.\n{error}"),
         );
     }
     Ok(())

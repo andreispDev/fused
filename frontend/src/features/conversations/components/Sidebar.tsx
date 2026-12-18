@@ -36,8 +36,8 @@ export function Sidebar({ footer }: Props) {
       className="sidebar flex w-[17vw] min-w-52 shrink-0 flex-col border-r border-border"
     >
       <div className={toolbarClass}>
-        <AppLogo className="size-5" />
-        <span className="truncate text-sm font-semibold tracking-tight">Train of Thoughts</span>
+        <AppLogo />
+        <span className="truncate text-sm font-semibold tracking-tight">Fused</span>
       </div>
       <div className="p-3">
         <Button variant="secondary" className="w-full justify-center" onClick={sidebar.newChat}>

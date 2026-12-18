@@ -10,7 +10,7 @@ export function PrintableConversation({ conversation }: { conversation: Conversa
       {conversation.files.length > 0 && <p className="meta">{documentNames(conversation)}</p>}
       {conversation.messages.map((message) => (
         <section key={message.id} className={`turn ${message.role}`}>
-          <h2>{message.role === "user" ? "You" : "Train of Thoughts"}</h2>
+          <h2>{message.role === "user" ? "You" : "Fused"}</h2>
           {message.role === "user" ? <p>{message.content}</p> : <Markdown text={message.content} />}
         </section>
       ))}

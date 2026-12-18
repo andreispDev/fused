@@ -31,7 +31,7 @@ const STARTERS = [
 function EmptyChat({ onPick }: { onPick: (question: string) => void }) {
   return (
     <div className="flex flex-1 animate-enter flex-col items-center justify-center gap-4 p-6 text-center">
-      <Sparkles className="float size-10 fill-current text-fg" aria-hidden="true" />
+      <Sparkles className="float size-10 text-fg" strokeWidth={1.5} aria-hidden="true" />
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         What do you want to learn today?
       </h2>

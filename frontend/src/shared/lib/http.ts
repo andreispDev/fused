@@ -1,5 +1,5 @@
 const API_BASE = "/api";
-const NETWORK_ERROR_MESSAGE = "Can't reach the Train of Thoughts server. Is the backend running?";
+const NETWORK_ERROR_MESSAGE = "Can't reach the Fused server. Is the backend running?";
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
 /** An error from the backend, with the code and message from its JSON body. */

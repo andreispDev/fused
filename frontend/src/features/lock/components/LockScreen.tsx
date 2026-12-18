@@ -21,7 +21,7 @@ export function LockScreen() {
       <form onSubmit={submit} className="flex w-full max-w-xs flex-col gap-5">
         <div className="flex flex-col items-center gap-3 text-center">
           <LockKeyhole className="size-7 text-fg-muted" aria-hidden="true" />
-          <h1 className="text-lg font-semibold tracking-tight">Train of Thoughts is locked</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Fused is locked</h1>
           <p className="text-sm text-fg-muted">Enter your PIN to open your chats.</p>
         </div>
         <PinField label="PIN" value={pin} onChange={setPin} autoFocus />

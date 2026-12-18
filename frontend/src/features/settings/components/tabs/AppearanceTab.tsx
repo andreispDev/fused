@@ -56,7 +56,7 @@ export function AppearanceTab({ appearance, save }: Props) {
         onChange={(line_spacing) => save({ line_spacing })}
       />
       <SegmentedControl
-        label="Grammar pane"
+        label="Grammar Checker pane"
         value={appearance.grammar_pane}
         options={[...PANE]}
         onChange={(grammar_pane) => save({ grammar_pane })}

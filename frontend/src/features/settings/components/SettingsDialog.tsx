@@ -57,7 +57,7 @@ export function SettingsDialog() {
               {
                 id: "grammar",
                 icon: SpellCheck,
-                label: "Grammar",
+                label: "Grammar Checker",
                 content: <GrammarTab grammar={settings.grammar} save={saveGroup("grammar")} />,
               },
               {

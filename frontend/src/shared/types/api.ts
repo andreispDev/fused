@@ -263,6 +263,9 @@ export type GrammarCheck = {
   issues: GrammarIssue[];
 };
 
+/** POST /api/grammar/explain: one plain-words reason per fix, asked after the check. */
+export type GrammarReasons = { reasons: string[] };
+
 /** POST /api/grammar/rewrite: better ways to say the message. */
 export type RewriteStyle = "fluent" | "standard" | "professional";
 export type Rewrites = { enabled: boolean; rewrites: { style: RewriteStyle; text: string }[] };

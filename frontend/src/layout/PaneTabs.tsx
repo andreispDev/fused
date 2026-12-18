@@ -33,7 +33,7 @@ export function PaneTabs({ chat, grammar }: Props) {
     <div className="flex h-full flex-col">
       <div role="tablist" aria-label="Windows" className="flex shrink-0 border-b border-border">
         {tab("chat", "Chat")}
-        {tab("grammar", "Grammar")}
+        {tab("grammar", "Grammar Checker")}
       </div>
       {(["chat", "grammar"] as const).map((pane) => (
         <div

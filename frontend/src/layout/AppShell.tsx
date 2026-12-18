@@ -128,9 +128,9 @@ export function AppShell() {
   if (position !== "hidden" && !panesFit)
     windows = <PaneTabs chat={chat} grammar={<GrammarPane />} />;
   else if (position === "bottom")
-    windows = <StackedPanes top={chat} bottom={<GrammarPane />} bottomLabel="Grammar" />;
+    windows = <StackedPanes top={chat} bottom={<GrammarPane />} bottomLabel="Grammar Checker" />;
   else if (position === "right")
-    windows = <SplitPane left={chat} right={<GrammarPane />} rightLabel="Grammar" />;
+    windows = <SplitPane left={chat} right={<GrammarPane />} rightLabel="Grammar Checker" />;
 
   return (
     <div className="flex h-full bg-bg text-fg">

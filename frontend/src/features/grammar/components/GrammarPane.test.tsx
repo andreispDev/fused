@@ -8,6 +8,15 @@ const check = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("../hooks/useGrammarCheck", () => ({ useGrammarCheck: () => check.current }));
 const rewrites = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("../hooks/useRewrites", () => ({ useRewrites: () => rewrites.current }));
+const explaining = vi.hoisted(() => ({ current: false }));
+vi.mock("../hooks/useGrammarReasons", () => ({
+  useGrammarReasons: (result: GrammarCheck) => ({
+    issues: explaining.current
+      ? result.issues.map((issue) => ({ ...issue, reason: "" }))
+      : result.issues,
+    isExplaining: explaining.current,
+  }),
+}));
 const NOT_ASKED = { ask: () => undefined, isAsked: false, isOutdated: false, rewrites: [] };
 
 const TEXT = "she go to school yesterday";
@@ -42,6 +51,15 @@ describe("GrammarPane", () => {
   beforeEach(() => {
     useChatDraft.setState({ draft: TEXT });
     rewrites.current = NOT_ASKED;
+    explaining.current = false;
+  });
+
+  it("shows the fixes before their reasons arrive", () => {
+    explaining.current = true;
+    showIssues();
+
+    expect(screen.getAllByText("Explaining why…")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Apply" })[0]).toBeEnabled();
   });
 
   it("lists each fix with its reason; Apply changes the message box", () => {

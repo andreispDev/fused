@@ -149,11 +149,14 @@ scans (Phase 12) need the same turn-taking. Progress streams over SSE with the `
 - [x] Tests: paths outside the folder refused, undo restores the file byte for byte
 
 ### Phase 13: Problem and security scan
-- [ ] Optional download of the scanners (Semgrep, Bandit, gitleaks, OSV-Scanner)
-- [ ] "Update security data" on demand; scans run offline after that
-- [ ] One report: problems by severity, file and line; the model explains each in plain words
-- [ ] "Fix this" creates a change set (Phase 12) for the user to approve
-- [ ] Tests: a fixture folder with known problems is found; no false fix is applied unapproved
+- [x] Optional download of the scanners (Semgrep, Bandit, gitleaks, OSV-Scanner)
+      (Bandit ships with the app; "Get scanners" downloads pinned gitleaks and OSV-Scanner
+      releases and keeps them only if their SHA-256 matches; Semgrep is used if installed)
+- [x] "Update security data" on demand; scans run offline after that
+- [x] One report: problems by severity, file and line; the model explains each in plain words
+      (all at once after the scan, by a local model; secrets' lines are never shown to it)
+- [x] "Fix this" creates a change set (Phase 12) for the user to approve
+- [x] Tests: a fixture folder with known problems is found; no false fix is applied unapproved
 
 ---
 

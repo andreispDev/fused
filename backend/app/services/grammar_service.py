@@ -28,10 +28,10 @@ def _changes_a_kept_word(issue: GrammarIssue, kept: set[str]) -> bool:
 
 
 def _apply_preferences(issues: list[GrammarIssue], grammar: GrammarSettings) -> list[GrammarIssue]:
-    """Drop fixes to personal-dictionary words; drop the "why" when it is turned off."""
+    """Drop fixes to personal-dictionary words. No "why" yet: /grammar/explain adds it after."""
     kept = {word.lower() for word in grammar.dictionary}
     issues = [issue for issue in issues if not _changes_a_kept_word(issue, kept)]
-    return issues if grammar.explain else [replace(issue, reason="") for issue in issues]
+    return [replace(issue, reason="") for issue in issues]
 
 
 class GrammarService:

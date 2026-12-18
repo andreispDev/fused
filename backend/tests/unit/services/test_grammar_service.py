@@ -135,12 +135,12 @@ async def test_personal_dictionary_words_are_kept_and_named_in_the_prompt(
     assert "mlbb" in messages[0].content
 
 
-async def test_reasons_can_be_turned_off_and_a_grammar_model_chosen(
+async def test_the_fast_check_has_no_reasons_and_uses_the_grammar_model(
     sessions: SessionFactory,
 ) -> None:
     checker = FakeGrammarChecker(FIXED)
     service, settings = make(sessions, checker)
-    settings.update({"grammar": {"explain": False}, "model": {"grammar_model": "small:1b"}})
+    settings.update({"model": {"grammar_model": "small:1b"}})
 
     result = await service.check(TEXT)
 

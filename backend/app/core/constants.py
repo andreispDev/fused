@@ -208,6 +208,7 @@ GRAMMAR_MIN_CONFIDENCE = 0.4
 GRAMMAR_LANGUAGES = ("en", "tl", "es", "fr", "de", "pt", "it", "id", "ja", "zh", "ko")
 GRAMMAR_TEMPERATURE = 0.0
 GRAMMAR_CACHE_SIZE = 200
+MAX_GRAMMAR_EXPLAIN_CHANGES = 30  # more fixes than this is a rewrite, not a list to explain
 # Token budget (services/token_budget.py). Measured on qwen3: about 4.2 characters per token
 # for English; 3.5 leaves room for Filipino, code and emoji, which use more tokens.
 PROMPT_CHARS_PER_TOKEN = 3.5  # stricter than CHARS_PER_TOKEN: overflowing costs more than a cut

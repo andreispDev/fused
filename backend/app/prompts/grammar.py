@@ -9,20 +9,11 @@ Every sentence starts with a capital letter and ends with a period, question mar
 exclamation mark. Keep the tense the writer meant (use words like "yesterday" as clues);
 otherwise fix the verb in the same tense ("I has" -> "I have").
 
-Return ONLY JSON in this exact shape:
-{{"corrected": "<the full corrected text>",
- "issues": [{{"original": "<the exact wrong words, copied from the text>",
-             "suggestion": "<the corrected words>",
-             "reason": "{reason}"}}]}}
-Make each issue small: only the few words that change. "original" must appear in the text exactly.
-If the text is already correct, return the same text and an empty issues list.
+Return ONLY JSON in this exact shape: {{"corrected": "<the full corrected text>"}}
+If the text is already correct, return the same text.
 
 Example. TEXT: he dont like apple
-{{"corrected": "He doesn't like apples.",
- "issues": [{{"original": "he dont", "suggestion": "He doesn't",
-             "reason": "Start with a capital letter, and use doesn't with he."}},
-            {{"original": "apple", "suggestion": "apples.",
-             "reason": "Use the plural for things in general, and end with a period."}}]}}"""
+{{"corrected": "He doesn't like apples."}}"""
 
 SCOPE_TEXT: dict[GrammarStrictness, str] = {
     GrammarStrictness.BASIC: "Fix only grammar, spelling, capitalization and punctuation mistakes.",
@@ -45,11 +36,20 @@ TONE_TEXT: dict[GrammarTone, str] = {
     GrammarTone.FRIENDLY: "Also make the wording warm and friendly.",
 }
 
-# The "why" of each fix: a plain sentence, or nothing (Settings: explain each correction).
-REASON_TEXT: dict[bool, str] = {
-    True: "<one short sentence in plain words, e.g. 'Use went for the past.'>",
-    False: "",
-}
+# Asked after the check, so the fixes show first (Settings: explain each correction).
+GRAMMAR_EXPLAIN_SYSTEM = """You explain English corrections to a learner.
+For each numbered change, write ONE short sentence in plain words that says why it was changed.
+Return ONLY JSON: {"reasons": ["<why change 1>", "<why change 2>", ...]}, one per change, in order.
+
+Example. CHANGES:
+1. "he dont" -> "He doesn't"
+{"reasons": ["Start with a capital letter, and use doesn't with he."]}"""
+
+GRAMMAR_EXPLAIN_USER = """CORRECTED TEXT:
+{corrected}
+
+CHANGES:
+{changes}"""
 
 KEEP_WORDS = "\nNever change these words (names and slang the user chose): {words}."
 

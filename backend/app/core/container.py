@@ -104,6 +104,7 @@ from app.services.finding_fixer import FindingFixer
 from app.services.folder_service import FolderService
 from app.services.follow_up_service import FollowUpService
 from app.services.general_answerer import GeneralAnswerer
+from app.services.grammar_explainer import GrammarExplainer
 from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
@@ -170,6 +171,7 @@ class Container:
     files: FileService
     ingestion: IngestionService
     grammar: GrammarService
+    grammar_explainer: GrammarExplainer
     rewrites: RewriteService
     follow_ups: FollowUpService
     explain: ExplainService
@@ -314,6 +316,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         grammar=GrammarService(
             providers.detector, providers.grammar, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
+        grammar_explainer=GrammarExplainer(llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)),
         rewrites=RewriteService(
             providers.detector, llm, settings, prompts, LruCache(GRAMMAR_CACHE_SIZE)
         ),
@@ -493,6 +496,11 @@ def get_ingestion_service(container: ContainerDep) -> IngestionService:
 def get_grammar_service(container: ContainerDep) -> GrammarService:
     """FastAPI dependency for GrammarService."""
     return container.grammar
+
+
+def get_grammar_explainer(container: ContainerDep) -> GrammarExplainer:
+    """FastAPI dependency for GrammarExplainer."""
+    return container.grammar_explainer
 
 
 def get_rewrite_service(container: ContainerDep) -> RewriteService:

@@ -62,10 +62,11 @@ from app.prompts.explain import EXPLAIN_SYSTEM, EXPLAIN_USER
 from app.prompts.follow_ups import FOLLOW_UPS_SCOPE, FOLLOW_UPS_SYSTEM, FOLLOW_UPS_USER
 from app.prompts.general import DATE_NOTE, FRESHNESS_NOTE, GENERAL_INTRO
 from app.prompts.grammar import (
+    GRAMMAR_EXPLAIN_SYSTEM,
+    GRAMMAR_EXPLAIN_USER,
     GRAMMAR_SYSTEM,
     GRAMMAR_USER,
     KEEP_WORDS,
-    REASON_TEXT,
     SCOPE_TEXT,
     TONE_TEXT,
     VARIANT_TEXT,
@@ -281,12 +282,24 @@ class PromptBuilder:
             scope=SCOPE_TEXT[grammar.strictness],
             tone=TONE_TEXT[grammar.tone],
             variant=VARIANT_TEXT[grammar.english_variant],
-            reason=REASON_TEXT[grammar.explain],
             keep_words=KEEP_WORDS.format(words=words) if words else "",
         )
         return [
             ChatTurn(MessageRole.SYSTEM, system),
             ChatTurn(MessageRole.USER, GRAMMAR_USER.format(text=text)),
+        ]
+
+    @staticmethod
+    def grammar_explain(corrected: str, changes: list[tuple[str, str]]) -> list[ChatTurn]:
+        """Messages that ask why each change (original, suggestion) was made, as JSON."""
+        numbered = "\n".join(
+            f'{n}. "{original}" -> "{suggestion}"'
+            for n, (original, suggestion) in enumerate(changes, start=1)
+        )
+        user = GRAMMAR_EXPLAIN_USER.format(corrected=corrected, changes=numbered)
+        return [
+            ChatTurn(MessageRole.SYSTEM, GRAMMAR_EXPLAIN_SYSTEM),
+            ChatTurn(MessageRole.USER, user),
         ]
 
     def rewrite(self, text: str, grammar: GrammarSettings) -> list[ChatTurn]:

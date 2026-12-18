@@ -45,3 +45,21 @@ def test_rewrite_route_returns_the_shape(make_client: ClientFactory) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"enabled": True, "rewrites": []}  # the fake LLM's reply isn't JSON
+
+
+def test_explain_route_returns_one_reason_per_change(make_client: ClientFactory) -> None:
+    client = make_client()
+
+    response = client.post(
+        "/api/grammar/explain",
+        json={"corrected": "I went.", "changes": [{"original": "i go", "suggestion": "I went"}]},
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()["reasons"]) == 1
+
+
+def test_explain_needs_at_least_one_change(make_client: ClientFactory) -> None:
+    response = make_client().post("/api/grammar/explain", json={"corrected": "Hi.", "changes": []})
+
+    assert response.status_code == 422

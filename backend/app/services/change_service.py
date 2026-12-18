@@ -9,7 +9,6 @@ from app.core.constants import (
     CHANGE_MAX_TOKENS,
     CHANGE_NUM_CTX,
     CHANGE_TEMPERATURE,
-    DEFAULT_CHAT_MODEL,
     MAX_CHANGE_CHARS,
 )
 from app.core.errors import (
@@ -30,8 +29,8 @@ from app.domain.workspace import (
     FolderAccess,
 )
 from app.prompts.changes import change_messages
-from app.schemas.settings import is_cloud_model
 from app.schemas.workspace import ChangeSetOut, FileChangeOut
+from app.services.local_model import local_options
 from app.services.settings_service import SettingsService
 from app.services.text_edits import (
     apply_edits,
@@ -226,16 +225,10 @@ class ChangeService:
 
     def _options(self) -> GenerationOptions:
         """Always a local model: folder files never leave this computer for this."""
-        model = self._settings.get().model
-        options = model.generation_options(CHANGE_TEMPERATURE)
-        local = DEFAULT_CHAT_MODEL if is_cloud_model(options.model) else options.model
-        return replace(
-            options,
-            model=local,
-            num_ctx=max(options.num_ctx, CHANGE_NUM_CTX),
-            json_mode=True,
-            max_tokens=CHANGE_MAX_TOKENS,
+        options = local_options(
+            self._settings, CHANGE_TEMPERATURE, CHANGE_MAX_TOKENS, CHANGE_NUM_CTX
         )
+        return replace(options, json_mode=True)
 
     @staticmethod
     def _out(change_set: ChangeSet) -> ChangeSetOut:

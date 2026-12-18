@@ -1,6 +1,5 @@
 """Index an uploaded file: parse → chunk → embed → store, updating its status as it goes."""
 
-import asyncio
 import logging
 from dataclasses import replace
 
@@ -10,6 +9,7 @@ from app.domain.enums import FileStatus
 from app.domain.interfaces import Embedder, FileRepository, VectorStore
 from app.domain.models import Chunk, FileRecord
 from app.services.file_reader import UploadedFileReader
+from app.services.job_queue import JobQueue
 from app.services.settings_service import SettingsService
 from app.services.text_chunker import chunk_pages
 
@@ -23,24 +23,25 @@ class IngestionService:
     the computer's memory and slow down chat. A file waiting its turn stays `uploaded`.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913  (repositories, reader, model, index, settings, turns)
         self,
         files: FileRepository,
         reader: UploadedFileReader,
         embedder: Embedder,
         store: VectorStore,
         settings: SettingsService,
+        queue: JobQueue | None = None,
     ) -> None:
         self._files = files
         self._reader = reader
         self._embedder = embedder
         self._store = store
         self._settings = settings
-        self._turn = asyncio.Lock()  # first come, first served
+        self._queue = queue or JobQueue()  # shared with scans
 
     async def ingest(self, file_id: str) -> None:
         """Index one uploaded file, after the ones before it. Skips removed or indexed files."""
-        async with self._turn:
+        async with self._queue.turn():
             await self._ingest(file_id)
 
     async def _ingest(self, file_id: str) -> None:

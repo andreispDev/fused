@@ -6,6 +6,7 @@ import logging
 from app.core.constants import INTERNAL_ERROR_MESSAGE
 from app.services.file_maintenance import FileMaintenance
 from app.services.ingestion_service import IngestionService
+from app.services.scan_service import ScanService
 
 logger = logging.getLogger(__name__)
 
@@ -27,3 +28,12 @@ async def delete_expired_files_forever(maintenance: FileMaintenance, every_secon
         except Exception:  # boundary: a failed cleanup must not stop the next one
             logger.exception("Auto-delete of old files failed")
         await asyncio.sleep(every_seconds)
+
+
+async def scan_safely(scans: ScanService, scan_id: str) -> None:
+    """Run a scan; an unexpected crash must not leave it "running" forever."""
+    try:
+        await scans.run(scan_id)
+    except Exception:  # boundary: there is no caller left to report to
+        logger.exception("Scan %s crashed", scan_id)
+        scans.mark_failed(scan_id, INTERNAL_ERROR_MESSAGE)

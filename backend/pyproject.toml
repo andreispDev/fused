@@ -34,9 +34,9 @@ python_version = "3.11"
 packages = ["app"]
 plugins = ["pydantic.mypy"]
 
-# openpyxl ships no type information (types-openpyxl would be one more download).
+# openpyxl and bandit ship no type information (stub packages would be more downloads).
 [[tool.mypy.overrides]]
-module = ["openpyxl", "openpyxl.*"]
+module = ["openpyxl", "openpyxl.*", "bandit", "bandit.*"]
 ignore_missing_imports = true
 
 # ---------- Tests ----------

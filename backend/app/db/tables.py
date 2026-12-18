@@ -219,3 +219,36 @@ class FileChangeRow(SQLModel, table=True):
     after_text: str  # through the cipher
     status: str
     after_sha256: str = ""
+
+
+class ScanRow(SQLModel, table=True):
+    """One scan of a project's folder (the latest per project is kept)."""
+
+    __tablename__ = "scan"
+
+    id: str = Field(primary_key=True)
+    project_id: str = Field(index=True)
+    started_at: datetime
+    status: str
+    scanners: str  # JSON list
+    notes: str  # JSON list, through the cipher
+
+
+class FindingRow(SQLModel, table=True):
+    """One problem a scan found."""
+
+    __tablename__ = "finding"
+
+    id: str = Field(primary_key=True)
+    scan_id: str = Field(index=True)
+    position: int  # the report's order: worst first
+    scanner: str
+    rule: str
+    severity: str
+    path: str
+    line: int | None = Field(default=None)
+    title: str  # through the cipher
+    detail: str  # through the cipher
+    fix_hint: str  # through the cipher
+    shows_code: bool = True
+    explanation: str = ""  # through the cipher

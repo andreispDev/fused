@@ -441,3 +441,37 @@ class NoChangesProposed(AppError):
             "The model found nothing to change, or its edits didn't match the files. "
             "Say exactly what should change, or pick the file it is in."
         )
+
+
+class ScanNotFound(AppError):
+    """No scan or problem has this id."""
+
+    status_code = 404
+    code = "scan_not_found"
+
+    def __init__(self, scan_id: str) -> None:
+        super().__init__(f"Scan '{scan_id}' was not found.")
+
+
+class ScannerFailed(AppError):
+    """A scanning tool could not run or gave output the app can't read."""
+
+    status_code = 502
+    code = "scanner_failed"
+
+
+class DownloadFailed(AppError):
+    """A scanner or its security data could not be downloaded (or failed its checksum)."""
+
+    status_code = 502
+    code = "download_failed"
+
+
+class NoScannerReady(AppError):
+    """No scanner can run yet."""
+
+    status_code = 409
+    code = "no_scanner_ready"
+
+    def __init__(self) -> None:
+        super().__init__('No scanner is ready. Press "Get scanners" or "Update security data".')

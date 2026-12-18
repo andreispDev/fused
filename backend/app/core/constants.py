@@ -357,3 +357,24 @@ CHANGE_NUM_CTX = 8192  # the files and the edits must fit together
 CHANGE_MAX_TOKENS = 2048
 CHANGE_TEMPERATURE = 0.1
 CHANGE_DIFF_CONTEXT = 2  # unchanged lines shown around each change
+
+# Problem and security scans (Phase 13). Downloads happen only when the user asks.
+TOOLS_DIRNAME = "tools"
+SCAN_TOOL_TIMEOUT_SECONDS = 600
+TOOL_DOWNLOAD_TIMEOUT_SECONDS = 300
+MAX_TOOL_DOWNLOAD_BYTES = 120_000_000
+MAX_FINDINGS = 200  # the report keeps the worst ones
+SCAN_EXPLAIN_TEMPERATURE = 0.2
+SCAN_EXPLAIN_MAX_TOKENS = 220
+SCAN_CODE_CONTEXT_LINES = 3  # lines around a problem shown to the model
+# Fixed versions from the official GitHub releases; a file is used only if its SHA-256 matches.
+GITLEAKS_DOWNLOAD = (
+    "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip",
+    "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e",
+)
+OSV_SCANNER_DOWNLOAD = (
+    "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe",
+    "ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47",
+)
+SEMGREP_RULES_URL = "https://semgrep.dev/c/p/default"  # rules only; Semgrep's usage data stays off
+MAX_SEMGREP_RULES_BYTES = 20_000_000

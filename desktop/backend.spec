@@ -13,13 +13,21 @@ chroma_datas, chroma_binaries, chroma_imports = collect_all("chromadb")
 # python-pptx ships XML templates; the Anthropic SDK imports its sign-in helpers lazily.
 pptx_datas, _, pptx_imports = collect_all("pptx")
 anthropic_imports = collect_submodules("anthropic")
+# Bandit finds its checks through package metadata (entry points) at run time.
+bandit_datas, _, bandit_imports = collect_all("bandit")
 
 analysis = Analysis(
     [str(BACKEND / "app" / "desktop.py")],
     pathex=[str(BACKEND)],
     binaries=chroma_binaries,
-    datas=[(str(ROOT / "frontend" / "dist"), "dist"), *chroma_datas, *pptx_datas],
-    hiddenimports=[*chroma_imports, *pptx_imports, *anthropic_imports, *collect_submodules("app")],
+    datas=[(str(ROOT / "frontend" / "dist"), "dist"), *chroma_datas, *pptx_datas, *bandit_datas],
+    hiddenimports=[
+        *chroma_imports,
+        *pptx_imports,
+        *anthropic_imports,
+        *bandit_imports,
+        *collect_submodules("app"),
+    ],
     # Chroma's own embedding models are never used (Ollama embeds), and tests stay out.
     excludes=["onnxruntime", "tokenizers", "torch", "tensorflow", "pytest", "respx", "tkinter"],
 )

@@ -38,6 +38,7 @@ from app.api.routes import (
     project_memory,
     reminders,
     roles,
+    scans,
     search,
     settings,
     tasks,
@@ -62,6 +63,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Build the container (creates the database) at startup; close resources at shutdown."""
     container = get_container()
     container.ingestion.fail_interrupted()
+    container.scans.fail_interrupted()
     cleanup = asyncio.create_task(
         delete_expired_files_forever(container.maintenance, AUTO_DELETE_CHECK_SECONDS)
     )
@@ -124,7 +126,7 @@ def create_app() -> FastAPI:
             settings,
         ),
         *(models, cloud, files, grammar, dashboard, letters, templates, export),
-        *(workspace, changes),
+        *(workspace, changes, scans),
     )
     for module in locked:
         app.include_router(

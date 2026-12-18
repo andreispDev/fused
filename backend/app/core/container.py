@@ -15,6 +15,7 @@ from app.core.constants import (
     GRAMMAR_CACHE_SIZE,
     GRAMMAR_LANGUAGES,
     TEMPLATES_DIRNAME,
+    TOOLS_DIRNAME,
     UPLOADS_DIRNAME,
 )
 from app.db.engine import SessionFactory, create_db_engine, make_session_factory, sqlite_url
@@ -52,6 +53,15 @@ from app.providers.ollama.llm import OllamaLLM
 from app.providers.ollama.models import OllamaModelCatalog
 from app.providers.ollama.runtime import OllamaRuntime
 from app.providers.routing_llm import RoutingLLM
+from app.providers.scanners.bandit_scanner import BanditScanner
+from app.providers.scanners.gitleaks_scanner import GitleaksScanner
+from app.providers.scanners.osv_scanner import OsvScanner
+from app.providers.scanners.semgrep_scanner import SemgrepScanner
+from app.providers.scanners.tool_installer import (
+    GITLEAKS_EXE,
+    OSV_SCANNER_EXE,
+    GitHubToolInstaller,
+)
 from app.providers.system.psutil_monitor import PsutilSystemMonitor
 from app.providers.vectorstore.chroma_fact_index import ChromaFactIndex
 from app.providers.vectorstore.chroma_store import ChromaVectorStore
@@ -67,6 +77,7 @@ from app.repositories.lock_repo import SqlLockStore
 from app.repositories.message_repo import SqlMessageRepository
 from app.repositories.note_repo import SqlNoteRepository
 from app.repositories.role_repo import SqlRoleRepository
+from app.repositories.scan_repo import SqlScanRepository
 from app.repositories.secret_repo import SqlSecretRepository
 from app.repositories.settings_repo import SqlSettingsRepository
 from app.repositories.stats_repo import SqlAppStatsReader
@@ -88,12 +99,15 @@ from app.services.export_service import ExportService
 from app.services.file_maintenance import FileMaintenance
 from app.services.file_reader import UploadedFileReader
 from app.services.file_service import FileService, UploadStorage
+from app.services.finding_explainer import FindingExplainer
+from app.services.finding_fixer import FindingFixer
 from app.services.folder_service import FolderService
 from app.services.follow_up_service import FollowUpService
 from app.services.general_answerer import GeneralAnswerer
 from app.services.grammar_service import GrammarService
 from app.services.health_service import HealthService
 from app.services.ingestion_service import IngestionService
+from app.services.job_queue import JobQueue
 from app.services.letter_service import LetterService
 from app.services.lock_service import LockService
 from app.services.lru_cache import LruCache
@@ -105,6 +119,8 @@ from app.services.project_memory import ProjectMemory
 from app.services.reminder_service import ReminderService
 from app.services.rewrite_service import RewriteService
 from app.services.role_service import RoleService
+from app.services.scan_service import ScanService
+from app.services.scanner_setup import ScannerSetup
 from app.services.search_service import SearchService
 from app.services.settings_service import SettingsService
 from app.services.summary_service import SummaryService
@@ -140,6 +156,9 @@ class Container:
     template_suggester: TemplateSuggester
     workspace: WorkspaceService
     changes: ChangeService
+    scans: ScanService
+    scanner_setup: ScannerSetup
+    finding_fixer: FindingFixer
     export: ExportService
     project_memory: ProjectMemory
     chat: ChatService
@@ -209,7 +228,10 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     llm = RoutingLLM(providers.llm, cloud, lambda: settings.get().model.cloud_models)
     pictures = PictureReader(llm, prompts, settings)
     reader = UploadedFileReader(_parser_registry(), uploads_dir, PageImager(), pictures)
-    ingestion = IngestionService(file_repo, reader, providers.embedder, providers.store, settings)
+    queue = JobQueue()  # reading files and scans take turns
+    ingestion = IngestionService(
+        file_repo, reader, providers.embedder, providers.store, settings, queue
+    )
     role_repo = SqlRoleRepository(sessions, vault)
     fact_repo = SqlFactRepository(sessions, vault)
     project_memory = ProjectMemory(fact_repo, providers.facts, providers.embedder)
@@ -222,11 +244,19 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     change_repo = SqlChangeSetRepository(sessions, vault)
     backups = BackupStore(cfg.data_dir / BACKUPS_DIRNAME)
     changes = ChangeService(change_repo, workspace, access, llm, settings, backups)
+    scan_repo = SqlScanRepository(sessions, vault)
+    tools = cfg.data_dir / TOOLS_DIRNAME
+    installer = GitHubToolInstaller(tools)
+    semgrep = SemgrepScanner(tools / "semgrep-rules.yml")
+    osv = OsvScanner(installer.path_of(OSV_SCANNER_EXE), tools / "osv-db")
+    scanners = (BanditScanner(), semgrep, GitleaksScanner(installer.path_of(GITLEAKS_EXE)), osv)
+    explainer = FindingExplainer(llm, settings, access)
+    scans = ScanService(scanners, scan_repo, workspace, access, explainer, queue)
     folders = FolderService(
         folder_repo,
         conversations,
         roles,
-        (project_memory, files, notes, tasks, workspace, changes),
+        (project_memory, files, notes, tasks, workspace, changes, scans),
     )
     history = ChatHistory(conversations, messages)
     chat = ChatService(
@@ -250,7 +280,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     templates = TemplateService(template_repo, DocxTemplateEngine(), template_storage)
     sealed = (conversations, messages, secrets, role_repo, folder_repo, fact_repo, note_repo)
     chat_data = ChatData(
-        (*sealed, task_repo, letter_repo, template_repo, change_repo),
+        (*sealed, task_repo, letter_repo, template_repo, change_repo, scan_repo),
         conversation_service,
         folders,
         (letters, templates),
@@ -268,6 +298,9 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
         template_suggester=TemplateSuggester(llm, templates, settings),
         workspace=workspace,
         changes=changes,
+        scans=scans,
+        scanner_setup=ScannerSetup(scanners, (semgrep, osv), installer, workspace, queue),
+        finding_fixer=FindingFixer(scan_repo, changes),
         export=ExportService(OfficeWriter()),
         project_memory=project_memory,
         chat=chat,
@@ -435,6 +468,21 @@ def get_workspace_service(container: ContainerDep) -> WorkspaceService:
 def get_change_service(container: ContainerDep) -> ChangeService:
     """FastAPI dependency for ChangeService."""
     return container.changes
+
+
+def get_scan_service(container: ContainerDep) -> ScanService:
+    """FastAPI dependency for ScanService."""
+    return container.scans
+
+
+def get_scanner_setup(container: ContainerDep) -> ScannerSetup:
+    """FastAPI dependency for ScannerSetup."""
+    return container.scanner_setup
+
+
+def get_finding_fixer(container: ContainerDep) -> FindingFixer:
+    """FastAPI dependency for FindingFixer."""
+    return container.finding_fixer
 
 
 def get_ingestion_service(container: ContainerDep) -> IngestionService:

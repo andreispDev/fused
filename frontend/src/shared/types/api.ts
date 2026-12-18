@@ -465,3 +465,34 @@ export type ChangeSet = {
   created_at: string;
   changes: FileChange[];
 };
+
+/** Problem and security scans of a linked folder (mirrors backend schemas/scans.py). */
+export type Severity = "high" | "medium" | "low";
+export type ScanStatus = "running" | "explaining" | "done" | "failed";
+
+export type ScannerInfo = { name: string; purpose: string; ready: boolean; missing: string | null };
+export type Scanners = { scanners: ScannerInfo[]; can_download: boolean };
+
+export type Finding = {
+  id: string;
+  scanner: string;
+  rule: string;
+  severity: Severity;
+  path: string;
+  line: number | null;
+  title: string;
+  detail: string;
+  fix_hint: string;
+  explanation: string;
+  can_fix: boolean;
+};
+
+export type Scan = {
+  id: string;
+  started_at: string;
+  status: ScanStatus;
+  scanners: string[];
+  notes: string[];
+  counts: Record<Severity, number>;
+  findings: Finding[];
+};

@@ -8,6 +8,8 @@ export const workspaceKeys = {
   status: (id: string) => ["workspace", id, "status"] as const,
   files: (id: string) => ["workspace", id, "files"] as const,
   changes: (id: string) => ["workspace", id, "changes"] as const,
+  scan: (id: string) => ["workspace", id, "scan"] as const,
+  scanners: ["scanners"] as const,
 };
 
 /** Files still waiting or being read. */

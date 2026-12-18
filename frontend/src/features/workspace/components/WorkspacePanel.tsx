@@ -1,21 +1,26 @@
-import { RefreshCw, Unlink } from "lucide-react";
+import { GitCompare, RefreshCw, ScanSearch, Unlink } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "../../../shared/components/ConfirmDialog";
 import { IconButton } from "../../../shared/components/IconButton";
-import type { LinkedFolder } from "../../../shared/types/api";
+import { Tabs } from "../../../shared/components/Tabs";
+import type { ChangeSet, LinkedFolder } from "../../../shared/types/api";
 import { useChanges } from "../hooks/useChanges";
 import { readingCount, useLinkedFolder } from "../hooks/useLinkedFolder";
 import { ChangeRequest } from "./ChangeRequest";
 import { ChangeSetCard } from "./ChangeSetCard";
 import { FolderFiles } from "./FolderFiles";
 import { LinkFolderForm } from "./LinkFolderForm";
+import { ScanPanel } from "./ScanPanel";
 
-/** A project's folder on this computer: its files on the left, changes to them on the right. */
+/** A project's folder on this computer: its files on the left; changes and scans on the right. */
 export function WorkspacePanel({ projectId }: { projectId: string }) {
   const linked = useLinkedFolder(projectId);
   const changes = useChanges(projectId);
   const [chosen, setChosen] = useState<string[]>([]);
   const [isUnlinking, setIsUnlinking] = useState(false);
+  const renderChange = (set: ChangeSet) => (
+    <ChangeSetCard key={set.id} set={set} actingOn={changes.actingOn} onAct={changes.act} />
+  );
   if (linked.isLoading) return null;
   if (!linked.folder)
     return (
@@ -47,17 +52,37 @@ export function WorkspacePanel({ projectId }: { projectId: string }) {
         {linked.error && <p className="text-xs text-danger">{linked.error}</p>}
         <FolderFiles files={linked.files} chosen={chosen} onChoose={setChosen} />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <ChangeRequest
-          chosen={chosen}
-          isProposing={changes.isProposing}
-          error={changes.proposeError}
-          onPropose={(request) => changes.propose({ request, files: chosen })}
+      <div className="flex min-w-0 flex-1 flex-col px-4">
+        <Tabs
+          label="Folder work"
+          tabs={[
+            {
+              id: "changes",
+              label: "Changes",
+              icon: GitCompare,
+              content: (
+                <>
+                  <ChangeRequest
+                    chosen={chosen}
+                    isProposing={changes.isProposing}
+                    error={changes.proposeError}
+                    onPropose={(request) => changes.propose({ request, files: chosen })}
+                  />
+                  {changes.actError && <p className="text-sm text-danger">{changes.actError}</p>}
+                  {changes.sets.map((set) => renderChange(set))}
+                </>
+              ),
+            },
+            {
+              id: "problems",
+              label: "Problems",
+              icon: ScanSearch,
+              content: (
+                <ScanPanel projectId={projectId} sets={changes.sets} renderChange={renderChange} />
+              ),
+            },
+          ]}
         />
-        {changes.actError && <p className="text-sm text-danger">{changes.actError}</p>}
-        {changes.sets.map((set) => (
-          <ChangeSetCard key={set.id} set={set} actingOn={changes.actingOn} onAct={changes.act} />
-        ))}
       </div>
       <ConfirmDialog
         title="Unlink this folder?"

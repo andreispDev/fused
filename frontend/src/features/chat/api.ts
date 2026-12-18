@@ -32,6 +32,8 @@ export async function* streamChat(
     level: ask.choice.level ?? null,
     theme: ask.choice.theme ?? null,
     answer_format: ask.choice.format ?? null,
+    language: ask.choice.language ?? null,
+    length: ask.choice.length ?? null,
     simpler: ask.simpler,
     extras: ask.extras,
     file_id: ask.fileId,

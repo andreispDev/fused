@@ -158,7 +158,7 @@ export type LearningSettings = {
   outline: boolean;
   quiz: boolean;
   glossary: boolean;
-  answer_language: "auto" | "english" | "filipino" | "taglish";
+  answer_language: "auto" | "english" | "filipino" | "taglish" | "scenario_filipino";
   follow_ups: boolean;
   explain_simpler: boolean;
   emoji_headers: boolean;
@@ -167,6 +167,8 @@ export type LearningSettings = {
 export type ExplanationLevel = LearningSettings["level"];
 export type ScenarioTheme = LearningSettings["theme"];
 export type AnswerFormat = LearningSettings["answer_format"];
+export type AnswerLanguage = LearningSettings["answer_language"];
+export type AnswerLength = LearningSettings["length"];
 
 /** schemas/settings.py ModelSettings */
 export type ModelSettings = {

@@ -3,6 +3,8 @@ import { useId } from "react";
 import { FORMAT_OPTIONS, LEVEL_OPTIONS, THEME_OPTIONS, useSettings } from "../../settings";
 import { useChatChoice } from "../hooks/useChatChoice";
 import { useChatRole } from "../hooks/useChatRole";
+import type { ChatChoice } from "../chatChoicesStore";
+import { AnswerMenu } from "./AnswerMenu";
 
 const DEFAULT = "";
 
@@ -44,7 +46,7 @@ function Picker({ icon: Icon, label, value, defaultLabel, options, onChange }: P
 const labelOf = (options: { value: string; label: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? value;
 
-/** Role, format, level and theme for this chat only, next to the message box. */
+/** Role, format, level, theme, language and length for this chat only, next to the message box. */
 export function ChatChoicePicker() {
   const learning = useSettings().settings?.learning;
   const { choice, choose } = useChatChoice();
@@ -91,6 +93,12 @@ export function ChatChoicePicker() {
         onChange={(theme) =>
           choose({ ...choice, theme: (theme || undefined) as typeof choice.theme })
         }
+      />
+      <AnswerMenu
+        language={choice.language}
+        length={choice.length}
+        defaults={{ language: learning.answer_language, length: learning.length }}
+        onChange={(change) => choose({ ...choice, ...(change as Partial<ChatChoice>) })}
       />
     </div>
   );

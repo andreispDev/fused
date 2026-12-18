@@ -4,20 +4,13 @@ import { TextField } from "../../../../shared/components/TextField";
 import { Toggle } from "../../../../shared/components/Toggle";
 import type { LearningSettings } from "../../../../shared/types/api";
 import type { GroupSaver } from "../../hooks/useSettings";
-import { FORMAT_OPTIONS, LEVEL_OPTIONS, THEME_OPTIONS } from "../../options";
-
-const LENGTHS = [
-  { value: "short", label: "Short" },
-  { value: "medium", label: "Medium" },
-  { value: "detailed", label: "Detailed" },
-] as const;
-
-const LANGUAGES = [
-  { value: "auto", label: "Same as my question" },
-  { value: "english", label: "English" },
-  { value: "filipino", label: "Filipino" },
-  { value: "taglish", label: "Taglish" },
-];
+import {
+  FORMAT_OPTIONS,
+  LANGUAGE_OPTIONS,
+  LENGTH_OPTIONS,
+  LEVEL_OPTIONS,
+  THEME_OPTIONS,
+} from "../../options";
 
 type Props = { learning: LearningSettings; save: GroupSaver<"learning"> };
 
@@ -58,13 +51,13 @@ export function LearningTab({ learning, save }: Props) {
       <SegmentedControl
         label="Answer length"
         value={learning.length}
-        options={[...LENGTHS]}
+        options={LENGTH_OPTIONS}
         onChange={(length) => save({ length })}
       />
       <Select
         label="Answer language"
         value={learning.answer_language}
-        options={LANGUAGES}
+        options={LANGUAGE_OPTIONS}
         onChange={(value) =>
           save({ answer_language: value as LearningSettings["answer_language"] })
         }

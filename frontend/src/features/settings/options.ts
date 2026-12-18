@@ -1,4 +1,10 @@
-import type { AnswerFormat, ExplanationLevel, ScenarioTheme } from "../../shared/types/api";
+import type {
+  AnswerFormat,
+  AnswerLanguage,
+  AnswerLength,
+  ExplanationLevel,
+  ScenarioTheme,
+} from "../../shared/types/api";
 
 /** Choices shown in Settings and in the chat's level/theme picker (one source of labels). */
 export const LEVEL_OPTIONS: { value: ExplanationLevel; label: string }[] = [
@@ -21,6 +27,20 @@ export const FORMAT_OPTIONS: { value: AnswerFormat; label: string }[] = [
   { value: "auto", label: "Auto format" },
   { value: "lesson", label: "Lesson" },
   { value: "plain", label: "Plain chat" },
+];
+
+export const LANGUAGE_OPTIONS: { value: AnswerLanguage; label: string }[] = [
+  { value: "auto", label: "Same as my question" },
+  { value: "english", label: "English" },
+  { value: "filipino", label: "Tagalog" },
+  { value: "taglish", label: "Taglish" },
+  { value: "scenario_filipino", label: "English, scenario in Tagalog" },
+];
+
+export const LENGTH_OPTIONS: { value: AnswerLength; label: string }[] = [
+  { value: "short", label: "Short" },
+  { value: "medium", label: "Medium" },
+  { value: "detailed", label: "Elaborated" },
 ];
 
 /** Comma-separated text ⇄ the personal dictionary list. */

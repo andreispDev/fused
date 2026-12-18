@@ -1,4 +1,4 @@
-import { FolderPlus, SquarePen, TrainFront } from "lucide-react";
+import { FolderPlus, SquarePen } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../shared/components/Button";
 import { ConfirmDialog } from "../../../shared/components/ConfirmDialog";
@@ -6,6 +6,7 @@ import { IconButton } from "../../../shared/components/IconButton";
 import { InlineNameInput } from "../../../shared/components/InlineNameInput";
 import { toolbarClass } from "../../../shared/lib/ui";
 import type { Conversation } from "../../../shared/types/api";
+import { AppLogo } from "../../../shared/components/AppLogo";
 import { useSidebar } from "../hooks/useSidebar";
 import { MAX_FOLDER_NAME_LENGTH } from "../limits";
 import { ConversationItem } from "./ConversationItem";
@@ -35,7 +36,7 @@ export function Sidebar({ footer }: Props) {
       className="sidebar flex w-[17vw] min-w-52 shrink-0 flex-col border-r border-border"
     >
       <div className={toolbarClass}>
-        <TrainFront className="size-5 shrink-0" aria-hidden="true" />
+        <AppLogo className="size-5" />
         <span className="truncate text-sm font-semibold tracking-tight">Train of Thoughts</span>
       </div>
       <div className="p-3">

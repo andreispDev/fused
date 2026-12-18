@@ -102,9 +102,11 @@ THEME_TEXT: dict[ScenarioTheme, str] = {
 }
 
 LENGTH_TEXT: dict[AnswerLength, str] = {
-    AnswerLength.SHORT: "short (keep each section to a few lines)",
+    AnswerLength.SHORT: "short (each section only 1-2 lines; skip anything not needed)",
     AnswerLength.MEDIUM: "medium (clear, with one example per main point)",
-    AnswerLength.DETAILED: "detailed (more examples and more depth in each section)",
+    AnswerLength.DETAILED: (
+        "elaborated (explain every step fully, with more examples and more depth in each section)"
+    ),
 }
 
 LANGUAGE_TEXT: dict[AnswerLanguage, str] = {
@@ -113,5 +115,9 @@ LANGUAGE_TEXT: dict[AnswerLanguage, str] = {
     AnswerLanguage.FILIPINO: "Always write in Filipino (Tagalog), with simple everyday words.",
     AnswerLanguage.TAGLISH: (
         "Always write in Taglish: a natural mix of Tagalog and English, the way Filipinos talk."
+    ),
+    AnswerLanguage.SCENARIO_FILIPINO: (
+        "Write the answer in English, but write the Real-Life Scenario (or Analogy) section"
+        " in Filipino (Tagalog), with simple everyday words. Keep its heading in English."
     ),
 }

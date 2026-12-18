@@ -5,7 +5,14 @@ from collections.abc import Collection, Mapping
 from pydantic import BaseModel, Field
 
 from app.core.constants import MAX_CHAT_MESSAGE_CHARS, SOURCE_SNIPPET_CHARS
-from app.domain.enums import AnswerFormat, ClarityExtra, ExplanationLevel, ScenarioTheme
+from app.domain.enums import (
+    AnswerFormat,
+    AnswerLanguage,
+    AnswerLength,
+    ClarityExtra,
+    ExplanationLevel,
+    ScenarioTheme,
+)
 from app.domain.models import ScoredChunk
 
 
@@ -18,6 +25,8 @@ class ChatRequest(BaseModel):
     level: ExplanationLevel | None = None
     theme: ScenarioTheme | None = None
     answer_format: AnswerFormat | None = None  # lesson sections, a plain reply, or let AI pick
+    language: AnswerLanguage | None = None  # e.g. Tagalog, or English with a Tagalog scenario
+    length: AnswerLength | None = None  # short, medium or elaborated
     # "Explain simpler": the same question again, one level easier, with a new analogy.
     simpler: bool = False
     # "Make it clearer": the same question again with what the reader ticked (table, scenario...).

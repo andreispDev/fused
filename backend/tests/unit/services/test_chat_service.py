@@ -7,9 +7,11 @@ import pytest
 
 from app.core.constants import FILE_STILL_INDEXING_MESSAGE
 from app.core.errors import ConversationNotFound, FileNotReady, ModelNotPulled
-from app.domain.enums import MessageRole, StreamEventType
-from app.domain.models import StreamEvent
+from app.domain.enums import AnswerLanguage, AnswerLength, MessageRole, RoleBase, StreamEventType
+from app.domain.models import Role, StreamEvent
 from app.schemas.chat import ChatRequest
+from app.schemas.settings import UserSettings
+from app.services.chat_service import with_chat_choices
 from tests.conftest import make_test_container
 from tests.fakes.fake_llm import FakeLLM
 
@@ -171,3 +173,26 @@ async def test_only_questions_about_changing_facts_get_the_outdated_warning() ->
     [latest, timeless] = [call[0][0].content for call in llm.stream_calls]
     assert "may have changed" in latest and "TODAY'S DATE" in latest
     assert "may have changed" not in timeless and "TODAY'S DATE" in timeless
+
+
+def test_the_chats_language_and_length_win_over_settings() -> None:
+    role = Role(id="tutor", name="Tutor", base=RoleBase.TUTOR)
+    request = ChatRequest(
+        conversation_id="c1",
+        message="Hi",
+        language=AnswerLanguage.FILIPINO,
+        length=AnswerLength.SHORT,
+    )
+    learning = with_chat_choices(UserSettings(), request, role).learning
+
+    assert learning.answer_language == AnswerLanguage.FILIPINO
+    assert learning.length == AnswerLength.SHORT
+
+
+def test_without_a_chat_choice_the_settings_apply() -> None:
+    role = Role(id="tutor", name="Tutor", base=RoleBase.TUTOR)
+    request = ChatRequest(conversation_id="c1", message="Hi")
+    learning = with_chat_choices(UserSettings(), request, role).learning
+
+    assert learning.answer_language == AnswerLanguage.AUTO
+    assert learning.length == AnswerLength.MEDIUM

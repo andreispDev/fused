@@ -19,7 +19,7 @@ from app.services.settings_service import SettingsService
 
 
 def with_chat_choices(settings: UserSettings, request: ChatRequest, role: Role) -> UserSettings:
-    """Settings with this chat's level, theme and format; "Explain simpler" is one level easier.
+    """Settings with this chat's choices above the input; "Explain simpler" is one level easier.
 
     The format picked in the chat wins, then the role's (Writer: plain), then the setting.
     """
@@ -30,6 +30,8 @@ def with_chat_choices(settings: UserSettings, request: ChatRequest, role: Role) 
             "level": level.simpler() if request.simpler else level,
             "theme": request.theme or settings.learning.theme,
             "answer_format": answer_format,
+            "answer_language": request.language or settings.learning.answer_language,
+            "length": request.length or settings.learning.length,
         }
     )
     return settings.model_copy(update={"learning": learning})

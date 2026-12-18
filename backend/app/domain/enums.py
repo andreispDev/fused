@@ -128,6 +128,7 @@ class AnswerLanguage(StrEnum):
     ENGLISH = "english"
     FILIPINO = "filipino"
     TAGLISH = "taglish"
+    SCENARIO_FILIPINO = "scenario_filipino"  # English, but the real-life scenario in Tagalog
 
 
 class GrammarTone(StrEnum):

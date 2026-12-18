@@ -6,6 +6,7 @@ from app.core.constants import NOT_IN_DOCUMENT
 from app.domain.enums import (
     AnswerFormat,
     AnswerLanguage,
+    AnswerLength,
     ChatMode,
     ExplanationLevel,
     MessageRole,
@@ -190,3 +191,14 @@ def test_plain_document_prompt_stays_strictly_grounded() -> None:
 
     assert NOT_IN_DOCUMENT in system.content
     assert "Analogy (not from the document)" not in system.content
+
+
+def test_scenario_in_tagalog_keeps_the_rest_in_english() -> None:
+    learning = LearningSettings(
+        answer_language=AnswerLanguage.SCENARIO_FILIPINO, length=AnswerLength.DETAILED
+    )
+    prompt = PromptBuilder().system(ChatMode.GENERAL, learning)
+
+    assert "Write the answer in English" in prompt
+    assert "Scenario (or Analogy) section in Filipino (Tagalog)" in prompt
+    assert "elaborated" in prompt

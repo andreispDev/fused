@@ -54,9 +54,14 @@ STEPS_SECTION = (
 )
 SCENARIO_EMOJI = "🏀"
 SCENARIO_TEXT = """Explain the hardest idea with an analogy from: {theme}.{rule}
-Map each part clearly, e.g. "The server is like the point guard, because...".
+Say which part of the idea matches which part of the analogy, and why.
 Keep the analogy accurate. Say where it stops matching reality."""
 OPTIONAL_SCENARIO_RULE = "\nWrite this section only if an analogy really helps; otherwise skip it."
+# Said inside the section too, in Tagalog: a small model follows a language switch better
+# when the instruction itself is in that language.
+TAGALOG_SCENARIO_RULE = (
+    "\nIsulat ang buong bahaging ito sa Tagalog, gamit ang simple at pang-araw-araw na salita."
+)
 TAKEAWAYS_SECTION = ("✅", "Key Takeaways", "3-5 bullets the reader should remember.")
 GLOSSARY_SECTION = (
     "📖",
@@ -120,4 +125,20 @@ LANGUAGE_TEXT: dict[AnswerLanguage, str] = {
         "Write the answer in English, but write the Real-Life Scenario (or Analogy) section"
         " in Filipino (Tagalog), with simple everyday words. Keep its heading in English."
     ),
+}
+
+
+# Added to the user's question: a small model skips a language rule at the end of a long prompt.
+LANGUAGE_REMINDER: dict[AnswerLanguage, str] = {
+    AnswerLanguage.FILIPINO: "\n\n(Sagutin sa Tagalog.)",
+    AnswerLanguage.TAGLISH: "\n\n(Sagutin sa Taglish.)",
+    AnswerLanguage.SCENARIO_FILIPINO: (
+        "\n\n(Answer in English, but write the Real-Life Scenario section in Tagalog.)"
+    ),
+}
+
+# Next to the question as well, for the same reason (medium needs no reminder).
+LENGTH_REMINDER: dict[AnswerLength, str] = {
+    AnswerLength.SHORT: "\n\n(Keep it short: at most 2 short lines per section.)",
+    AnswerLength.DETAILED: "\n\n(Explain it fully, with more examples and detail.)",
 }

@@ -202,3 +202,23 @@ def test_scenario_in_tagalog_keeps_the_rest_in_english() -> None:
     assert "Write the answer in English" in prompt
     assert "Scenario (or Analogy) section in Filipino (Tagalog)" in prompt
     assert "elaborated" in prompt
+
+
+def test_the_tagalog_rule_is_also_inside_the_scenario_section() -> None:
+    learning = LearningSettings(answer_language=AnswerLanguage.SCENARIO_FILIPINO)
+    prompt = PromptBuilder().system(ChatMode.GENERAL, learning)
+    scenario = prompt.split("Real-Life Scenario", 1)[1].split("Key Takeaways", 1)[0]
+
+    assert "Isulat ang buong bahaging ito sa Tagalog" in scenario
+
+
+def test_language_and_length_reminders_are_added_to_the_question() -> None:
+    learning = LearningSettings(
+        answer_language=AnswerLanguage.SCENARIO_FILIPINO, length=AnswerLength.SHORT
+    )
+    history = [ChatTurn(MessageRole.USER, "What is rain?")]
+    [_, question] = PromptBuilder().general(history, learning, date(2026, 1, 1))
+
+    assert question.content.startswith("What is rain?")
+    assert "Real-Life Scenario section in Tagalog" in question.content
+    assert "Keep it short" in question.content

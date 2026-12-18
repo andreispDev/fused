@@ -13,6 +13,7 @@ from app.core.constants import (
 )
 from app.domain.enums import (
     AnswerFormat,
+    AnswerLanguage,
     ChatMode,
     ClarityExtra,
     MessageRole,
@@ -23,7 +24,9 @@ from app.domain.models import NO_CONTEXT, ChatContext, ChatTurn, Chunk, ScoredCh
 from app.prompts.answer_style import (
     FORMAT_RULE,
     GLOSSARY_SECTION,
+    LANGUAGE_REMINDER,
     LANGUAGE_TEXT,
+    LENGTH_REMINDER,
     LENGTH_TEXT,
     LEVEL_TEXT,
     OPTIONAL_SCENARIO_RULE,
@@ -39,6 +42,7 @@ from app.prompts.answer_style import (
     STEPS_SECTION,
     STYLE_INTRO,
     STYLE_OUTRO,
+    TAGALOG_SCENARIO_RULE,
     TAKEAWAYS_SECTION,
     THEME_TEXT,
 )
@@ -168,6 +172,7 @@ class PromptBuilder:
             prompt += FRESHNESS_NOTE
         # Next to the question: a small model skips requests at the end of a long system prompt.
         note = clarity_note(extras, ChatMode.GENERAL, self._theme_text(learning))
+        note += self._reminders(learning)
         if note and history:
             history = [*history[:-1], replace(history[-1], content=history[-1].content + note)]
         return [ChatTurn(MessageRole.SYSTEM, prompt), *history]
@@ -227,6 +232,7 @@ class PromptBuilder:
             question += EARLIER_QUESTION_HINT.format(previous=earlier_questions[-1])
         user_text = DOCUMENT_USER.format(passages=passages_text, question=question)
         user_text += clarity_note(extras, ChatMode.DOCUMENT, self._theme_text(settings.learning))
+        user_text += self._reminders(settings.learning)
         return [ChatTurn(MessageRole.SYSTEM, prompt), ChatTurn(MessageRole.USER, user_text)]
 
     def summary_notes(self, section: list[Chunk], learning: LearningSettings) -> list[ChatTurn]:
@@ -316,11 +322,19 @@ class PromptBuilder:
         heading, rule = MODE_SCENARIOS[mode]
         if not learning.always_scenario:
             rule += OPTIONAL_SCENARIO_RULE
+        if learning.answer_language == AnswerLanguage.SCENARIO_FILIPINO:
+            rule += TAGALOG_SCENARIO_RULE
         return (
             SCENARIO_EMOJI,
             heading,
             SCENARIO_TEXT.format(theme=self._theme_text(learning), rule=rule),
         )
+
+    @staticmethod
+    def _reminders(learning: LearningSettings) -> str:
+        """Language and length again next to the question, where a small model still sees them."""
+        language = LANGUAGE_REMINDER.get(learning.answer_language, "")
+        return language + LENGTH_REMINDER.get(learning.length, "")
 
     @staticmethod
     def _section(emoji: str, heading: str, text: str, with_emoji: bool) -> str:

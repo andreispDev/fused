@@ -18,6 +18,13 @@ def _detail(test_id: str, text: str) -> str:
     return _QUOTED.sub(": (hidden)", text) if test_id in _PASSWORD_TESTS else text
 
 
+def _title(detail: str) -> str:
+    """Bandit's message up to its advice: "Use of weak MD5 hash for security"."""
+    first = detail.split(" - ")[0].split(". ")[0].removesuffix(".")
+    first = first.removesuffix(": (hidden)")
+    return first[:1].upper() + first[1:]
+
+
 class BanditScanner:
     """Implements Scanner for .py files."""
 
@@ -41,6 +48,7 @@ class BanditScanner:
             path = folder_path(root, issue.fname)
             if path is None:
                 continue
+            detail = _detail(issue.test_id, issue.text)
             findings.append(
                 RawFinding(
                     scanner=self.name,
@@ -48,8 +56,8 @@ class BanditScanner:
                     severity=Severity(issue.severity.lower()),
                     path=path,
                     line=issue.lineno,
-                    title=issue.test.replace("_", " ").capitalize(),
-                    detail=_detail(issue.test_id, issue.text),
+                    title=_title(detail),
+                    detail=detail,
                     shows_code=issue.test_id not in _PASSWORD_TESTS,
                 )
             )

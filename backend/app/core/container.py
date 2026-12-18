@@ -247,7 +247,7 @@ def wire_services(sessions: SessionFactory, providers: Providers, cfg: EnvConfig
     scan_repo = SqlScanRepository(sessions, vault)
     tools = cfg.data_dir / TOOLS_DIRNAME
     installer = GitHubToolInstaller(tools)
-    semgrep = SemgrepScanner(tools / "semgrep-rules.yml")
+    semgrep = SemgrepScanner(tools / "semgrep-rules.json")
     osv = OsvScanner(installer.path_of(OSV_SCANNER_EXE), tools / "osv-db")
     scanners = (BanditScanner(), semgrep, GitleaksScanner(installer.path_of(GITLEAKS_EXE)), osv)
     explainer = FindingExplainer(llm, settings, access)

@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from app.domain.scanning import Severity
 from app.providers.scanners.bandit_scanner import BanditScanner
 from app.providers.scanners.gitleaks_scanner import GitleaksScanner
 from app.providers.scanners.osv_scanner import OsvScanner
+from app.providers.scanners.semgrep_scanner import _checked_rules
 from app.providers.scanners.tool_installer import GitHubToolInstaller
 
 RISKY = """import hashlib, subprocess
@@ -32,6 +34,8 @@ def test_bandit_finds_risky_python_and_hides_passwords(tmp_path: Path) -> None:
     rules = {f.rule: f for f in findings}
     assert rules["B602"].severity == Severity.HIGH and rules["B602"].line == 5
     assert rules["B324"].path == "app.py"
+    assert rules["B324"].title == "Use of weak MD5 hash for security"
+    assert rules["B105"].title == "Possible hardcoded password"
     assert "hunter2" not in rules["B105"].detail
     assert rules["B105"].shows_code is False
 
@@ -91,3 +95,11 @@ def test_a_download_that_fails_its_checksum_is_not_kept(
         asyncio.run(installer.install())
     assert list(tmp_path.iterdir()) == []
     assert hashlib.sha256(b"not the real program").hexdigest() not in str(installer._tools)
+
+
+def test_semgrep_rules_are_kept_as_plain_ascii_json() -> None:
+    pack = _checked_rules(json.dumps({"rules": [{"id": "x", "message": "café"}]}).encode())
+
+    assert json.dumps(pack).isascii()
+    with pytest.raises(DownloadFailed):
+        _checked_rules(b"<html>not rules</html>")

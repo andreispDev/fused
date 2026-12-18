@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -19,6 +20,17 @@ from app.providers.scanners.common import folder_path, run_tool
 
 _SEVERITY = {"ERROR": Severity.HIGH, "WARNING": Severity.MEDIUM}
 _FOUND = 1  # with --error, Semgrep's exit code when it found something
+
+
+def _checked_rules(body: bytes) -> dict[str, object]:
+    """The downloaded pack, if it is what Semgrep's rule packs look like."""
+    try:
+        pack = json.loads(body) if len(body) <= MAX_SEMGREP_RULES_BYTES else None
+    except ValueError:
+        pack = None
+    if not isinstance(pack, dict) or not isinstance(pack.get("rules"), list):
+        raise DownloadFailed("Semgrep's rules came back in a form the app doesn't expect.")
+    return pack
 
 
 class SemgrepScanner:
@@ -40,19 +52,19 @@ class SemgrepScanner:
         return shutil.which("semgrep") is not None
 
     async def update(self, root: Path) -> None:
-        """Download the default rule pack (a YAML file of patterns, never run as code)."""
+        """Download the default rule pack (patterns as JSON, never run as code)."""
         timeout = httpx.Timeout(TOOL_DOWNLOAD_TIMEOUT_SECONDS)
         try:
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-                response = await client.get(SEMGREP_RULES_URL)
+                response = await client.get(
+                    SEMGREP_RULES_URL, headers={"Accept": "application/json"}
+                )
                 response.raise_for_status()
         except httpx.HTTPError as exc:
             raise DownloadFailed(f"Semgrep's rules could not be downloaded: {exc}") from exc
-        body = response.content
-        if len(body) > MAX_SEMGREP_RULES_BYTES or not body.startswith(b"rules:"):
-            raise DownloadFailed("Semgrep's rules came back in a form the app doesn't expect.")
         self._rules.parent.mkdir(parents=True, exist_ok=True)
-        self._rules.write_bytes(body)
+        # Written back as plain ASCII: Semgrep on Windows reads it in the old code page.
+        self._rules.write_text(json.dumps(_checked_rules(response.content)), encoding="ascii")
 
     async def scan(self, root: Path, files: list[str]) -> list[RawFinding]:
         """Problems in the folder's code, offline."""
@@ -65,7 +77,8 @@ class SemgrepScanner:
             program, "scan", "--config", str(self._rules), "--json", "--metrics=off",
             "--disable-version-check", "--quiet", "--error", *excludes, str(root),
         ]  # fmt: skip
-        done = run_tool(args, ok_codes=(0, _FOUND))
+        env = {**os.environ, "PYTHONUTF8": "1"}  # Semgrep is Python: read files as UTF-8
+        done = run_tool(args, ok_codes=(0, _FOUND), env=env)
         try:
             results = json.loads(done.stdout)["results"]
         except (ValueError, KeyError) as exc:

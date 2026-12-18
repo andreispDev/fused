@@ -32,4 +32,7 @@ FIX_REQUEST = "Fix this problem {where}: {title}. {detail} {fix_hint}"
 
 def fix_request(fields: dict[str, str]) -> str:
     """The change request a "Fix this" sends to the change set flow."""
-    return " ".join(FIX_REQUEST.format(**fields).split())
+    title = fields["title"].removesuffix(".")
+    detail = "" if fields["detail"].startswith(title) else fields["detail"]
+    text = FIX_REQUEST.format(**{**fields, "title": title, "detail": detail})
+    return " ".join(text.split())

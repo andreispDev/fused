@@ -1,11 +1,11 @@
-# CLAUDE.md — Train of Thoughts
+# CLAUDE.md — Fused
 
-Train of Thoughts is a local, offline ChatGPT-style app powered **by Ollama**, with opt-in Claude
+Fused (formerly Train of Thoughts) is a local, offline ChatGPT-style app powered **by Ollama**, with opt-in Claude
 models (Anthropic) for chat only.
 
 - **Window 1 – AI Chat:** general Q&A. When a file is imported, it switches to
   **Document mode** and answers ONLY from that file (Q&A, summaries, extraction).
-- **Window 2 – Grammar Corrector:** live grammar correction of what the user types,
+- **Window 2 – Grammar Checker:** live grammar correction of what the user types,
   shown **only when the input language is English**.
 
 Read these before writing code:

@@ -1,4 +1,4 @@
-# Train of Thoughts — Full Project Plan
+# Fused (formerly Train of Thoughts) — Full Project Plan
 
 A local, Ollama-only AI assistant with:
 - **Window 1:** AI chat (General mode, or Document mode when a file is imported)

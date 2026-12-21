@@ -1,4 +1,4 @@
-# Train of Thoughts — Plan v2: a personal multi-purpose workspace
+# Fused — Plan v2: a personal multi-purpose workspace
 
 v1 (`PROJECT_PLAN.md`, phases 0–7) built the tutor: chat, Document mode and the grammar pane.
 v2 grows it into one person's offline workspace: many files, projects that remember, notes and

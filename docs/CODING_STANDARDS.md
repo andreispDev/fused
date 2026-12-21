@@ -1,4 +1,4 @@
-# Coding Standards — Train of Thoughts
+# Coding Standards — Fused
 
 How we write code: **KISS, DRY and SOLID**, applied to this project.
 The goal is code a beginner can read, and a structure that grows without rewrites.

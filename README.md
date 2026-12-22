@@ -14,6 +14,8 @@ made-up data, with prepared answers. Its source is in [site/](site/).
 
 ![Chat with a lesson answer and live grammar corrections](docs/screenshots/chat-light.png)
 
+The screenshots here are the app's real screens with made-up data, taken from the live demo.
+
 ## Watch the tour
 
 A 100-second film of every feature, recorded in the real app with demo data

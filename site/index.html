@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Fused: private AI on your own computer</title>
+    <meta
+      name="description"
+      content="Fused teaches step by step, answers from your files, corrects your English and checks your code. It runs on Windows with Ollama and works offline."
+    />
+    <meta
+      property="og:title"
+      content="Fused: private AI on your own computer"
+    />
+    <meta
+      property="og:description"
+      content="Lessons, answers from your files, English corrections and code checks in one offline app. Try the live demo."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://andreispdev.github.io/fused/" />
+    <meta
+      property="og:image"
+      content="https://andreispdev.github.io/fused/share.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+    <script type="module" src="/src/landing/landing.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top wrap">
+      <a class="brand" href="#top" aria-label="Fused, top of the page">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark" /></svg>
+        Fused
+      </a>
+      <nav aria-label="Page">
+        <a href="#demo">Demo</a>
+        <a href="#film">Film</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/andreispDev/fused">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" id="top">
+        <h1>Private AI on your own computer.</h1>
+        <div class="hero-side">
+          <p>
+            Fused teaches you step by step, answers from your files, corrects
+            your English and checks your code. It works without internet, and
+            there is no account to make.
+          </p>
+          <div class="actions">
+            <a
+              class="button"
+              href="https://github.com/andreispDev/fused/releases/download/v0.1.0/Fused_0.1.0_x64-setup.exe"
+              >Download for Windows</a
+            >
+            <a class="button quiet" href="#demo">Try the demo</a>
+          </div>
+          <p class="small">
+            255 MB. It also needs the free Ollama app:
+            <a href="#install">see the three steps</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="demo wrap" id="demo" aria-labelledby="demo-title">
+        <div class="picker">
+          <h2 id="demo-title">Try it here</h2>
+          <ul id="tracks">
+            <li>
+              <a
+                href="./demo/?show=lesson"
+                data-scene="lesson"
+                aria-current="true"
+              >
+                <strong>Learn something</strong>
+                <span>Step by step, in plain words</span>
+              </a>
+            </li>
+            <li>
+              <a href="./demo/?show=files" data-scene="files">
+                <strong>Ask your files</strong>
+                <span>With the page it came from</span>
+              </a>
+            </li>
+            <li>
+              <a href="./demo/?show=grammar" data-scene="grammar">
+                <strong>Fix your English</strong>
+                <span>Corrections as you type</span>
+              </a>
+            </li>
+            <li>
+              <a href="./demo/?show=today" data-scene="today">
+                <strong>See your day</strong>
+                <span>Tasks from every project</span>
+              </a>
+            </li>
+            <li>
+              <a href="./demo/?show=code" data-scene="code">
+                <strong>Check your code</strong>
+                <span>Problems found and explained</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="stage">
+          <iframe id="demo-frame" title="Live demo of Fused" hidden></iframe>
+          <p class="hint" id="hint" aria-live="polite"></p>
+          <p class="small">
+            These are the app's real screens with made-up data. The answers are
+            written in advance: no AI runs on this page.
+            <a href="./demo/">Open the demo full screen</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="film" id="film" aria-labelledby="film-title">
+        <div class="wrap">
+          <h2 id="film-title">Fused in one minute</h2>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="1920"
+            height="1080"
+            poster="/fused-film-poster.jpg"
+            src="/fused-film.mp4"
+            aria-label="Launch film: the dashboard, answers from files, documents, code checks and lessons"
+          ></video>
+          <p class="small">
+            Music only, no speech. All names and numbers in it are made up.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="features wrap"
+        id="features"
+        aria-labelledby="features-title"
+      >
+        <h2 id="features-title">Everything in one app</h2>
+        <dl>
+          <div>
+            <dt>Lessons that teach</dt>
+            <dd>
+              A quick answer, then the steps, a real-life example and a short
+              quiz. Choose simple, standard or expert, in English, Tagalog or
+              Taglish.
+            </dd>
+          </div>
+          <div>
+            <dt>Answers only from your files</dt>
+            <dd>
+              Add PDF, Word, PowerPoint, Excel, pictures or code. Each answer
+              lists its pages. If the answer isn't in the file, Fused says so.
+            </dd>
+          </div>
+          <div>
+            <dt>Grammar Checker</dt>
+            <dd>
+              Fixes appear about two seconds after you stop typing, and the
+              reason follows. It can also suggest fluent, standard and
+              professional wording.
+            </dd>
+          </div>
+          <div>
+            <dt>Projects that remember</dt>
+            <dd>
+              Tell one chat a fact and the project's other chats know it. Notes,
+              tasks and files stay together.
+            </dd>
+          </div>
+          <div>
+            <dt>Letters and reports</dt>
+            <dd>
+              Write in the editor, or fill in your own Word template from one
+              sentence. Save as Word, Excel or PDF.
+            </dd>
+          </div>
+          <div>
+            <dt>Code checks you control</dt>
+            <dd>
+              Fused looks for risky code, leaked passwords and unsafe libraries,
+              and explains each one. A fix is written only after you approve it,
+              and you can undo it.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section
+        class="privacy wrap"
+        id="privacy"
+        aria-labelledby="privacy-title"
+      >
+        <h2 id="privacy-title">Where your things go</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">Where it goes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Chats, files, notes and letters</th>
+              <td>
+                They stay on your computer. A PIN lock can encrypt your chats.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Grammar, file search and pictures</th>
+              <td>Always handled by a model on your computer.</td>
+            </tr>
+            <tr>
+              <th scope="row">Claude models</th>
+              <td>
+                Off unless you turn them on. While you chat with one, your
+                messages and attached file text go to Anthropic, who bills your
+                own account.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Models and code scanners</th>
+              <td>
+                Downloaded once, when you ask for them. After that they work
+                offline.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">This website</th>
+              <td>
+                No cookies and no trackers. What you type in the demo stays in
+                the page.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section
+        class="install wrap"
+        id="install"
+        aria-labelledby="install-title"
+      >
+        <h2 id="install-title">Install it in three steps</h2>
+        <ol>
+          <li>
+            <h3>Install Ollama</h3>
+            <p>
+              Ollama is the free app that runs AI models on your computer. Get
+              it from
+              <a href="https://ollama.com/download/windows">ollama.com</a>.
+            </p>
+          </li>
+          <li>
+            <h3>Download two models</h3>
+            <p>
+              Open PowerShell and run these, one at a time. Together they are
+              about 2.8 GB.
+            </p>
+            <div class="command">
+              <code>ollama pull qwen3:4b-instruct</code>
+              <button type="button" data-copy="ollama pull qwen3:4b-instruct">
+                Copy
+              </button>
+            </div>
+            <div class="command">
+              <code>ollama pull nomic-embed-text</code>
+              <button type="button" data-copy="ollama pull nomic-embed-text">
+                Copy
+              </button>
+            </div>
+          </li>
+          <li>
+            <h3>Install Fused</h3>
+            <p>
+              <a
+                href="https://github.com/andreispDev/fused/releases/download/v0.1.0/Fused_0.1.0_x64-setup.exe"
+                >Download Fused 0.1.0</a
+              >
+              and open it. Windows will warn you about an unknown publisher,
+              because the installer isn't signed yet. Choose <b>More info</b>,
+              then <b>Run anyway</b>.
+            </p>
+            <details>
+              <summary>Check that your download is genuine</summary>
+              <p>
+                Run this in your Downloads folder and compare the result with
+                the code below.
+              </p>
+              <div class="command">
+                <code>Get-FileHash Fused_0.1.0_x64-setup.exe</code>
+                <button
+                  type="button"
+                  data-copy="Get-FileHash Fused_0.1.0_x64-setup.exe"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="hash">
+                f947658d4ae60963c7ad44c8114f35a6a9f390b3441852f08e2807a0d0657066
+              </p>
+            </details>
+          </li>
+        </ol>
+        <p class="small">
+          Answers come faster with a graphics card. Would you rather build it
+          yourself?
+          <a href="https://github.com/andreispDev/fused#setup"
+            >The code and setup are on GitHub.</a
+          >
+        </p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark" /></svg>
+        Fused
+      </span>
+      <a href="https://github.com/andreispDev/fused">Code on GitHub</a>
+      <a href="https://github.com/andreispDev/fused/issues">Report a problem</a>
+    </footer>
+
+    <svg hidden>
+      <symbol id="mark" viewBox="0 0 64 64">
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="7"
+          stroke-linecap="round"
+        >
+          <path d="M46 11 H36 C26 11 19 18 19 28 V50" />
+          <path d="M41 31 H37 C28 31 21 36 19 47" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="50" cy="11" r="6.5" />
+          <circle cx="45" cy="31" r="6.5" />
+          <circle cx="19" cy="54" r="6.5" />
+        </g>
+      </symbol>
+    </svg>
+  </body>
+</html>

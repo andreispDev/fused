@@ -1,0 +1,32 @@
+/* ---- narrow screens: the demo opens on its own page ---- */
+@media (max-width: 68rem) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 52rem) {
+  .hero,
+  .privacy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .privacy tr,
+  .privacy tbody th,
+  .privacy td {
+    display: block;
+    width: auto;
+    padding-right: 0;
+  }
+
+  .privacy thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .privacy tbody th {
+    padding-bottom: 0.25rem;
+  }
+}

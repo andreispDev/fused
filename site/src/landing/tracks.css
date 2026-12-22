@@ -1,0 +1,117 @@
+/* ---- demo: the picker is the logo's "F", with one branch per feature ---- */
+.demo {
+  --row: 5rem;
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.picker h2 {
+  margin-bottom: 1.25rem;
+}
+
+#tracks {
+  list-style: none;
+}
+
+#tracks a {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  height: var(--row);
+  text-decoration: none;
+}
+
+#tracks strong {
+  grid-area: 2 / 2;
+  font-size: 1.125rem;
+  font-weight: 560;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+#tracks span {
+  grid-area: 3 / 2;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--soft-ink);
+}
+
+#tracks svg {
+  grid-area: 1 / 1 / -1 / 2;
+  width: 3.5rem;
+  height: var(--row);
+  overflow: visible;
+  fill: none;
+  stroke: var(--rail);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+#tracks circle {
+  fill: var(--rail);
+  stroke: none;
+  transition: r 160ms ease-out;
+}
+
+#tracks a:hover circle,
+#tracks [aria-current] circle {
+  r: 7px;
+}
+
+/* The chosen branch, and the track from there down, light up. */
+#tracks [aria-current] .branch,
+#tracks li:has([aria-current]) ~ li .trunk {
+  stroke: var(--ink);
+}
+
+#tracks [aria-current] circle,
+#tracks li:has([aria-current]) ~ li .end,
+#tracks [aria-current] .end {
+  fill: var(--ink);
+}
+
+.stage iframe {
+  display: block;
+  width: 100%;
+  height: clamp(34rem, 78vh, 50rem);
+  border: 1px solid var(--rail);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.stage iframe[hidden] {
+  display: none;
+}
+
+.hint {
+  margin-block: 1rem 0.35rem;
+  font-weight: 560;
+}
+
+/* One moment of motion: on load, the branches draw themselves out of the track. */
+@media (prefers-reduced-motion: no-preference) {
+  #tracks .branch,
+  #tracks .trunk {
+    stroke-dasharray: 1;
+    animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+
+  #tracks path {
+    transition: stroke 200ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

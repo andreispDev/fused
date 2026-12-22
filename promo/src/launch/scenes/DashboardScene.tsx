@@ -13,7 +13,7 @@ export const DASHBOARD_FRAMES = 180;
 /** The next scene starts from this pose, so the cut between them can't be seen. */
 export const WIDE: Pose = { ...CENTER, s: 1.02, cx: 960, cy: 548, rx: 0, ry: 0 };
 
-const START: Pose = { ...CENTER, s: 0.5, cx: 1010, cy: 1240, rx: 34, ry: -26 };
+const START: Pose = { ...CENTER, s: 0.5, cx: 1010, cy: 1420, rx: 34, ry: -26 };
 const MOVES: Move[] = [
   { at: -8, dur: 50, to: { s: 0.86, cx: 960, cy: 560, rx: 8, ry: -13 } },
   { at: 44, dur: 40, to: { px: 720, py: 256, s: 1.72, cx: 1290, cy: 520, rx: 2, ry: -7 } },
@@ -54,7 +54,7 @@ export function DashboardScene({ headline, detail }: { headline: string; detail:
   const count = glide(frame, 34, 78);
   const system = systemAt(rise(frame, 86, 40));
   return (
-    <Stage dark={0}>
+    <Stage dark={0} glow={glide(frame, 0, 30)}>
       <BrowserWindow
         theme="light"
         start={START}

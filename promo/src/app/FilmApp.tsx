@@ -15,10 +15,14 @@ function setUpPage() {
   installFakeBackend();
   freezeClock();
   const realMatch = window.matchMedia.bind(window);
-  window.matchMedia = (query: string) =>
-    query.includes("prefers-reduced-motion")
-      ? ({ ...realMatch(query), matches: query.includes("reduce"), media: query } as MediaQueryList)
-      : realMatch(query);
+  window.matchMedia = (query: string) => {
+    const fixed = (matches: boolean) => ({ matches, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList;
+    if (query.includes("prefers-reduced-motion")) return fixed(query.includes("reduce"));
+    // The app's window is always APP_W wide. Remotion resizes the page around a capture, and the
+    // app would answer by rebuilding its layout, which forgets open tabs and typed text.
+    const minRem = /min-width:\s*([\d.]+)rem/.exec(query);
+    return minRem ? fixed(APP_W >= Number(minRem[1]) * 16) : realMatch(query);
+  };
   // React Query tells components about new data on a later tick by default; the film needs it now.
   notifyManager.setScheduler((callback) => callback());
 }

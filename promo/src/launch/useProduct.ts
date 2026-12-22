@@ -6,24 +6,31 @@ import { useChatDraft } from "@/features/chat/draftStore";
 import { useActiveConversation } from "@/features/conversations";
 import { conversationKeys } from "@/features/conversations/queryKeys";
 import { useDashboardDialog } from "@/features/dashboard/dashboardDialogStore";
+import { lockKeys } from "@/features/lock/queryKeys";
 import { settingsKeys } from "@/features/settings/queryKeys";
 import { useWorkspace, type Workspace } from "@/shared/lib/workspaceStore";
-import type { ConversationDetail, SystemStatus, UsageStats } from "@/shared/types/api";
+import type { ChangeSet, ConversationDetail, SystemStatus, UsageStats } from "@/shared/types/api";
 import { live, setExtraRoutes } from "../app/fakeBackend";
 import { filmClient } from "../app/FilmApp";
 import { SETTINGS } from "../app/fixtures";
 import { mainWindow, rectInWindow, type Rect } from "../film/driver";
 import { dashboardNow, LAUNCH_ROUTES } from "./data";
+import { changesNow, PROJECT } from "./workData";
 
 export type ProductState = {
   workspace?: Workspace;
   activeId?: string | null;
   draft?: string;
   details?: ConversationDetail[];
+  /** The code folder's proposed changes. */
+  changes?: ChangeSet[];
+  locked?: boolean;
   dashboard?: { usage: UsageStats; system: SystemStatus } | null;
 };
 export type Product = {
   state: ProductState;
+  /** Clicks and typing in the app: brings it to this frame's state, one step per call; true when there. */
+  act?: () => boolean;
   /** Per-frame styles on the app's own elements (staggered cards, page changes, moving long answers). */
   pose?: (win: HTMLElement) => void;
   /** Parts of the app to measure, by name. */
@@ -39,11 +46,17 @@ function put(key: readonly unknown[], value: unknown) {
   if (JSON.stringify(filmClient.getQueryData(key)) !== JSON.stringify(value)) filmClient.setQueryData(key, value);
 }
 
-function applyState({ workspace = { kind: "chat" }, activeId = null, draft = "", details = [], dashboard = null }: ProductState) {
+function applyState({ workspace = { kind: "chat" }, activeId = null, draft = "", details = [], changes, locked = false, dashboard = null }: ProductState) {
   live.settings = SETTINGS_NOW;
   live.details = Object.fromEntries(details.map((d) => [d.id, d]));
   put(settingsKeys.settings, SETTINGS_NOW);
   details.forEach((d) => put(conversationKeys.detail(d.id), d));
+  live.locked = locked;
+  put(lockKeys.status, { enabled: locked, locked });
+  if (changes) {
+    changesNow.sets = changes;
+    put(["workspace", PROJECT.shop, "changes"], changes);
+  }
   if (dashboard) {
     Object.assign(dashboardNow, dashboard);
     put(["dashboard", "usage"], dashboard.usage);
@@ -114,8 +127,9 @@ export function useProduct(product: Product): Rects {
     };
     const tick = () => {
       tries += 1;
+      const isThere = product.act?.() ?? true;
       const now = JSON.stringify(measure());
-      calm = filmClient.isFetching() === 0 && now === last ? calm + 1 : 0;
+      calm = isThere && filmClient.isFetching() + filmClient.isMutating() === 0 && now === last ? calm + 1 : 0;
       last = now;
       if (calm >= CALM_FRAMES || tries > MAX_TRIES) finish();
       else raf = requestAnimationFrame(tick);

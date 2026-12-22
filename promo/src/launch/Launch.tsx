@@ -1,38 +1,49 @@
-// The 30-second launch video: five scenes back to back, plus a quiet music bed.
+// The one-minute launch video: eight scenes back to back, plus a quiet music bed.
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Series, staticFile } from "remotion";
 import "../film.css";
 import { COPY } from "./copy";
 import { ASSISTANT_FRAMES, AssistantScene } from "./scenes/AssistantScene";
 import { CLOSING_FRAMES, ClosingScene } from "./scenes/ClosingScene";
+import { CODE_FRAMES, CodeScene } from "./scenes/CodeScene";
 import { DASHBOARD_FRAMES, DashboardScene } from "./scenes/DashboardScene";
 import { FEATURES_FRAMES, FeaturesScene } from "./scenes/FeaturesScene";
 import { INTRO_FRAMES, IntroScene } from "./scenes/IntroScene";
+import { PRIVACY_FRAMES, PrivacyScene } from "./scenes/PrivacyScene";
+import { WORK_FRAMES, WorkScene } from "./scenes/WorkScene";
 
-const DASHBOARD_AT = INTRO_FRAMES;
-const FEATURES_AT = DASHBOARD_AT + DASHBOARD_FRAMES;
-const ASSISTANT_AT = FEATURES_AT + FEATURES_FRAMES;
-const CLOSING_AT = ASSISTANT_AT + ASSISTANT_FRAMES;
-export const LAUNCH_FRAMES = CLOSING_AT + CLOSING_FRAMES;
+export const LAUNCH_FRAMES =
+  INTRO_FRAMES + DASHBOARD_FRAMES + FEATURES_FRAMES + WORK_FRAMES + CODE_FRAMES + ASSISTANT_FRAMES + PRIVACY_FRAMES + CLOSING_FRAMES;
 
 // premountFor 0: the scenes share one app (its stores are global), so only one may be mounted.
 export const Launch = () => (
   <AbsoluteFill style={{ background: "#0b0b0b" }}>
-    <Sequence name="1 Introduction" durationInFrames={INTRO_FRAMES} premountFor={0}>
-      <IntroScene {...COPY.intro} />
-    </Sequence>
-    <Sequence name="2 Dashboard" from={DASHBOARD_AT} durationInFrames={DASHBOARD_FRAMES} premountFor={0}>
-      <DashboardScene {...COPY.dashboard} />
-    </Sequence>
-    <Sequence name="3 Core features" from={FEATURES_AT} durationInFrames={FEATURES_FRAMES} premountFor={0}>
-      <FeaturesScene documents={COPY.documents} grammar={COPY.grammar} today={COPY.today} />
-    </Sequence>
-    <Sequence name="4 AI assistant" from={ASSISTANT_AT} durationInFrames={ASSISTANT_FRAMES} premountFor={0}>
-      <AssistantScene {...COPY.assistant} />
-    </Sequence>
-    <Sequence name="5 Closing" from={CLOSING_AT} durationInFrames={CLOSING_FRAMES} premountFor={0}>
-      <ClosingScene {...COPY.closing} />
-    </Sequence>
+    <Series>
+      <Series.Sequence name="1 Introduction" durationInFrames={INTRO_FRAMES} premountFor={0}>
+        <IntroScene {...COPY.intro} />
+      </Series.Sequence>
+      <Series.Sequence name="2 Dashboard" durationInFrames={DASHBOARD_FRAMES} premountFor={0}>
+        <DashboardScene {...COPY.dashboard} />
+      </Series.Sequence>
+      <Series.Sequence name="3 Core features" durationInFrames={FEATURES_FRAMES} premountFor={0}>
+        <FeaturesScene documents={COPY.documents} grammar={COPY.grammar} today={COPY.today} />
+      </Series.Sequence>
+      <Series.Sequence name="4 Documents and projects" durationInFrames={WORK_FRAMES} premountFor={0}>
+        <WorkScene templates={COPY.templates} notes={COPY.notes} />
+      </Series.Sequence>
+      <Series.Sequence name="5 Code check" durationInFrames={CODE_FRAMES} premountFor={0}>
+        <CodeScene problems={COPY.problems} fixes={COPY.fixes} />
+      </Series.Sequence>
+      <Series.Sequence name="6 AI assistant" durationInFrames={ASSISTANT_FRAMES} premountFor={0}>
+        <AssistantScene {...COPY.assistant} />
+      </Series.Sequence>
+      <Series.Sequence name="7 Privacy" durationInFrames={PRIVACY_FRAMES} premountFor={0}>
+        <PrivacyScene {...COPY.privacy} />
+      </Series.Sequence>
+      <Series.Sequence name="8 Closing" durationInFrames={CLOSING_FRAMES} premountFor={0}>
+        <ClosingScene {...COPY.closing} />
+      </Series.Sequence>
+    </Series>
     <Audio name="Music bed" src={staticFile("sfx/bed.wav")} volume={0.22} />
   </AbsoluteFill>
 );

@@ -1,17 +1,18 @@
 // The launch video's sample data (all fictional), served to the real app by the fake backend.
 import type { Conversation, ConversationDetail, FileInfo, Folder, GrammarCheck, GrammarIssue, Message, SystemStatus, Task, Today, UsageStats } from "@/shared/types/api";
 import * as F from "../app/fixtures";
-import type { Route } from "../app/fakeBackend";
+import { live, type Route } from "../app/fakeBackend";
+import { PROJECT, WORK_ROUTES } from "./workData";
 
 const at = (day: number, hour = 9) => new Date(2026, 3, day, hour).toISOString();
 
 export const CHAT = { handbook: "l-handbook", interest: "l-interest" } as const;
-const LAUNCH = "l-launch";
-const HIRING = "l-hiring";
+const { launch: LAUNCH, hiring: HIRING, shop: SHOP } = PROJECT;
 
 const FOLDERS: Folder[] = [
   { id: LAUNCH, name: "Spring launch", created_at: at(1), instructions: "", default_role_id: "writer" },
   { id: HIRING, name: "Onboarding", created_at: at(3), instructions: "", default_role_id: "reader" },
+  { id: SHOP, name: "Online shop", created_at: at(5), instructions: "", default_role_id: "reviewer" },
 ];
 
 const chat = (id: string, title: string, day: number, extra: Partial<Conversation> = {}): Conversation => ({
@@ -134,7 +135,8 @@ export const interestDetail = (answer: string) =>
   detailOf(CHAT.interest, [message("lm-3", "user", QUESTION), message("lm-4", "assistant", answer)]);
 
 export const LAUNCH_ROUTES: Route[] = [
-  ["GET", /^\/lock$/, () => ({ enabled: false, locked: false })],
+  ...WORK_ROUTES,
+  ["GET", /^\/lock$/, () => ({ enabled: live.locked, locked: live.locked })],
   ["GET", /^\/folders$/, () => FOLDERS],
   ["GET", /^\/conversations$/, () => CHATS],
   ["GET", /^\/dashboard\/usage$/, () => dashboardNow.usage],

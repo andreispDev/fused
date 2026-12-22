@@ -57,15 +57,30 @@ save("chime", 2.4, 0.55, (ch) => {
   const voices = [bell(293.66, 0, 2.2), bell(440, 0.09 + ch * 0.004, 2), bell(587.33, 0.18, 1.8)];
   return (t) => voices.reduce((s, v) => s + v(t), 0) * Math.min(1, (2.4 - t) * 4);
 });
-// A quiet bed under the whole video: a slow open D chord, brighter for the last five seconds.
-save("bed", 30, 0.5, (ch) => {
-  const notes = [73.42, 110, 146.83, 220, 293.66];
-  return (t) => {
-    const fade = Math.min(1, t / 2) * Math.min(1, (30 - t) / 2.5);
-    const lift = Math.min(1, Math.max(0, (t - 24.5) / 1.5));
-    return fade * notes.reduce((s, f, i) => {
+// A quiet bed under the whole video: slow open chords that change every ten seconds and end on
+// the first one (D), brighter for the last six seconds.
+const BED = 60;
+const CHORDS = [
+  [73.42, 110, 146.83, 220, 293.66], // D
+  [61.74, 92.5, 146.83, 185, 293.66], // B minor
+  [48.999, 98, 146.83, 196, 293.66], // G
+  [55, 110, 164.81, 220, 277.18], // A
+  [48.999, 98, 146.83, 196, 293.66], // G
+  [73.42, 110, 146.83, 220, 293.66], // D
+];
+const STEP = BED / CHORDS.length;
+const CROSS = 1.2; // seconds each side of a change
+const ease = (p) => Math.sin((Math.min(1, Math.max(0, p)) * Math.PI) / 2);
+save("bed", BED, 0.5, (ch) => (t) => {
+  const fade = Math.min(1, t / 2) * Math.min(1, (BED - t) / 2.5);
+  const lift = Math.min(1, Math.max(0, (t - (BED - 6)) / 1.5));
+  return fade * CHORDS.reduce((sum, notes, c) => {
+    const start = c === 0 ? 1 : ease((t - (c * STEP - CROSS)) / (2 * CROSS));
+    const end = c === CHORDS.length - 1 ? 1 : ease(((c + 1) * STEP + CROSS - t) / (2 * CROSS));
+    if (start * end === 0) return sum;
+    return sum + start * end * notes.reduce((s, f, i) => {
       const wave = 0.6 + 0.4 * sin(0.07 + i * 0.023, t + i * 3 + ch * 1.5);
       return s + ((wave * (i > 2 ? 0.45 + 0.55 * lift : 1)) / (i + 1.4)) * (sin(f * (1 + (ch ? 0.0008 : -0.0008)), t) + 0.18 * sin(f * 2, t));
     }, 0);
-  };
+  }, 0);
 });

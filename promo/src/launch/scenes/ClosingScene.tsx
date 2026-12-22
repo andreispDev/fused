@@ -5,13 +5,13 @@ import { RisingText } from "../components/RisingText";
 import { Sfx } from "../components/Sfx";
 import { Stage } from "../components/Stage";
 import { glide, mix, rise } from "../motion";
-import { TILE } from "./AssistantScene";
+import { TILE } from "./PrivacyScene";
 
-export const CLOSING_FRAMES = 150;
+export const CLOSING_FRAMES = 160;
 
 type Props = { name: string; tagline: string; cta: string; detail: string; note: string };
 
-/** 25–30 s: the tile gets its mark, then the name, the tagline and the call to action. */
+/** 54.5–60 s: the tile gets its mark, then the name, the tagline and the call to action. */
 export function ClosingScene({ name, tagline, cta, detail, note }: Props) {
   const frame = useCurrentFrame();
   const lift = glide(frame, 14, 26);

@@ -1,0 +1,35 @@
+/* The demo page: a one-line note above the app, hidden when the website already shows one. */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-note {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: light-dark(#ffffff, #111111);
+  background: light-dark(#111111, #f4f4f4);
+}
+
+.demo-note a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.is-embedded .demo-note {
+  display: none;
+}
+
+body > #root {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+body > #root > * {
+  height: 100%;
+}

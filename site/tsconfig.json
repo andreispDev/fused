@@ -1,0 +1,9 @@
+{
+  "extends": "../frontend/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["../frontend/node_modules/vite/client"],
+    "paths": { "@/*": ["../frontend/src/*"] }
+  },
+  "include": ["src"]
+}

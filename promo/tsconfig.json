@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUnusedLocals": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "../frontend/src/*"
+      ],
+      "radix-ui": [
+        "src/shim/radix.tsx"
+      ],
+      "radix-ui-real": [
+        "../frontend/node_modules/radix-ui"
+      ],
+      "lucide-react": [
+        "../frontend/node_modules/lucide-react"
+      ],
+      "@tanstack/react-query": [
+        "../frontend/node_modules/@tanstack/react-query"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "remotion.config.ts"
+  ]
+}

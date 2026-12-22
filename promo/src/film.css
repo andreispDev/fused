@@ -1,0 +1,70 @@
+/* The app's own styles, plus the film's. */
+@import "../../frontend/src/styles/index.css";
+@source "../../frontend/src";
+@source "./";
+
+/* Remotion draws every frame itself: the app's CSS animations and transitions would play in
+   real time and flicker between frames, so the film turns them off and animates by frame. */
+.film-app *,
+.film-app *::before,
+.film-app *::after {
+  animation: none !important;
+  transition: none !important;
+  caret-color: transparent;
+}
+
+/* The filmed window: its own box for the app's fixed dialogs, toasts and overlays. */
+.film-app {
+  position: relative;
+  overflow: hidden;
+  contain: layout paint;
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size-adjust: from-font;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.006em;
+  font-feature-settings: "cv11", "ss03";
+  font-optical-sizing: auto;
+  text-align: left;
+}
+.film-app * {
+  scroll-behavior: auto !important;
+}
+.film-portal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* A film can hold back the buttons under an answer while its text streams in. */
+.film-app article > :not(:first-child) {
+  opacity: var(--answer-tools, 1);
+}
+
+/* A blur behind dialogs draws mirrored inside a 3D-moved window; the dim alone reads the same. */
+.film-app .dialog-overlay {
+  backdrop-filter: none !important;
+}
+
+/* 100dvh is the 1080 px page, not the 900 px app window: keep dialogs inside the window. */
+.film-app .dialog-content {
+  max-height: calc(900px - 2rem) !important;
+}
+
+/* No scrollbars in the film: the director scrolls these boxes itself. */
+.film-app .overflow-y-auto,
+.film-app .overflow-auto {
+  overflow: hidden !important;
+}
+
+/* Launch video: no scroll boxes at all. Chrome sometimes leaves part of a scroll box unpainted
+   inside a 3D-moved window; clipped boxes are plain content, and scenes move them themselves. */
+.launch-window .film-app .overflow-y-auto,
+.launch-window .film-app .overflow-auto,
+.launch-window .film-app .overflow-x-auto {
+  overflow: clip !important;
+  min-height: 0;
+}

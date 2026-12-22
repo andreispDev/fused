@@ -1,0 +1,5 @@
+node_modules/
+build/
+out/
+# Made by tools/make-sfx.mjs
+public/sfx/

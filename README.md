@@ -9,6 +9,9 @@ Everything runs on your own computer through [Ollama](https://ollama.com). No cl
 no account, no telemetry. After the models are downloaded it works without internet.
 If you want, you can also chat with Anthropic's Claude models (off by default, see below).
 
+**[Try the live demo](https://andreispdev.github.io/fused/)** in your browser: the real screens on
+made-up data, with prepared answers. Its source is in [site/](site/).
+
 ![Chat with a lesson answer and live grammar corrections](docs/screenshots/chat-light.png)
 
 ## Watch the tour
